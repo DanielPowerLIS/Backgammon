@@ -1,19 +1,20 @@
-﻿using System;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Navigation;
-using System.ServiceModel;
-using System.Threading.Tasks;
-
+﻿using Backgammon.Client.Controllers.Lobby;
+using Backgammon.Client.Controllers.Match;
+using Backgammon.Client.Controllers.Preinitiation;
 using Backgammon.Client.LobbyReference;
 using Backgammon.Client.MatchReference;
 using Backgammon.Client.Settings.Logging;
 using Backgammon.Client.Views.Dialog;
-using Backgammon.Client.Views.Models;
 using Backgammon.Client.Views.Game;
-using Backgammon.Client.Controllers.Lobby;
-using Backgammon.Client.Controllers.Match;
-using Backgammon.Client.Controllers.Preinitiation;
+using Backgammon.Client.Views.Models;
+using System;
+using System.IO;
+using System.ServiceModel;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
 
 namespace Backgammon.Client.Views.Pages
 {
@@ -100,6 +101,11 @@ namespace Backgammon.Client.Views.Pages
             textBlockHostUsername.Text = hostUsername;
             textBlockGuestUsername.Text = guestUsername;
             textBlockRoomCode.Text = roomCode;
+            byte[] hostAvatar = _lobbyController.GetHostAvatarBytes();
+            byte[] guestAvatar = _lobbyController.GetGuestAvatarBytes();
+
+            SetAvatar(imageHost, hostAvatar);
+            SetAvatar(imageGuest, guestAvatar);
 
             bool isLobbyHost = _matchController.IsLobbyHost();
 
@@ -395,6 +401,42 @@ namespace Backgammon.Client.Views.Pages
         private void OnKickPlayer(object sender, RoutedEventArgs routedEventArgs)
         {
 
+        }
+
+        private void SetAvatar(Image image, byte[] avatarBytes)
+        {
+            if (avatarBytes.Length == 0)
+            {
+                image.Source = null;
+            }
+            else
+            {
+                MemoryStream stream = new MemoryStream(avatarBytes);
+
+                try
+                {
+                    BitmapImage avatar = new BitmapImage();
+                    avatar.BeginInit();
+                    avatar.CacheOption = BitmapCacheOption.OnLoad;
+                    avatar.StreamSource = stream;
+                    avatar.EndInit();
+                    avatar.Freeze();
+
+                    image.Source = avatar;
+                }
+                catch (NotSupportedException decodingException)
+                {
+                    ApplicationLogger.LogWarning(
+                        "The lobby avatar could not be decoded. Reason: {0}",
+                        decodingException.Message);
+
+                    image.Source = null;
+                }
+                finally
+                {
+                    stream.Dispose();
+                }
+            }
         }
 
         private void OnOpenChat(object sender, RoutedEventArgs routedEventArgs)

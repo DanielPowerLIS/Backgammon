@@ -10,9 +10,9 @@
   </wsp:Policy>
   <wsdl:types>
     <xsd:schema targetNamespace="http://tempuri.org/Imports">
-      <xsd:import schemaLocation="http://localhost:9002/PreinitiationService?xsd=xsd0" namespace="http://tempuri.org/" />
-      <xsd:import schemaLocation="http://localhost:9002/PreinitiationService?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" />
-      <xsd:import schemaLocation="http://localhost:9002/PreinitiationService?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+      <xsd:import schemaLocation="http://26.186.19.19:9002/PreinitiationService?xsd=xsd0" namespace="http://tempuri.org/" />
+      <xsd:import schemaLocation="http://26.186.19.19:9002/PreinitiationService?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" />
+      <xsd:import schemaLocation="http://26.186.19.19:9002/PreinitiationService?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
     </xsd:schema>
   </wsdl:types>
   <wsdl:message name="IPreinitiationService_CreateLobby_InputMessage">
@@ -60,8 +60,7 @@
       <wsdl:output wsaw:Action="http://tempuri.org/IPreinitiationService/OnCloseLobby" message="tns:IPreinitiationService_OnCloseLobby_OutputCallbackMessage" />
     </wsdl:operation>
     <wsdl:operation name="OnMatchStarted">
-      <wsdl:output wsaw:Action="http://tempuri.org/IPreinitiationService/OnMatchStarted"
-                   message="tns:IPreinitiationService_OnMatchStarted_OutputCallbackMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IPreinitiationService/OnMatchStarted" message="tns:IPreinitiationService_OnMatchStarted_OutputCallbackMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="NetTcpBinding_IPreinitiationService" type="tns:IPreinitiationService">
@@ -112,9 +111,9 @@
   </wsdl:binding>
   <wsdl:service name="PreinitiationService">
     <wsdl:port name="NetTcpBinding_IPreinitiationService" binding="tns:NetTcpBinding_IPreinitiationService">
-      <soap12:address location="net.tcp://localhost:9001/PreinitiationService" />
+      <soap12:address location="net.tcp://26.186.19.19:9001/PreinitiationService" />
       <wsa10:EndpointReference>
-        <wsa10:Address>net.tcp://localhost:9001/PreinitiationService</wsa10:Address>
+        <wsa10:Address>net.tcp://26.186.19.19:9001/PreinitiationService</wsa10:Address>
       </wsa10:EndpointReference>
     </wsdl:port>
   </wsdl:service>
