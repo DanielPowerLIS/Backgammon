@@ -204,7 +204,6 @@
                     Grid.Column="0"
                     Content="{x:Static properties:Resources.Button_AddFriendByEmail}"
                     Style="{StaticResource FriendDialogButtonStyle}"
-                    IsEnabled="False"
                     Click="OnAddByEmailClick"/>
 
                 <Button
@@ -212,7 +211,6 @@
                     Grid.Column="2"
                     Content="{x:Static properties:Resources.Button_AddFriendByCode}"
                     Style="{StaticResource FriendDialogButtonStyle}"
-                    IsEnabled="False"
                     Click="OnAddByCodeClick"/>
             </Grid>
 

@@ -241,6 +241,30 @@ namespace Backgammon.Server.Services.Manager
             return sessionId;
         }
 
+        public bool IsPlayerOnline(int playerId)
+        {
+            bool isOnline = false;
+            DateTime currentTimeUtc = DateTime.UtcNow;
+
+            foreach(PlayerSession session in ActiveSessions.Values)
+            {
+                lock(session.Queue)
+                {
+                    if (session.PlayerId == playerId && session.ExpiresAtUtc > currentTimeUtc)
+                    {
+                        isOnline = true;
+                    }
+
+                    if (isOnline)
+                    {
+                        break;
+                    }
+                }
+            }
+
+            return isOnline;
+        }
+
         private FaultException<PlayerProfileFault> CreatePlayerSessionFault(
             string errorCode)
         {

@@ -16,5 +16,8 @@ namespace Backgammon.Server.Services.Data
         [DataMember]
         public string Username { get; set; }
 
+        [DataMember]
+        public FriendStatus Status { get; set; }
+
     }
 }

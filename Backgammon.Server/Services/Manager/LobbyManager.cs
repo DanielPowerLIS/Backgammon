@@ -428,6 +428,29 @@ namespace Backgammon.Server.Services.Manager
             }
         }
 
+        internal static bool IsPlayerInRoom(int playerId)
+        {
+            bool isInRoom = false;
 
+            foreach (LobbySession room in ActiveRooms.Values) 
+            { 
+                lock(room.Queue)
+                {
+                    Lobby lobby = room.RoomData;
+
+                    if (lobby.HostPlayerId == playerId || lobby.GuestPlayerId == playerId)
+                    {
+                        isInRoom = true;
+                    }
+                }
+                if (isInRoom)
+                {
+                    break;
+                }
+
+            }
+
+            return isInRoom;
+        }
     }
 }
