@@ -26,5 +26,7 @@ namespace Backgammon.Server.Persistence.Repositories.InterfacesRepositories
 
         Task<SocialMedia> UpdateSocialMediaLinkAsync(
             int profileId, int linkId, string url);
+
+        byte[] GetAvatarBytes(int profileId);
     }
 }

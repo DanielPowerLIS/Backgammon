@@ -221,6 +221,7 @@
     <Compile Include="Services\Data\LeaderboardFault.cs" />
     <Compile Include="Services\Data\Lobby.cs" />
     <Compile Include="Services\Data\LobbyFault.cs" />
+    <Compile Include="Services\Data\LobbyPlayer.cs" />
     <Compile Include="Services\Data\MatchBoardState.cs" />
     <Compile Include="Services\Data\MatchClockState.cs" />
     <Compile Include="Services\Data\MatchDiceState.cs" />

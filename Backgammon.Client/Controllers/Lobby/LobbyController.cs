@@ -96,5 +96,31 @@ namespace Backgammon.Client.Controllers.Lobby
                 lobbyClosedHandler.Invoke(wasKicked);
             }
         }
+
+        public byte[] GetHostAvatarBytes()
+        {
+            CurrentLobby lobby = LobbyContext.GetLobby();
+            byte[] avatarBytes = lobby.HostAvatarBytes;
+
+            if (avatarBytes == null)
+            {
+                avatarBytes = new byte[0];
+            }
+
+            return avatarBytes;
+        }
+
+        public byte[] GetGuestAvatarBytes()
+        {
+            CurrentLobby lobby = LobbyContext.GetLobby();
+            byte[] avatarBytes = lobby.GuestAvatarBytes;
+
+            if (avatarBytes == null)
+            {
+                avatarBytes = new byte[0];
+            }
+
+            return avatarBytes;
+        }
     }
 }

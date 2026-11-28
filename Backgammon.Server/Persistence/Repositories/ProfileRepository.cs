@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Data.Entity;
+using System.Linq;
 using System.Threading.Tasks;
 
 using Backgammon.Server.Persistence.Data;
@@ -143,6 +144,27 @@ namespace Backgammon.Server.Persistence.Repositories
 
                 return targetLink;
             }
+        }
+
+        public byte[] GetAvatarBytes(int profileId)
+        {
+            byte[] avatarBytes;
+
+            using (var databaseContext = new BackgammonEntities())
+            {
+                avatarBytes = databaseContext.Profiles
+                    .AsNoTracking()
+                    .Where(profile => profile.IdProfilePK == profileId)
+                    .Select(profile => profile.Avatar.AvailableAvatar)
+                    .FirstOrDefault();
+            }
+
+            if (avatarBytes == null)
+            {
+                avatarBytes = new byte[0];
+            }
+
+            return avatarBytes;
         }
     }
 }

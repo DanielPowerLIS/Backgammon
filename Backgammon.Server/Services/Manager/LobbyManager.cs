@@ -32,11 +32,19 @@ namespace Backgammon.Server.Services.Manager
         private static readonly ConcurrentDictionary<string, LobbySession> ActiveRooms =
             new ConcurrentDictionary<string, LobbySession>();
 
-        public static Lobby CreateRoom(PlayerSession hostPlayer, IPreinitiationCallback hostCallback)
+        public static Lobby CreateRoom(LobbyPlayer host, IPreinitiationCallback hostCallback)
         {
-            ValidateCreateRoomArguments(hostPlayer, hostCallback);
+            if (host == null)
+            {
+                throw new ArgumentNullException(nameof(host));
+            }
 
-            Lobby lobbyData = CreateLobbyData(hostPlayer);
+            ValidateCreateRoomArguments(host.Session, hostCallback);
+
+            Lobby lobbyData = CreateLobbyData(host.Session);
+            lobbyData.HostAvatarBytes = host.AvatarBytes;
+            lobbyData.GuestAvatarBytes = new byte[0];
+
             var lobbySession = new LobbySession
             {
                 RoomData = lobbyData,
@@ -50,10 +58,14 @@ namespace Backgammon.Server.Services.Manager
             return createdLobby;
         }
 
-        public static LobbySession JoinRoom(PlayerSession guestPlayer, string roomId,
-            IPreinitiationCallback guestCallback)
+        public static LobbySession JoinRoom(LobbyPlayer guest, string roomId, IPreinitiationCallback guestCallback)
         {
-            ValidateJoinRoomArguments(guestPlayer, roomId, guestCallback);
+            if (guest == null)
+            {
+                throw new ArgumentNullException(nameof(guest));
+            }
+
+            ValidateJoinRoomArguments(guest.Session, roomId, guestCallback);
 
             LobbySession lobbySession = FindSavedLobbySession(roomId);
             LobbySession joinedLobbySession;
@@ -61,9 +73,11 @@ namespace Backgammon.Server.Services.Manager
             lock (lobbySession.Queue)
             {
                 ValidateLobbyIsActive(lobbySession);
+                ValidateGuestCanJoin(lobbySession, guest.Session);
 
-                ValidateGuestCanJoin(lobbySession, guestPlayer);
-                AddGuestToLobby(lobbySession, guestPlayer, guestCallback);
+                AddGuestToLobby(lobbySession, guest.Session, guestCallback);
+                lobbySession.RoomData.GuestAvatarBytes = guest.AvatarBytes;
+
                 joinedLobbySession = CreateLobbySessionCopy(lobbySession);
             }
 
@@ -325,6 +339,7 @@ namespace Backgammon.Server.Services.Manager
 
             lobbySession.RoomData.GuestPlayerId = 0;
             lobbySession.RoomData.GuestUsername = string.Empty;
+            lobbySession.RoomData.GuestAvatarBytes = new byte[0];
             lobbySession.GuestCallback = null;
             lobbySession.GuestChatCallback = null;
             lobbySession.ChatMessages.Clear();
@@ -354,6 +369,8 @@ namespace Backgammon.Server.Services.Manager
                 RoomId = lobbySession.RoomData.RoomId,
                 HostPlayerId = lobbySession.RoomData.HostPlayerId,
                 HostUsername = lobbySession.RoomData.HostUsername,
+                HostAvatarBytes = lobbySession.RoomData.HostAvatarBytes,
+                GuestAvatarBytes = lobbySession.RoomData.GuestAvatarBytes,
                 GuestPlayerId = lobbySession.RoomData.GuestPlayerId,
                 GuestUsername = lobbySession.RoomData.GuestUsername
             };
