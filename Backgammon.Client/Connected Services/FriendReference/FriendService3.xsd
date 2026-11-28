@@ -9,10 +9,19 @@
   <xs:complexType name="Friend">
     <xs:sequence>
       <xs:element minOccurs="0" name="AccountId" type="xs:int" />
+      <xs:element minOccurs="0" name="Status" type="tns:FriendStatus" />
       <xs:element minOccurs="0" name="Username" nillable="true" type="xs:string" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="Friend" nillable="true" type="tns:Friend" />
+  <xs:simpleType name="FriendStatus">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Offline" />
+      <xs:enumeration value="Available" />
+      <xs:enumeration value="Busy" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="FriendStatus" nillable="true" type="tns:FriendStatus" />
   <xs:complexType name="FriendFault">
     <xs:sequence>
       <xs:element minOccurs="0" name="ErrorCode" nillable="true" type="xs:string" />

@@ -311,7 +311,8 @@ namespace Backgammon.Server.Services
                     Friend friend = new Friend
                     {
                         AccountId = friendAccount.IdAccountPK,
-                        Username = friendAccount.Profile.Username
+                        Username = friendAccount.Profile.Username,
+                        Status = GetFriendStatus(friendAccount.Profile.IdProfilePK)
                     };
 
                     friends.Add(friend);
@@ -319,6 +320,23 @@ namespace Backgammon.Server.Services
             }
 
             return friends;
+        }
+
+        private FriendStatus GetFriendStatus(int playerId)
+        {
+            FriendStatus status = FriendStatus.Offline;
+
+            if (_playerSessionManager.IsPlayerOnline(playerId))
+            {
+                status = FriendStatus.Available;
+
+                if (LobbyManager.IsPlayerInRoom(playerId))
+                {
+                    status = FriendStatus.Busy;
+                }
+            }
+
+            return status;
         }
 
         private FaultException<FriendFault> CreateFriendFault(string errorCode)

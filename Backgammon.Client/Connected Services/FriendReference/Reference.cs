@@ -26,6 +26,9 @@ namespace Backgammon.Client.FriendReference {
         private int AccountIdField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private Backgammon.Client.FriendReference.FriendStatus StatusField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
         private string UsernameField;
         
         [global::System.ComponentModel.BrowsableAttribute(false)]
@@ -52,6 +55,19 @@ namespace Backgammon.Client.FriendReference {
         }
         
         [System.Runtime.Serialization.DataMemberAttribute()]
+        public Backgammon.Client.FriendReference.FriendStatus Status {
+            get {
+                return this.StatusField;
+            }
+            set {
+                if ((this.StatusField.Equals(value) != true)) {
+                    this.StatusField = value;
+                    this.RaisePropertyChanged("Status");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
         public string Username {
             get {
                 return this.UsernameField;
@@ -72,6 +88,20 @@ namespace Backgammon.Client.FriendReference {
                 propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
             }
         }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="FriendStatus", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+    public enum FriendStatus : int {
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Offline = 0,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Available = 1,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Busy = 2,
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]

@@ -5,6 +5,7 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:Backgammon.Client.Views.Pages"
       xmlns:properties="clr-namespace:Backgammon.Client.Properties"
+      xmlns:friendReference="clr-namespace:Backgammon.Client.FriendReference"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
       Title="{x:Static properties:Resources.TextBlock_Button_Friends}"
@@ -111,6 +112,7 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
 
                                 <TextBlock
@@ -120,8 +122,32 @@
                                     FontSize="16"
                                     VerticalAlignment="Center"/>
 
+                                <Ellipse Grid.Column="1"
+                                 Width="18"
+                                 Height="18"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="#FF4545"/>
+
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Status}"
+                                            Value="{x:Static friendReference:FriendStatus.Available}">
+                                                <Setter Property="Fill" Value="#37D764"/>
+                                            </DataTrigger>
+
+                                            <DataTrigger Binding="{Binding Status}"
+                                            Value="{x:Static friendReference:FriendStatus.Busy}">
+                                                <Setter Property="Fill" Value="#00C9F2"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+
                                 <Button
-                                    Grid.Column="1"
+                                    Grid.Column="2"
                                     Content="{x:Static properties:Resources.Button_Remove}"
                                     Style="{StaticResource FriendButtonStyle}"
                                     Width="100"
