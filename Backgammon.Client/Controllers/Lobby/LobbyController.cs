@@ -33,6 +33,16 @@ namespace Backgammon.Client.Controllers.Lobby
             LobbyContext.ClearLobby();
         }
 
+        public async Task KickGuestAsync()
+        {
+            string sessionId = PlayerSessionContext.GetSession().SessionId;
+
+            CurrentLobby lobby = LobbyContext.GetLobby();
+            string roomId = lobby.RoomId;
+
+            await _lobbyClient.KickGuestAsync(sessionId, roomId);
+        }
+
         public void StartListening()
         {
             LobbyContext.LobbyUpdated -= OnLobbyUpdated;

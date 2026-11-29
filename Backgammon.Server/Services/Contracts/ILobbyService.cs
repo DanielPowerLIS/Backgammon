@@ -10,5 +10,9 @@ namespace Backgammon.Server.Services.Contracts
         [OperationContract]
         [FaultContract(typeof(LobbyFault))]
         void LeaveLobby(string sessionId, string roomId);
+
+        [OperationContract]
+        [FaultContract(typeof(LobbyFault))]
+        void KickGuest(string sessionId, string roomId);
     }
 }

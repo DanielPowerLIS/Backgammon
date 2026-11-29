@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Security;
 
 using Backgammon.Server.Services.Contracts;
 using Backgammon.Server.Services.Data;
@@ -17,6 +18,8 @@ namespace Backgammon.Server.Services.Manager
         private static readonly string LobbyFullMessage = "The lobby is already full.";
         private static readonly string HostCannotJoinMessage = "The host cannot join their own lobby.";
         private static readonly string HostCannotLeaveMessage = "Host departure is not available yet.";
+        private static readonly string PlayerKickedMessage = "The player was removed from this lobby.";
+        private static readonly string GuestRequiredMessage = "The lobby does not have a guest to remove.";
 
         private static readonly string PlayerNotGuestMessage = 
             "The player does not occupy the guest position in this lobby.";
@@ -120,6 +123,45 @@ namespace Backgammon.Server.Services.Manager
 
                 return lobbyUpdate;
             }
+        }
+
+        public static LobbySession KickGuest(PlayerSession host, string roomId)
+        {
+            if (host == null)
+            {
+                throw new ArgumentNullException(nameof(host));
+            }
+
+            LobbySession lobbySession = FindSavedLobbySession(roomId);
+            LobbySession lobbyUpdate;
+
+            lock (lobbySession.Queue)
+            {
+                ValidateLobbyIsActive(lobbySession);
+
+                if (lobbySession.RoomData.HostPlayerId != host.PlayerId)
+                {
+                    throw new UnauthorizedAccessException(PlayerNotHostMessage);
+                }
+
+                int guestId = lobbySession.RoomData.GuestPlayerId;
+
+                if (guestId == 0)
+                {
+                    throw new ArgumentException(GuestRequiredMessage, nameof(roomId));
+                }
+
+                IPreinitiationCallback guestCallback = lobbySession.GuestCallback;
+
+                lobbySession.KickedPlayerIds.Add(guestId);
+                ClearGuestIfMatches(lobbySession, guestId);
+                MatchManager.RemoveMatch(roomId);
+
+                lobbyUpdate = CreateLobbySessionCopy(lobbySession);
+                lobbyUpdate.GuestCallback = guestCallback;
+            }
+
+            return lobbyUpdate;
         }
 
         public static LobbySession LeaveRoomAsHost(PlayerSession playerSession, string roomId)
@@ -311,6 +353,10 @@ namespace Backgammon.Server.Services.Manager
 
         private static void ValidateGuestCanJoin(LobbySession lobbySession, PlayerSession guestPlayer)
         {
+            if (lobbySession.KickedPlayerIds.Contains(guestPlayer.PlayerId))
+            {
+                throw new SecurityException(PlayerKickedMessage);
+            }
             if (lobbySession.RoomData.HostPlayerId == guestPlayer.PlayerId)
             {
                 throw new UnauthorizedAccessException(HostCannotJoinMessage);

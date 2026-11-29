@@ -17,7 +17,7 @@ namespace Backgammon.Client.Views.Pages
     public partial class Preinitiation : Page
     {
         private readonly PreinitiationController _preinitiationController;
-
+        private static readonly string PlayerKickedErrorCode = "PlayerKicked";
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(Preinitiation));
 
@@ -106,10 +106,20 @@ namespace Backgammon.Client.Views.Pages
             }
             catch (FaultException<PreinitiationFault> lobbyException)
             {
-                ApplicationLogger.LogWarning("Lobby join request was rejected with code {0}.",
-                    lobbyException.Detail.ErrorCode);
+                string errorCode = lobbyException.Detail.ErrorCode;
 
-                ShowJoinMessage();
+                ApplicationLogger.LogWarning(
+                    "Lobby join request was rejected with code {0}.",
+                    errorCode);
+
+                if (errorCode == PlayerKickedErrorCode)
+                {
+                    ShowKickedJoinMessage();
+                }
+                else
+                {
+                    ShowJoinMessage();
+                }
             }
             catch (CommunicationException communicationException)
             {
@@ -173,6 +183,17 @@ namespace Backgammon.Client.Views.Pages
             };
 
             alertDialog.ShowDialog();
+        }
+
+        private void ShowKickedJoinMessage()
+        {
+            var dialog = new AlertDialog(
+                Properties.Resources.TextBlock_JoinLobbyTitle,
+                Properties.Resources.TextBlock_JoinLobbyKickedMessage,
+                AlertType.Error);
+
+            dialog.Owner = Window.GetWindow(this);
+            dialog.ShowDialog();
         }
 
         private void OnBackClick(object sender, RoutedEventArgs e)

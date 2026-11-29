@@ -32,5 +32,25 @@ namespace Backgammon.Client.Comunication
                 }
             }
         }
+
+        public async Task KickGuestAsync(string sessionId, string roomId)
+        {
+            var serviceClient = new LobbyServiceClient(EndpointConfigurationName);
+            ICommunicationObject communicationChannel = serviceClient;
+
+            try
+            {
+                await serviceClient.KickGuestAsync(sessionId, roomId);
+
+                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+            }
+            finally
+            {
+                if (communicationChannel.State != CommunicationState.Closed)
+                {
+                    communicationChannel.Abort();
+                }
+            }
+        }
     }
 }

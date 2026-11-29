@@ -10,9 +10,9 @@
   </wsp:Policy>
   <wsdl:types>
     <xsd:schema targetNamespace="http://tempuri.org/Imports">
-      <xsd:import schemaLocation="http://localhost:9002/LobbyService?xsd=xsd0" namespace="http://tempuri.org/" />
-      <xsd:import schemaLocation="http://localhost:9002/LobbyService?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" />
-      <xsd:import schemaLocation="http://localhost:9002/LobbyService?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+      <xsd:import schemaLocation="http://26.186.19.19:9002/LobbyService?xsd=xsd0" namespace="http://tempuri.org/" />
+      <xsd:import schemaLocation="http://26.186.19.19:9002/LobbyService?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" />
+      <xsd:import schemaLocation="http://26.186.19.19:9002/LobbyService?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
     </xsd:schema>
   </wsdl:types>
   <wsdl:message name="ILobbyService_LeaveLobby_InputMessage">
@@ -24,11 +24,25 @@
   <wsdl:message name="ILobbyService_LeaveLobby_LobbyFaultFault_FaultMessage">
     <wsdl:part xmlns:q1="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q1:LobbyFault" />
   </wsdl:message>
+  <wsdl:message name="ILobbyService_KickGuest_InputMessage">
+    <wsdl:part name="parameters" element="tns:KickGuest" />
+  </wsdl:message>
+  <wsdl:message name="ILobbyService_KickGuest_OutputMessage">
+    <wsdl:part name="parameters" element="tns:KickGuestResponse" />
+  </wsdl:message>
+  <wsdl:message name="ILobbyService_KickGuest_LobbyFaultFault_FaultMessage">
+    <wsdl:part xmlns:q2="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q2:LobbyFault" />
+  </wsdl:message>
   <wsdl:portType name="ILobbyService">
     <wsdl:operation name="LeaveLobby">
       <wsdl:input wsaw:Action="http://tempuri.org/ILobbyService/LeaveLobby" message="tns:ILobbyService_LeaveLobby_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ILobbyService/LeaveLobbyResponse" message="tns:ILobbyService_LeaveLobby_OutputMessage" />
       <wsdl:fault wsaw:Action="http://tempuri.org/ILobbyService/LeaveLobbyLobbyFaultFault" name="LobbyFaultFault" message="tns:ILobbyService_LeaveLobby_LobbyFaultFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="KickGuest">
+      <wsdl:input wsaw:Action="http://tempuri.org/ILobbyService/KickGuest" message="tns:ILobbyService_KickGuest_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ILobbyService/KickGuestResponse" message="tns:ILobbyService_KickGuest_OutputMessage" />
+      <wsdl:fault wsaw:Action="http://tempuri.org/ILobbyService/KickGuestLobbyFaultFault" name="LobbyFaultFault" message="tns:ILobbyService_KickGuest_LobbyFaultFault_FaultMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="NetTcpBinding_ILobbyService" type="tns:ILobbyService">
@@ -46,12 +60,24 @@
         <soap12:fault use="literal" name="LobbyFaultFault" namespace="" />
       </wsdl:fault>
     </wsdl:operation>
+    <wsdl:operation name="KickGuest">
+      <soap12:operation soapAction="http://tempuri.org/ILobbyService/KickGuest" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="LobbyFaultFault">
+        <soap12:fault use="literal" name="LobbyFaultFault" namespace="" />
+      </wsdl:fault>
+    </wsdl:operation>
   </wsdl:binding>
   <wsdl:service name="LobbyService">
     <wsdl:port name="NetTcpBinding_ILobbyService" binding="tns:NetTcpBinding_ILobbyService">
-      <soap12:address location="net.tcp://localhost:9001/LobbyService" />
+      <soap12:address location="net.tcp://26.186.19.19:9001/LobbyService" />
       <wsa10:EndpointReference>
-        <wsa10:Address>net.tcp://localhost:9001/LobbyService</wsa10:Address>
+        <wsa10:Address>net.tcp://26.186.19.19:9001/LobbyService</wsa10:Address>
       </wsa10:EndpointReference>
     </wsdl:port>
   </wsdl:service>
