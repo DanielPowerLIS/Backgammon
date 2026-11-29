@@ -22,11 +22,11 @@
     <MetadataSource Address="http://localhost:9002/LobbyService" Protocol="http" SourceId="1" />
   </MetadataSources>
   <Metadata>
-    <MetadataFile FileName="LobbyService.wsdl" MetadataType="Wsdl" ID="eb8cc78c-fce6-4f13-966c-46fbeadd0ae8" SourceId="1" SourceUrl="http://localhost:9002/LobbyService?wsdl" />
-    <MetadataFile FileName="LobbyService.xsd" MetadataType="Schema" ID="d9365c9d-0b72-4116-85fd-b92655838cd8" SourceId="1" SourceUrl="http://localhost:9002/LobbyService?xsd=xsd1" />
-    <MetadataFile FileName="LobbyService1.xsd" MetadataType="Schema" ID="c92ba468-5c8d-4252-b590-6464b3ad4195" SourceId="1" SourceUrl="http://localhost:9002/LobbyService?xsd=xsd0" />
-    <MetadataFile FileName="LobbyService2.xsd" MetadataType="Schema" ID="cf5892a4-3c43-4f7b-a073-e90a46e2ae85" SourceId="1" SourceUrl="http://localhost:9002/LobbyService?xsd=xsd2" />
-    <MetadataFile FileName="LobbyService.disco" MetadataType="Disco" ID="58082cca-fbd5-49b8-82cf-8b1a83afb2f8" SourceId="1" SourceUrl="http://localhost:9002/LobbyService?disco" />
+    <MetadataFile FileName="LobbyService3.xsd" MetadataType="Schema" ID="22344c5c-f042-4099-bff2-bda3ec3aa0cc" SourceId="1" SourceUrl="http://26.186.19.19:9002/LobbyService?xsd=xsd0" />
+    <MetadataFile FileName="LobbyService31.xsd" MetadataType="Schema" ID="902d1969-4f79-4e4d-afbc-a6e58c281e90" SourceId="1" SourceUrl="http://26.186.19.19:9002/LobbyService?xsd=xsd1" />
+    <MetadataFile FileName="LobbyService1.wsdl" MetadataType="Wsdl" ID="9aac47ad-3eeb-4e9d-be64-619dec6127d8" SourceId="1" SourceUrl="http://26.186.19.19:9002/LobbyService?wsdl" />
+    <MetadataFile FileName="LobbyService32.xsd" MetadataType="Schema" ID="de8fbc28-2fe9-43bc-85ed-7e6eeeec44eb" SourceId="1" SourceUrl="http://26.186.19.19:9002/LobbyService?xsd=xsd2" />
+    <MetadataFile FileName="LobbyService1.disco" MetadataType="Disco" ID="f686e871-b671-4c54-aece-7ec6efbc5016" SourceId="1" SourceUrl="http://26.186.19.19:9002/LobbyService?disco" />
   </Metadata>
   <Extensions>
     <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />

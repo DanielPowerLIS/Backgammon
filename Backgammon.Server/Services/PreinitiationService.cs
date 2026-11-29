@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Data.Entity.Core;
 using System.Data.SqlClient;
+using System.Security;
 using System.ServiceModel;
 using System.Text.RegularExpressions;
 
@@ -86,6 +87,14 @@ namespace Backgammon.Server.Services
                     lobbyException.Message);
 
                 throw CreatePreinitiationFault(ErrorCodes.LobbyJoinFailed);
+            }
+            catch (SecurityException kickedException)
+            {
+                ApplicationLogger.LogWarning(
+                    "The player could not rejoin the lobby after being removed. Reason: {0}",
+                    kickedException.Message);
+
+                throw CreatePreinitiationFault(ErrorCodes.PlayerKicked);
             }
         }
 

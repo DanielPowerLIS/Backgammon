@@ -36,6 +36,55 @@ namespace Backgammon.Server.Services
             ApplicationLogger.LogInformation("Player {0} left room {1}.", playerSession.PlayerId, roomId);
         }
 
+        public void KickGuest(string sessionId, string roomId)
+        {
+            PlayerSession host = GetPlayerSession(sessionId);
+
+            if (string.IsNullOrWhiteSpace(roomId))
+            {
+                ApplicationLogger.LogWarning(
+                    "Guest removal was rejected because the room code is missing.");
+
+                throw CreateLobbyFault(ErrorCodes.InvalidRequest);
+            }
+
+            try
+            {
+                LobbySession lobbyUpdate = LobbyManager.KickGuest(host, roomId);
+
+                CloseGuestLobby(lobbyUpdate, true);
+                UpdateHost(lobbyUpdate);
+
+                ApplicationLogger.LogInformation(
+                    "Player {0} removed the guest from room {1}.",
+                    host.PlayerId,
+                    roomId);
+            }
+            catch (UnauthorizedAccessException accessException)
+            {
+                ApplicationLogger.LogWarning(
+                    "Player {0} cannot remove the guest from room {1}. Reason: {2}",
+                    host.PlayerId, roomId, accessException.Message);
+
+                throw CreateLobbyFault(ErrorCodes.AccessDenied);
+            }
+            catch (KeyNotFoundException lobbyException)
+            {
+                ApplicationLogger.LogWarning(
+                    "The guest could not be removed from room {0}. Reason: {1}",
+                    roomId, lobbyException.Message);
+
+                throw CreateLobbyFault(ErrorCodes.LobbyUnavailable);
+            }
+            catch (ArgumentException lobbyException)
+            {
+                ApplicationLogger.LogWarning(
+                    "The guest removal request for room {0} was rejected. Reason: {1}",
+                    roomId, lobbyException.Message);
+
+                throw CreateLobbyFault(ErrorCodes.InvalidRequest);
+            }
+        }
         private PlayerSession GetPlayerSession(string sessionId)
         {
             try
@@ -47,7 +96,7 @@ namespace Backgammon.Server.Services
             catch (UnauthorizedAccessException sessionException)
             {
                 ApplicationLogger.LogWarning(
-                    "Lobby departure was rejected because the session is invalid or expired. Reason: {0}",
+                    "The lobby operation was rejected because the session is invalid or expired. Reason: {0}",
                     sessionException.Message);
 
                 throw CreateLobbyFault(ErrorCodes.SessionExpired);
@@ -70,7 +119,7 @@ namespace Backgammon.Server.Services
                 {
                     LobbySession closedLobbySession = LobbyManager.LeaveRoomAsHost(playerSession, roomId);
 
-                    CloseGuestLobby(closedLobbySession);
+                    CloseGuestLobby(closedLobbySession, false);
                 }
             }
             catch (UnauthorizedAccessException accessException)
@@ -119,7 +168,7 @@ namespace Backgammon.Server.Services
             }
         }
 
-        private void CloseGuestLobby(LobbySession lobbySession)
+        private void CloseGuestLobby(LobbySession lobbySession, bool wasKicked)
         {
             if (lobbySession.GuestCallback == null)
             {
@@ -128,7 +177,7 @@ namespace Backgammon.Server.Services
 
             try
             {
-                lobbySession.GuestCallback.OnCloseLobby(false);
+                lobbySession.GuestCallback.OnCloseLobby(wasKicked);
             }
             catch (CommunicationException communicationException)
             {

@@ -22,9 +22,9 @@
     <MetadataSource Address="http://localhost:9002/LogOutService?wsdl" Protocol="http" SourceId="1" />
   </MetadataSources>
   <Metadata>
-    <MetadataFile FileName="LogOutService.xsd" MetadataType="Schema" ID="b98960c9-6acc-4993-a92d-0fa6664539a5" SourceId="1" SourceUrl="http://localhost:9002/LogOutService?xsd=xsd1" />
     <MetadataFile FileName="LogOutService.wsdl" MetadataType="Wsdl" ID="a9a4872f-3097-4c1b-8172-279be3ea9eaa" SourceId="1" SourceUrl="http://localhost:9002/LogOutService?wsdl" />
-    <MetadataFile FileName="LogOutService1.xsd" MetadataType="Schema" ID="8f7c815b-1168-42b1-a68a-aef01a981815" SourceId="1" SourceUrl="http://localhost:9002/LogOutService?xsd=xsd0" />
+    <MetadataFile FileName="LogOutService2.xsd" MetadataType="Schema" ID="6a6a06cf-9e5a-4e77-b936-16d50ebb3faa" SourceId="1" SourceUrl="http://26.186.19.19:9002/LogOutService?xsd=xsd0" />
+    <MetadataFile FileName="LogOutService21.xsd" MetadataType="Schema" ID="31a23c57-d516-44e7-b400-ebb4333c5446" SourceId="1" SourceUrl="http://26.186.19.19:9002/LogOutService?xsd=xsd1" />
   </Metadata>
   <Extensions>
     <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />

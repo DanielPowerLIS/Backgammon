@@ -827,4 +827,19 @@ c) Mover cuatro fichas 6 casillas cada una.
   <data name="TextBlock_AccountCode" xml:space="preserve">
     <value>Código:</value>
   </data>
+  <data name="Title_LobbyKickConfirmation" xml:space="preserve">
+    <value> Expulsar jugador</value>
+  </data>
+  <data name="Message_LobbyKickConfirmation" xml:space="preserve">
+    <value>¿Quieres expulsar al jugador de esta sala?</value>
+  </data>
+  <data name="Title_LobbyKickError" xml:space="preserve">
+    <value>No se pudo expulsar al jugador</value>
+  </data>
+  <data name="Message_LobbyKickError" xml:space="preserve">
+    <value>No se pudo expulsar al jugador. Inténtalo de nuevo.</value>
+  </data>
+  <data name="TextBlock_JoinLobbyKickedMessage" xml:space="preserve">
+    <value>Fuiste expulsado de esta sala y no puedes volver a entrar mientras siga abierta.</value>
+  </data>
 </root>

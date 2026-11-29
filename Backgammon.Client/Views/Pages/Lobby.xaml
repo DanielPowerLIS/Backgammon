@@ -112,6 +112,8 @@
                 </StackPanel>
                 <Button
                     x:Name="buttonKick"
+                    Visibility="Collapsed"
+                    IsEnabled="False"
                     Content="{x:Static properties:Resources.Button_Kick}"
                     Style="{StaticResource KickButtonStyle}"
                     HorizontalAlignment="Right"

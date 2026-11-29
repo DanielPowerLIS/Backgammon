@@ -26,6 +26,7 @@ namespace Backgammon.Client.Views.Pages
 
         private bool _isLobbyClosed;
         private bool _isStartingMatch;
+        private bool _isKickingGuest;
         private Chat _chatWindow;
 
         private static readonly IApplicationLogger ApplicationLogger =
@@ -108,15 +109,23 @@ namespace Backgammon.Client.Views.Pages
             SetAvatar(imageGuest, guestAvatar);
 
             bool isLobbyHost = _matchController.IsLobbyHost();
+            bool hasGuest = !string.IsNullOrWhiteSpace(guestUsername);
 
             buttonPlay.Visibility = Visibility.Collapsed;
+            buttonKick.Visibility = Visibility.Collapsed;
 
-            if (isLobbyHost)
+            if (isLobbyHost && hasGuest)
             {
                 buttonPlay.Visibility = Visibility.Visible;
+
+                if (hasGuest)
+                {
+                    buttonKick.Visibility = Visibility.Visible;
+                }
             }
 
             buttonPlay.IsEnabled = _matchController.CanStartMatch() && !_isStartingMatch;
+            buttonKick.IsEnabled = hasGuest && !_isKickingGuest;
         }
 
         private async Task ClosePreinitiationConnectionAsync()
@@ -398,9 +407,76 @@ namespace Backgammon.Client.Views.Pages
             alertDialog.ShowDialog();
         }
 
-        private void OnKickPlayer(object sender, RoutedEventArgs routedEventArgs)
+        private async void OnKickPlayer(object sender, RoutedEventArgs routedEventArgs)
         {
+            if (_isKickingGuest || !_matchController.IsLobbyHost())
+            {
+                return;
+            }
 
+            Window owner = Window.GetWindow(this);
+
+            var confirmation = new ConfirmationDialog(
+                Properties.Resources.Title_LobbyKickConfirmation,
+                Properties.Resources.Message_LobbyKickConfirmation);
+
+            bool confirmed = confirmation.ShowOver(owner);
+
+            if (confirmed)
+            {
+                await KickGuestAsync();
+            }
+        }
+
+        private async Task KickGuestAsync()
+        {
+            _isKickingGuest = true;
+            buttonKick.IsEnabled = false;
+
+            try
+            {
+                await _lobbyController.KickGuestAsync();
+            }
+            catch (FaultException<LobbyFault> lobbyException)
+            {
+                ApplicationLogger.LogWarning(
+                    "Guest removal was rejected. Code: {0}",
+                    lobbyException.Detail.ErrorCode);
+
+                ShowKickError();
+            }
+            catch (CommunicationException communicationException)
+            {
+                ApplicationLogger.LogError(
+                    communicationException,
+                    "A communication failure prevented guest removal.");
+
+                ShowKickError();
+            }
+            catch (TimeoutException timeoutException)
+            {
+                ApplicationLogger.LogError(
+                    timeoutException,
+                    "The guest removal request exceeded the time limit.");
+
+                ShowKickError();
+            }
+            finally
+            {
+                _isKickingGuest = false;
+                RefreshPlayers();
+            }
+        }
+
+        private void ShowKickError()
+        {
+            var dialog = new AlertDialog(
+                Properties.Resources.Title_LobbyKickError,
+                Properties.Resources.Message_LobbyKickError,
+                AlertType.Error);
+
+            dialog.Owner = Window.GetWindow(this);
+            dialog.ShowDialog();
         }
 
         private void SetAvatar(Image image, byte[] avatarBytes)

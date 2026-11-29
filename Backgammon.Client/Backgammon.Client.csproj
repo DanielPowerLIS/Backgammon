@@ -539,14 +539,20 @@
       <SubType>Designer</SubType>
     </None>
     <None Include="Connected Services\LeaderboardReference\LeaderboardService.wsdl" />
-    <None Include="Connected Services\LobbyReference\LobbyService.wsdl" />
-    <None Include="Connected Services\LobbyReference\LobbyService.xsd">
+    <None Include="Connected Services\LobbyReference\LobbyService1.wsdl" />
+    <None Include="Connected Services\LobbyReference\LobbyService3.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\LobbyReference\LobbyService1.xsd">
+    <None Include="Connected Services\LobbyReference\LobbyService31.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\LobbyReference\LobbyService2.xsd">
+    <None Include="Connected Services\LobbyReference\LobbyService32.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\LogOutReference\LogOutService2.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\LogOutReference\LogOutService21.xsd">
       <SubType>Designer</SubType>
     </None>
     <None Include="Connected Services\MatchReference\Backgammon.Client.MatchReference.MatchSession.datasource">
@@ -566,12 +572,6 @@
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
     <None Include="Connected Services\LogOutReference\LogOutService.wsdl" />
-    <None Include="Connected Services\LogOutReference\LogOutService.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Connected Services\LogOutReference\LogOutService1.xsd">
-      <SubType>Designer</SubType>
-    </None>
     <None Include="Connected Services\PreinitiationReference\PreinitiationService1.wsdl" />
     <None Include="Connected Services\PreinitiationReference\PreinitiationService3.xsd">
       <SubType>Designer</SubType>
@@ -671,7 +671,6 @@
       <Generator>WCF Proxy Generator</Generator>
       <LastGenOutput>Reference.cs</LastGenOutput>
     </None>
-    <None Include="Connected Services\LobbyReference\LobbyService.disco" />
     <None Include="Connected Services\LobbyReference\configuration91.svcinfo" />
     <None Include="Connected Services\LobbyReference\configuration.svcinfo" />
     <None Include="Connected Services\LobbyReference\Reference.svcmap">
@@ -704,6 +703,7 @@
     <None Include="Connected Services\FriendReference\FriendService1.disco" />
     <None Include="Connected Services\ProfileReference\ProfileService1.disco" />
     <None Include="Connected Services\PreinitiationReference\PreinitiationService1.disco" />
+    <None Include="Connected Services\LobbyReference\LobbyService1.disco" />
     <Content Include="log4net.config">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

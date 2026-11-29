@@ -27,5 +27,6 @@ namespace Backgammon.Server.SupportServices.ExceptionCode
         internal const string RequestExpired = "RequestExpired";
         internal const string InvalidCode = "InvalidCode";
         internal const string AttemptsExhausted = "AttemptsExhausted";
+        internal const string PlayerKicked = "PlayerKicked";
     }
 }
