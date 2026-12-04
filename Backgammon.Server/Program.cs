@@ -59,6 +59,7 @@ namespace Backgammon.Server
             var matchServiceHost = new MatchServiceHost();
             var gameServiceHost = new GameServiceHost();
             var friendServiceHost = new FriendServiceHost();
+            var invitationServiceHost = new InvitationServiceHost();
 
             try
             {
@@ -72,6 +73,7 @@ namespace Backgammon.Server
                 matchServiceHost.Open();
                 gameServiceHost.Open();
                 friendServiceHost.Open();
+                invitationServiceHost.Open();
 
                 RunRegistrationService();
             }
@@ -79,6 +81,7 @@ namespace Backgammon.Server
             {
                 CloseServiceHosts(new Action[]
                 {
+                    invitationServiceHost.Close,
                     gameServiceHost.Close,
                     lobbyServiceHost.Close,
                     chatServiceHost.Close,

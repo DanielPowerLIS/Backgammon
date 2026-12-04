@@ -101,6 +101,11 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Compile>
+    <Compile Include="Connected Services\InvitationReference\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
     <Compile Include="Connected Services\LeaderboardReference\Reference.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -526,6 +531,16 @@
     <None Include="Connected Services\GuestAccessReference\GuestAccessService2.xsd">
       <SubType>Designer</SubType>
     </None>
+    <None Include="Connected Services\InvitationReference\InvitationService.wsdl" />
+    <None Include="Connected Services\InvitationReference\InvitationService.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\InvitationReference\InvitationService1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\InvitationReference\InvitationService2.xsd">
+      <SubType>Designer</SubType>
+    </None>
     <None Include="Connected Services\LeaderboardReference\Backgammon.Client.LeaderboardReference.PlayerStanding.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
@@ -704,6 +719,13 @@
     <None Include="Connected Services\ProfileReference\ProfileService1.disco" />
     <None Include="Connected Services\PreinitiationReference\PreinitiationService1.disco" />
     <None Include="Connected Services\LobbyReference\LobbyService1.disco" />
+    <None Include="Connected Services\InvitationReference\InvitationService.disco" />
+    <None Include="Connected Services\InvitationReference\configuration91.svcinfo" />
+    <None Include="Connected Services\InvitationReference\configuration.svcinfo" />
+    <None Include="Connected Services\InvitationReference\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
     <Content Include="log4net.config">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -727,6 +749,7 @@
     <WCFMetadataStorage Include="Connected Services\FriendReference\" />
     <WCFMetadataStorage Include="Connected Services\GameReference\" />
     <WCFMetadataStorage Include="Connected Services\GuestAccessReference\" />
+    <WCFMetadataStorage Include="Connected Services\InvitationReference\" />
     <WCFMetadataStorage Include="Connected Services\LeaderboardReference\" />
     <WCFMetadataStorage Include="Connected Services\LobbyReference\" />
     <WCFMetadataStorage Include="Connected Services\MatchReference\" />

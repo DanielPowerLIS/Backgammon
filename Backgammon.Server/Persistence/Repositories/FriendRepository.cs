@@ -11,6 +11,57 @@ namespace Backgammon.Server.Persistence.Repositories
 {
     public class FriendRepository : IFriendRepository
     {
+        public async Task<int> GetFriendProfileIdAsync(int profileId, int friendAccountId)
+        {
+            if (friendAccountId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(friendAccountId));
+            }
+
+            int friendProfileId;
+
+            using (var databaseContext = new BackgammonEntities())
+            {
+                int ownAccountId = await databaseContext.Accounts
+                    .Where(account => account.IdProfileFK == profileId)
+                    .Select(account => account.IdAccountPK)
+                    .FirstOrDefaultAsync()
+                    .ConfigureAwait(false);
+
+                if (ownAccountId <= 0)
+                {
+                    throw new KeyNotFoundException("The requesting account was not found.");
+                }
+
+                int firstId = Math.Min(ownAccountId, friendAccountId);
+                int secondId = Math.Max(ownAccountId, friendAccountId);
+
+                bool areFriends = await databaseContext.FriendShips
+                    .AnyAsync(friendship =>
+                        friendship.AccountOneId == firstId &&
+                        friendship.AccountTwoId == secondId)
+                    .ConfigureAwait(false);
+
+                if (!areFriends)
+                {
+                    throw new KeyNotFoundException("The friendship was not found.");
+                }
+
+                friendProfileId = await databaseContext.Accounts
+                    .Where(account => account.IdAccountPK == friendAccountId)
+                    .Select(account => account.IdProfileFK)
+                    .FirstOrDefaultAsync()
+                    .ConfigureAwait(false);
+
+                if (friendProfileId <= 0)
+                {
+                    throw new KeyNotFoundException("The friend's profile was not found.");
+                }
+            }
+
+            return friendProfileId;
+        }
+
         public async Task<List<Account>> GetFriendsAsync(int profileId)
         {
             List<Account> friendAccounts;

@@ -181,6 +181,7 @@
     <Compile Include="Services\ChatService.cs" />
     <Compile Include="Services\Comunication\ChatServiceHost.cs" />
     <Compile Include="Services\Comunication\FriendServiceHost.cs" />
+    <Compile Include="Services\Comunication\InvitationServiceHost.cs" />
     <Compile Include="Services\Comunication\GameServiceHost.cs" />
     <Compile Include="Services\Comunication\GuestAccessServiceHost.cs" />
     <Compile Include="Services\Comunication\LobbyServiceHost.cs" />
@@ -195,6 +196,8 @@
     <Compile Include="Services\Contracts\IChatCallback.cs" />
     <Compile Include="Services\Contracts\IChatService.cs" />
     <Compile Include="Services\Contracts\IFriendService.cs" />
+    <Compile Include="Services\Contracts\IInvitationCallback.cs" />
+    <Compile Include="Services\Contracts\IInvitationService.cs" />
     <Compile Include="Services\Contracts\IGameCallback.cs" />
     <Compile Include="Services\Contracts\IGameService.cs" />
     <Compile Include="Services\Contracts\IGuestAccessService.cs" />
@@ -218,6 +221,11 @@
     <Compile Include="Services\Data\FriendRequestPending.cs" />
     <Compile Include="Services\Data\FriendStatus.cs" />
     <Compile Include="Services\Data\GuestAccessFault.cs" />
+    <Compile Include="Services\Data\Invitation.cs" />
+    <Compile Include="Services\Data\InvitationEntry.cs" />
+    <Compile Include="Services\Data\InvitationFault.cs" />
+    <Compile Include="Services\Data\InvitationInbox.cs" />
+    <Compile Include="Services\Data\InvitationNotice.cs" />
     <Compile Include="Services\Data\LeaderboardFault.cs" />
     <Compile Include="Services\Data\Lobby.cs" />
     <Compile Include="Services\Data\LobbyFault.cs" />
@@ -243,10 +251,12 @@
     <Compile Include="Services\Data\VerificationFault.cs" />
     <Compile Include="Services\Data\VerificationRequest.cs" />
     <Compile Include="Services\FriendService.cs" />
+    <Compile Include="Services\InvitationService.cs" />
     <Compile Include="Services\GameService.cs" />
     <Compile Include="SupportServices\ExceptionCode\ErrorCodes.cs" />
     <Compile Include="Services\LobbyService.cs" />
     <Compile Include="Services\Manager\MatchManager.cs" />
+    <Compile Include="Services\Manager\InvitationManager.cs" />
     <Compile Include="Services\MatchService.cs" />
     <Compile Include="Services\PreinitiationService.cs" />
     <Compile Include="Services\Data\PlayerProfile.cs" />
