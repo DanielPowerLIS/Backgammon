@@ -185,6 +185,24 @@ namespace Backgammon.Client.Properties {
                 return ResourceManager.GetString("Button_Guest", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Invitar.
+        /// </summary>
+        public static string Button_Invite {
+            get {
+                return ResourceManager.GetString("Button_Invite", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Invitar amigo.
+        /// </summary>
+        public static string Button_InviteFriend {
+            get {
+                return ResourceManager.GetString("Button_InviteFriend", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Busca una cadena traducida similar a Unirse.
@@ -489,6 +507,33 @@ namespace Backgammon.Client.Properties {
         public static string Message_LobbyKickError {
             get {
                 return ResourceManager.GetString("Message_LobbyKickError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se pudo completar la invitación. Inténtalo de nuevo.
+        /// </summary>
+        public static string Message_LobbyInvitationError {
+            get {
+                return ResourceManager.GetString("Message_LobbyInvitationError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a {0} te invitó a su sala.
+        /// </summary>
+        public static string Message_LobbyInvitationHost {
+            get {
+                return ResourceManager.GetString("Message_LobbyInvitationHost", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Tiempo restante: {0} s.
+        /// </summary>
+        public static string Message_LobbyInvitationTime {
+            get {
+                return ResourceManager.GetString("Message_LobbyInvitationTime", resourceCulture);
             }
         }
         
@@ -2158,6 +2203,15 @@ namespace Backgammon.Client.Properties {
                 return ResourceManager.GetString("Title_InvalidSocialLink", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Invitar amigo.
+        /// </summary>
+        public static string Title_InviteFriend {
+            get {
+                return ResourceManager.GetString("Title_InviteFriend", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Busca una cadena traducida similar a  Expulsar jugador.
@@ -2174,6 +2228,24 @@ namespace Backgammon.Client.Properties {
         public static string Title_LobbyKickError {
             get {
                 return ResourceManager.GetString("Title_LobbyKickError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Invitación a una sala.
+        /// </summary>
+        public static string Title_LobbyInvitation {
+            get {
+                return ResourceManager.GetString("Title_LobbyInvitation", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Invitación no disponible.
+        /// </summary>
+        public static string Title_LobbyInvitationError {
+            get {
+                return ResourceManager.GetString("Title_LobbyInvitationError", resourceCulture);
             }
         }
         

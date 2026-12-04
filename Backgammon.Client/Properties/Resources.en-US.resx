@@ -842,4 +842,28 @@ c) Move four checkers 6 points each.
   <data name="TextBlock_JoinLobbyKickedMessage" xml:space="preserve">
     <value>You were removed from this room and cannot rejoin while it remains open.</value>
   </data>
+  <data name="Title_LobbyInvitation" xml:space="preserve">
+    <value>Lobby invitation</value>
+  </data>
+  <data name="Message_LobbyInvitationHost" xml:space="preserve">
+    <value>{0} invited you to their lobby.</value>
+  </data>
+  <data name="Message_LobbyInvitationTime" xml:space="preserve">
+    <value>Time remaining: {0} s</value>
+  </data>
+  <data name="Title_LobbyInvitationError" xml:space="preserve">
+    <value>Invitation unavailable</value>
+  </data>
+  <data name="Message_LobbyInvitationError" xml:space="preserve">
+    <value>The invitation could not be completed. Please try again.</value>
+  </data>
+  <data name="Button_InviteFriend" xml:space="preserve">
+    <value>Invite friend</value>
+  </data>
+  <data name="Title_InviteFriend" xml:space="preserve">
+    <value>Invite a friend</value>
+  </data>
+  <data name="Button_Invite" xml:space="preserve">
+    <value>Invite</value>
+  </data>
 </root>

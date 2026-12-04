@@ -1,6 +1,11 @@
 ﻿using Backgammon.Client.Controllers.Lobby;
+using Backgammon.Client.Controllers.Friends;
+using Backgammon.Client.Controllers.Invitations;
 using Backgammon.Client.Controllers.Match;
 using Backgammon.Client.Controllers.Preinitiation;
+using Backgammon.Client.Controllers.Session;
+using Backgammon.Client.FriendReference;
+using Backgammon.Client.InvitationReference;
 using Backgammon.Client.LobbyReference;
 using Backgammon.Client.MatchReference;
 using Backgammon.Client.Settings.Logging;
@@ -21,12 +26,15 @@ namespace Backgammon.Client.Views.Pages
     public partial class Lobby : Page
     {
         private readonly LobbyController _lobbyController;
+        private readonly FriendController _friendController;
         private readonly MatchController _matchController;
         private readonly PreinitiationController _preinitiationController;
 
         private bool _isLobbyClosed;
         private bool _isStartingMatch;
         private bool _isKickingGuest;
+        private bool _isOpeningInviteDialog;
+        private bool _isSendingInvitation;
         private Chat _chatWindow;
 
         private static readonly IApplicationLogger ApplicationLogger =
@@ -43,6 +51,7 @@ namespace Backgammon.Client.Views.Pages
 
             _preinitiationController = preinitiationController;
             _lobbyController = new LobbyController();
+            _friendController = new FriendController();
             _matchController = new MatchController();
 
             Loaded += OnPageLoaded;
@@ -110,9 +119,16 @@ namespace Backgammon.Client.Views.Pages
 
             bool isLobbyHost = _matchController.IsLobbyHost();
             bool hasGuest = !string.IsNullOrWhiteSpace(guestUsername);
+            bool isRegistered = !PlayerSessionContext.GetSession().IsGuest;
 
             buttonPlay.Visibility = Visibility.Collapsed;
             buttonKick.Visibility = Visibility.Collapsed;
+            buttonInviteFriend.Visibility = Visibility.Collapsed;
+
+            if (isLobbyHost && !hasGuest && isRegistered)
+            {
+                buttonInviteFriend.Visibility = Visibility.Visible;
+            }
 
             if (isLobbyHost && hasGuest)
             {
@@ -126,6 +142,167 @@ namespace Backgammon.Client.Views.Pages
 
             buttonPlay.IsEnabled = _matchController.CanStartMatch() && !_isStartingMatch;
             buttonKick.IsEnabled = hasGuest && !_isKickingGuest;
+        }
+
+        private bool CanInviteFriend()
+        {
+            bool canInvite = false;
+
+            if (IsLoaded && !_isLobbyClosed)
+            {
+                bool isHost = _matchController.IsLobbyHost();
+                bool isRegistered = !PlayerSessionContext.GetSession().IsGuest;
+                bool hasSpace = string.IsNullOrWhiteSpace(_lobbyController.GetGuestUsername());
+
+                canInvite = isHost && isRegistered && hasSpace;
+            }
+
+            return canInvite;
+        }
+
+        private async void OnInviteFriendClick(object sender, RoutedEventArgs eventArgs)
+        {
+            if (_isOpeningInviteDialog || !CanInviteFriend())
+            {
+                return;
+            }
+
+            _isOpeningInviteDialog = true;
+            buttonInviteFriend.IsEnabled = false;
+
+            try
+            {
+                await OpenInviteDialogAsync();
+            }
+            finally
+            {
+                _isOpeningInviteDialog = false;
+                buttonInviteFriend.IsEnabled = true;
+            }
+        }
+
+        private async Task OpenInviteDialogAsync()
+        {
+            try
+            {
+                Friend[] friends = await _friendController.GetFriendsAsync();
+
+                if (!IsLoaded || _isLobbyClosed)
+                {
+                    return;
+                }
+
+                if (friends == null || !CanInviteFriend())
+                {
+                    ShowInvitationError();
+                    return;
+                }
+
+                var dialog = new InviteFriendDialog(friends);
+                dialog.Owner = Window.GetWindow(this);
+
+                bool selected = dialog.ShowDialog() == true;
+
+                if (selected)
+                {
+                    await SendInvitationAsync(dialog.SelectedAccountId);
+                }
+            }
+            catch (FaultException<FriendFault> friendException)
+            {
+                ApplicationLogger.LogWarning(
+                    "Friends could not be loaded for an invitation. Code: {0}",
+                    friendException.Detail.ErrorCode);
+                ShowInvitationError();
+            }
+            catch (CommunicationException communicationException)
+            {
+                ApplicationLogger.LogError(communicationException,
+                    "A communication failure prevented loading friends for an invitation.");
+                ShowInvitationError();
+            }
+            catch (TimeoutException timeoutException)
+            {
+                ApplicationLogger.LogError(timeoutException,
+                    "Loading friends for an invitation exceeded the time limit.");
+                ShowInvitationError();
+            }
+        }
+
+        private async Task SendInvitationAsync(int friendAccountId)
+        {
+            if (_isSendingInvitation)
+            {
+                return;
+            }
+
+            if (!CanInviteFriend() || friendAccountId <= 0)
+            {
+                ShowInvitationError();
+                return;
+            }
+
+            _isSendingInvitation = true;
+            string roomId = _lobbyController.GetRoomCode();
+            var controller = new InvitationController();
+
+            try
+            {
+                await controller.SendInvitationAsync(roomId, friendAccountId);
+            }
+            catch (FaultException<InvitationFault> invitationException)
+            {
+                ApplicationLogger.LogWarning(
+                    "The lobby invitation was rejected. Code: {0}",
+                    invitationException.Detail.ErrorCode);
+                ShowInvitationError();
+            }
+            catch (CommunicationException communicationException)
+            {
+                ApplicationLogger.LogError(communicationException,
+                    "A communication failure prevented sending the lobby invitation.");
+                ShowInvitationError();
+            }
+            catch (TimeoutException timeoutException)
+            {
+                ApplicationLogger.LogError(timeoutException,
+                    "Sending the lobby invitation exceeded the time limit.");
+                ShowInvitationError();
+            }
+            finally
+            {
+                await CloseInvitationClientAsync(controller);
+                _isSendingInvitation = false;
+            }
+        }
+
+        private async Task CloseInvitationClientAsync(InvitationController controller)
+        {
+            try
+            {
+                await Task.Run(controller.CloseAsync);
+            }
+            catch (CommunicationException communicationException)
+            {
+                ApplicationLogger.LogError(communicationException,
+                    "The invitation channel could not close normally.");
+            }
+            catch (TimeoutException timeoutException)
+            {
+                ApplicationLogger.LogError(timeoutException,
+                    "Closing the invitation channel exceeded the time limit.");
+            }
+        }
+
+        private void ShowInvitationError()
+        {
+            var dialog = new AlertDialog(
+                Properties.Resources.Title_LobbyInvitationError,
+                Properties.Resources.Message_LobbyInvitationError,
+                AlertType.Error);
+
+            dialog.Owner = Window.GetWindow(this);
+            dialog.ShowDialog();
         }
 
         private async Task ClosePreinitiationConnectionAsync()

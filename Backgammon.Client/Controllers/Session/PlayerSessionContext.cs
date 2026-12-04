@@ -8,6 +8,9 @@ namespace Backgammon.Client.Controllers.Session
     {
         private static PlayerSession _currentSession;
 
+        internal static event Action<PlayerSession> SessionSaved;
+        internal static event Action SessionCleared;
+
         public static void SaveSession(PlayerSession playerSession)
         {
             if (playerSession == null)
@@ -16,6 +19,13 @@ namespace Backgammon.Client.Controllers.Session
             }
 
             _currentSession = playerSession;
+
+            Action<PlayerSession> handler = SessionSaved;
+
+            if (handler != null)
+            {
+                handler.Invoke(playerSession);
+            }
         }
 
         public static PlayerSession GetSession()
@@ -31,6 +41,13 @@ namespace Backgammon.Client.Controllers.Session
         public static void ClearSession()
         {
             _currentSession = null;
+
+            Action handler = SessionCleared;
+
+            if (handler != null)
+            {
+                handler.Invoke();
+            }
         }
     }
 }
