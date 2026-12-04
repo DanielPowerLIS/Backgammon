@@ -100,7 +100,21 @@
             <Grid Grid.Row="1" Grid.Column="1">
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                     <Border Width="150" Height="150" BorderBrush="{StaticResource CyanAccentBrush}" BorderThickness="2">
-                        <Image x:Name="imageGuest" Stretch="UniformToFill"/>
+                        <Grid>
+                            <Image x:Name="imageGuest" Stretch="UniformToFill"/>
+                            <Button x:Name="buttonInviteFriend"
+                                    Background="{StaticResource ControlBackgroundBrush}"
+                                    Foreground="{StaticResource PinkAccentBrush}"
+                                    BorderThickness="0"
+                                    FontSize="16"
+                                    Cursor="Hand"
+                                    Visibility="Collapsed"
+                                    Click="OnInviteFriendClick">
+                                <TextBlock Text="{x:Static properties:Resources.Button_InviteFriend}"
+                                           TextWrapping="Wrap"
+                                           TextAlignment="Center"/>
+                            </Button>
+                        </Grid>
                     </Border>
 
                     <TextBlock

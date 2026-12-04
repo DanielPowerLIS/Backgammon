@@ -73,6 +73,7 @@
     <Compile Include="Comunication\FriendClient.cs" />
     <Compile Include="Comunication\GameClient.cs" />
     <Compile Include="Comunication\GuestAccessClient.cs" />
+    <Compile Include="Comunication\InvitationClient.cs" />
     <Compile Include="Comunication\LeaderboardClient.cs" />
     <Compile Include="Comunication\LobbyClient.cs" />
     <Compile Include="Comunication\MatchClient.cs" />
@@ -148,12 +149,14 @@
     </Compile>
     <Compile Include="Controllers\Authentication\AuthenticationController.cs" />
     <Compile Include="Controllers\Callbacks\GameCallback.cs" />
+    <Compile Include="Controllers\Callbacks\InvitationCallback.cs" />
     <Compile Include="Controllers\Callbacks\PreinitiationCallback.cs" />
     <Compile Include="Controllers\Callbacks\ChatCallback.cs" />
     <Compile Include="Controllers\Chat\ChatController.cs" />
     <Compile Include="Controllers\Friends\FriendController.cs" />
     <Compile Include="Controllers\Game\GameController.cs" />
     <Compile Include="Controllers\GuestAccess\GuestAccessController.cs" />
+    <Compile Include="Controllers\Invitations\InvitationController.cs" />
     <Compile Include="Controllers\Leaderboard\LeaderboardController.cs" />
     <Compile Include="Controllers\Entrance.cs" />
     <Compile Include="Controllers\Lobby\LobbyContext.cs" />
@@ -256,6 +259,9 @@
     <Compile Include="Views\Pages\FriendRequests.xaml.cs">
       <DependentUpon>FriendRequests.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\Pages\InvitationPage.xaml.cs">
+      <DependentUpon>InvitationPage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\Pages\Friends.xaml.cs">
       <DependentUpon>Friends.xaml</DependentUpon>
     </Compile>
@@ -270,6 +276,12 @@
     </Compile>
     <Compile Include="Views\Pages\Lobby.xaml.cs">
       <DependentUpon>Lobby.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Dialog\InviteFriendDialog.xaml.cs">
+      <DependentUpon>InviteFriendDialog.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Dialog\InvitationWindow.xaml.cs">
+      <DependentUpon>InvitationWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\Pages\Rules.xaml.cs">
       <DependentUpon>Rules.xaml</DependentUpon>
@@ -313,6 +325,14 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Dialog\JoinLobbyDialog.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Dialog\InviteFriendDialog.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Dialog\InvitationWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -377,6 +397,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Pages\Friends.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Pages\InvitationPage.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
