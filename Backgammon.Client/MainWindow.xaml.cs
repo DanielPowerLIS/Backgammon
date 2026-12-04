@@ -199,6 +199,8 @@ namespace Backgammon.Client
 
             HideInvitation();
 
+            ApplicationLogger.LogInformation("A lobby invitation was received. Opening the invitation window.");
+
             var window = new InvitationWindow(invitation)
             {
                 Owner = this,

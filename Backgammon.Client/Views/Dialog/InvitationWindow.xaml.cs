@@ -14,7 +14,7 @@ namespace Backgammon.Client.Views.Dialog
             InitializeComponent();
 
             Card = new InvitationPage(invitation);
-            invitationHost.Content = Card;
+            invitationHost.Navigate(Card);
         }
     }
 }
