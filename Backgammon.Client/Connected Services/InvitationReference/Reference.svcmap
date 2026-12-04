@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ReferenceGroup xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ID="81125e58-f657-4ad2-ae38-283763f5e4f0" xmlns="urn:schemas-microsoft-com:xml-wcfservicemap">
+  <ClientOptions>
+    <GenerateAsynchronousMethods>false</GenerateAsynchronousMethods>
+    <GenerateTaskBasedAsynchronousMethod>true</GenerateTaskBasedAsynchronousMethod>
+    <EnableDataBinding>true</EnableDataBinding>
+    <ExcludedTypes />
+    <ImportXmlTypes>false</ImportXmlTypes>
+    <GenerateInternalTypes>false</GenerateInternalTypes>
+    <GenerateMessageContracts>false</GenerateMessageContracts>
+    <NamespaceMappings />
+    <CollectionMappings />
+    <GenerateSerializableTypes>true</GenerateSerializableTypes>
+    <Serializer>Auto</Serializer>
+    <UseSerializerForFaults>true</UseSerializerForFaults>
+    <ReferenceAllAssemblies>true</ReferenceAllAssemblies>
+    <ReferencedAssemblies />
+    <ReferencedDataContractTypes />
+    <ServiceContractMappings />
+  </ClientOptions>
+  <MetadataSources>
+    <MetadataSource Address="http://26.186.19.19:9002/InvitationService" Protocol="http" SourceId="1" />
+  </MetadataSources>
+  <Metadata>
+    <MetadataFile FileName="InvitationService.xsd" MetadataType="Schema" ID="cf1723dc-6a67-42b6-a54c-1d6f2a547b55" SourceId="1" SourceUrl="http://26.186.19.19:9002/InvitationService?xsd=xsd1" />
+    <MetadataFile FileName="InvitationService1.xsd" MetadataType="Schema" ID="84a58b40-1a4e-4b31-a72d-28d225f9e2c5" SourceId="1" SourceUrl="http://26.186.19.19:9002/InvitationService?xsd=xsd0" />
+    <MetadataFile FileName="InvitationService.disco" MetadataType="Disco" ID="2d008823-577f-4a04-9255-b8a070efcee2" SourceId="1" SourceUrl="http://26.186.19.19:9002/InvitationService?disco" />
+    <MetadataFile FileName="InvitationService2.xsd" MetadataType="Schema" ID="b6ad3ac5-0aa5-411a-9888-c72351a83606" SourceId="1" SourceUrl="http://26.186.19.19:9002/InvitationService?xsd=xsd2" />
+    <MetadataFile FileName="InvitationService.wsdl" MetadataType="Wsdl" ID="10dfa602-bb68-48db-b71f-582c6dd251b9" SourceId="1" SourceUrl="http://26.186.19.19:9002/InvitationService?wsdl" />
+  </Metadata>
+  <Extensions>
+    <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />
+    <ExtensionFile FileName="configuration.svcinfo" Name="configuration.svcinfo" />
+  </Extensions>
+</ReferenceGroup>

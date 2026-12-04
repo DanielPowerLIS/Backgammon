@@ -20,6 +20,8 @@ namespace Backgammon.Server.Services.Manager
         private static readonly string HostCannotLeaveMessage = "Host departure is not available yet.";
         private static readonly string PlayerKickedMessage = "The player was removed from this lobby.";
         private static readonly string GuestRequiredMessage = "The lobby does not have a guest to remove.";
+        private static readonly string GuestCannotInviteMessage = "Guest accounts cannot send invitations.";
+        private static readonly string GuestSlotUnavailableMessage = "The lobby already has a guest.";
 
         private static readonly string PlayerNotGuestMessage = 
             "The player does not occupy the guest position in this lobby.";
@@ -289,6 +291,60 @@ namespace Backgammon.Server.Services.Manager
             if (lobbySession.RoomData.HostPlayerId != requestPlayerId)
             {
                 throw new UnauthorizedAccessException(PlayerNotHostMessage);
+            }
+        }
+
+        internal static void ValidateInvitationHost(PlayerSession host, string roomId)
+        {
+            if (host == null)
+            {
+                throw new ArgumentNullException(nameof(host));
+            }
+
+            if (host.IsGuest)
+            {
+                throw new UnauthorizedAccessException(GuestCannotInviteMessage);
+            }
+
+            LobbySession lobbySession = FindSavedLobbySession(roomId);
+
+            lock (lobbySession.Queue)
+            {
+                ValidateLobbyIsActive(lobbySession);
+
+                if (lobbySession.RoomData.HostPlayerId != host.PlayerId)
+                {
+                    throw new UnauthorizedAccessException(PlayerNotHostMessage);
+                }
+
+                if (lobbySession.RoomData.GuestPlayerId != 0)
+                {
+                    throw new ArgumentException(GuestSlotUnavailableMessage, nameof(roomId));
+                }
+            }
+        }
+
+        internal static void ValidateInvitationRoom(InvitationEntry entry)
+        {
+            if (entry == null)
+            {
+                throw new ArgumentNullException(nameof(entry));
+            }
+
+            LobbySession lobbySession = FindSavedLobbySession(entry.RoomId);
+
+            lock (lobbySession.Queue)
+            {
+                ValidateLobbyIsActive(lobbySession);
+
+                bool sameHost = lobbySession.RoomData.HostPlayerId == entry.HostPlayerId;
+                bool guestSlotAvailable = lobbySession.RoomData.GuestPlayerId == 0;
+
+                if (!sameHost || !guestSlotAvailable)
+                {
+                    throw new ArgumentException(
+                        "The invitation lobby is no longer available.", nameof(entry));
+                }
             }
         }
 
