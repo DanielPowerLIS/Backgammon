@@ -489,6 +489,13 @@ namespace Backgammon.Client.ProfileReference {
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/GetPlayerProfile", ReplyAction="http://tempuri.org/IProfileService/GetPlayerProfileResponse")]
         System.Threading.Tasks.Task<Backgammon.Client.ProfileReference.PlayerProfile> GetPlayerProfileAsync(string sessionId);
         
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/GetFriendProfile", ReplyAction="http://tempuri.org/IProfileService/GetFriendProfileResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ProfileReference.PlayerProfileFault), Action="http://tempuri.org/IProfileService/GetFriendProfilePlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        Backgammon.Client.ProfileReference.PlayerProfile GetFriendProfile(string sessionId, int friendAccountId);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/GetFriendProfile", ReplyAction="http://tempuri.org/IProfileService/GetFriendProfileResponse")]
+        System.Threading.Tasks.Task<Backgammon.Client.ProfileReference.PlayerProfile> GetFriendProfileAsync(string sessionId, int friendAccountId);
+        
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/GetAvailableAvatars", ReplyAction="http://tempuri.org/IProfileService/GetAvailableAvatarsResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ProfileReference.PlayerProfileFault), Action="http://tempuri.org/IProfileService/GetAvailableAvatarsPlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
         Backgammon.Client.ProfileReference.Avatar[] GetAvailableAvatars(string sessionId);
@@ -572,6 +579,14 @@ namespace Backgammon.Client.ProfileReference {
         
         public System.Threading.Tasks.Task<Backgammon.Client.ProfileReference.PlayerProfile> GetPlayerProfileAsync(string sessionId) {
             return base.Channel.GetPlayerProfileAsync(sessionId);
+        }
+        
+        public Backgammon.Client.ProfileReference.PlayerProfile GetFriendProfile(string sessionId, int friendAccountId) {
+            return base.Channel.GetFriendProfile(sessionId, friendAccountId);
+        }
+        
+        public System.Threading.Tasks.Task<Backgammon.Client.ProfileReference.PlayerProfile> GetFriendProfileAsync(string sessionId, int friendAccountId) {
+            return base.Channel.GetFriendProfileAsync(sessionId, friendAccountId);
         }
         
         public Backgammon.Client.ProfileReference.Avatar[] GetAvailableAvatars(string sessionId) {
