@@ -15,6 +15,21 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+  <xs:element name="GetFriendProfile">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="sessionId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="friendAccountId" type="xs:int" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetFriendProfileResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q2="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" minOccurs="0" name="GetFriendProfileResult" nillable="true" type="q2:PlayerProfile" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="GetAvailableAvatars">
     <xs:complexType>
       <xs:sequence>
@@ -25,7 +40,7 @@
   <xs:element name="GetAvailableAvatarsResponse">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q2="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" minOccurs="0" name="GetAvailableAvatarsResult" nillable="true" type="q2:ArrayOfAvatar" />
+        <xs:element xmlns:q3="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" minOccurs="0" name="GetAvailableAvatarsResult" nillable="true" type="q3:ArrayOfAvatar" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -65,7 +80,7 @@
   <xs:element name="GetSocialMediaTypesResponse">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q3="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" minOccurs="0" name="GetSocialMediaTypesResult" nillable="true" type="q3:ArrayOfSocialMediaType" />
+        <xs:element xmlns:q4="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" minOccurs="0" name="GetSocialMediaTypesResult" nillable="true" type="q4:ArrayOfSocialMediaType" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -81,7 +96,7 @@
   <xs:element name="AddSocialMediaLinkResponse">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q4="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" minOccurs="0" name="AddSocialMediaLinkResult" nillable="true" type="q4:SocialMediaLink" />
+        <xs:element xmlns:q5="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" minOccurs="0" name="AddSocialMediaLinkResult" nillable="true" type="q5:SocialMediaLink" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -110,7 +125,7 @@
   <xs:element name="UpdateSocialMediaLinkResponse">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q5="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" minOccurs="0" name="UpdateSocialMediaLinkResult" nillable="true" type="q5:SocialMediaLink" />
+        <xs:element xmlns:q6="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" minOccurs="0" name="UpdateSocialMediaLinkResult" nillable="true" type="q6:SocialMediaLink" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>

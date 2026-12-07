@@ -30,6 +30,28 @@ namespace Backgammon.Client.Comunication
             }
         }
 
+        public async Task<PlayerProfile> GetFriendProfileAsync(string sessionId, int friendAccountId)
+        {
+            var serviceClient = new ProfileServiceClient(EndpointConfigurationName);
+            ICommunicationObject communicationChannel = serviceClient;
+
+            try
+            {
+                PlayerProfile playerProfile =
+                    await serviceClient.GetFriendProfileAsync(sessionId, friendAccountId);
+                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+
+                return playerProfile;
+            }
+            finally
+            {
+                if (communicationChannel.State != CommunicationState.Closed)
+                {
+                    communicationChannel.Abort();
+                }
+            }
+        }
+
         public async Task<Avatar[]> GetAvailableAvatarsAsync(string sessionId)
         {
             var serviceClient = new ProfileServiceClient(EndpointConfigurationName);

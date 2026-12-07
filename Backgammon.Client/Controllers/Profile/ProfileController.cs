@@ -21,6 +21,14 @@ namespace Backgammon.Client.Controllers.Profile
             return playerProfile;
         }
 
+        public async Task<PlayerProfile> GetFriendProfileAsync(string sessionId, int friendAccountId)
+        {
+            PlayerProfile playerProfile =
+                await _profileClient.GetFriendProfileAsync(sessionId, friendAccountId);
+
+            return playerProfile;
+        }
+
         public async Task<Avatar[]> GetAvailableAvatarsAsync(string sessionId)
         {
             Avatar[] avatars = await _profileClient.GetAvailableAvatarsAsync(sessionId);

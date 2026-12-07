@@ -26,6 +26,7 @@ namespace Backgammon.Server.Services
     public class ProfileService : IProfileService
     {
         private readonly IProfileRepository _profileRepository;
+        private readonly IFriendRepository _friendRepository;
         private readonly PlayerSessionManager _playerSessionManager;
 
         private static readonly int FacebookTypeId = 1;
@@ -38,6 +39,7 @@ namespace Backgammon.Server.Services
         public ProfileService()
         {
             _profileRepository = new ProfileRepository();
+            _friendRepository = new FriendRepository();
             _playerSessionManager = new PlayerSessionManager();
         }
 
@@ -55,6 +57,24 @@ namespace Backgammon.Server.Services
             PlayerProfile playerProfile = MapToPlayerProfile(dbProfile);
 
             return playerProfile;
+        }
+
+        public PlayerProfile GetFriendProfile(string sessionId, int friendAccountId)
+        {
+            int ownProfileId = _playerSessionManager.GetProfileId(sessionId);
+            int friendProfileId = GetFriendProfileId(ownProfileId, friendAccountId);
+
+            ProfileEntity dbProfile = FetchProfileDatabaseRecord(friendProfileId);
+
+            if (dbProfile == null)
+            {
+                ApplicationLogger.LogWarning("Friend profile {0} was not found.", friendProfileId);
+                throw CreatePlayerProfileFault(ErrorCodes.ProfileNotFound);
+            }
+
+            PlayerProfile profile = MapToPlayerProfile(dbProfile);
+
+            return profile;
         }
 
         public List<Avatar> GetAvailableAvatars(string sessionId)
@@ -117,6 +137,49 @@ namespace Backgammon.Server.Services
             SocialMediaLink mappedLink = MapToSocialMediaLinkData(updatedDbLink);
 
             return mappedLink;
+        }
+
+        private int GetFriendProfileId(int ownProfileId, int friendAccountId)
+        {
+            int profileId;
+
+            try
+            {
+                profileId = _friendRepository
+                    .GetFriendProfileIdAsync(ownProfileId, friendAccountId)
+                    .GetAwaiter()
+                    .GetResult();
+            }
+            catch (ArgumentException identifierException)
+            {
+                ApplicationLogger.LogWarning(
+                    "Friend profile request has an invalid ID. Code: {0}. Reason: {1}",
+                    ErrorCodes.InvalidRequest, identifierException.Message);
+
+                throw CreatePlayerProfileFault(ErrorCodes.InvalidRequest);
+            }
+            catch (KeyNotFoundException friendshipException)
+            {
+                ApplicationLogger.LogWarning(
+                    "Friend profile access was rejected. Code: {0}. Reason: {1}",
+                    ErrorCodes.AccessDenied, friendshipException.Message);
+
+                throw CreatePlayerProfileFault(ErrorCodes.AccessDenied);
+            }
+            catch (EntityException entityException)
+            {
+                ApplicationLogger.LogError(entityException, "The friendship could not be checked.");
+
+                throw CreatePlayerProfileFault(ErrorCodes.ServiceUnavailable);
+            }
+            catch (SqlException databaseException)
+            {
+                ApplicationLogger.LogError(databaseException, "A SQL failure prevented the friendship check.");
+
+                throw CreatePlayerProfileFault(ErrorCodes.ServiceUnavailable);
+            }
+
+            return profileId;
         }
 
         private ProfileEntity FetchProfileDatabaseRecord(int profileId)
@@ -506,6 +569,18 @@ namespace Backgammon.Server.Services
             var faultException = new FaultException<PlayerProfileFault>(profileFault);
 
             return faultException;
+        }
+
+        private FaultException<PlayerProfileFault> CreatePlayerProfileFault(string errorCode)
+        {
+            var detail = new PlayerProfileFault
+            {
+                ErrorCode = errorCode
+            };
+
+            var fault = new FaultException<PlayerProfileFault>(detail);
+
+            return fault;
         }
     }
 }

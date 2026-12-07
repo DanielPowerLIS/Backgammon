@@ -24,6 +24,15 @@
   <wsdl:message name="IProfileService_GetPlayerProfile_PlayerProfileFaultFault_FaultMessage">
     <wsdl:part xmlns:q1="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q1:PlayerProfileFault" />
   </wsdl:message>
+  <wsdl:message name="IProfileService_GetFriendProfile_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetFriendProfile" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_GetFriendProfile_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetFriendProfileResponse" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_GetFriendProfile_PlayerProfileFaultFault_FaultMessage">
+    <wsdl:part xmlns:q2="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q2:PlayerProfileFault" />
+  </wsdl:message>
   <wsdl:message name="IProfileService_GetAvailableAvatars_InputMessage">
     <wsdl:part name="parameters" element="tns:GetAvailableAvatars" />
   </wsdl:message>
@@ -31,7 +40,7 @@
     <wsdl:part name="parameters" element="tns:GetAvailableAvatarsResponse" />
   </wsdl:message>
   <wsdl:message name="IProfileService_GetAvailableAvatars_PlayerProfileFaultFault_FaultMessage">
-    <wsdl:part xmlns:q2="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q2:PlayerProfileFault" />
+    <wsdl:part xmlns:q3="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q3:PlayerProfileFault" />
   </wsdl:message>
   <wsdl:message name="IProfileService_ChangeAvatar_InputMessage">
     <wsdl:part name="parameters" element="tns:ChangeAvatar" />
@@ -40,7 +49,7 @@
     <wsdl:part name="parameters" element="tns:ChangeAvatarResponse" />
   </wsdl:message>
   <wsdl:message name="IProfileService_ChangeAvatar_PlayerProfileFaultFault_FaultMessage">
-    <wsdl:part xmlns:q3="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q3:PlayerProfileFault" />
+    <wsdl:part xmlns:q4="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q4:PlayerProfileFault" />
   </wsdl:message>
   <wsdl:message name="IProfileService_UpdateDescription_InputMessage">
     <wsdl:part name="parameters" element="tns:UpdateDescription" />
@@ -49,7 +58,7 @@
     <wsdl:part name="parameters" element="tns:UpdateDescriptionResponse" />
   </wsdl:message>
   <wsdl:message name="IProfileService_UpdateDescription_PlayerProfileFaultFault_FaultMessage">
-    <wsdl:part xmlns:q4="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q4:PlayerProfileFault" />
+    <wsdl:part xmlns:q5="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q5:PlayerProfileFault" />
   </wsdl:message>
   <wsdl:message name="IProfileService_GetSocialMediaTypes_InputMessage">
     <wsdl:part name="parameters" element="tns:GetSocialMediaTypes" />
@@ -58,7 +67,7 @@
     <wsdl:part name="parameters" element="tns:GetSocialMediaTypesResponse" />
   </wsdl:message>
   <wsdl:message name="IProfileService_GetSocialMediaTypes_PlayerProfileFaultFault_FaultMessage">
-    <wsdl:part xmlns:q5="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q5:PlayerProfileFault" />
+    <wsdl:part xmlns:q6="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q6:PlayerProfileFault" />
   </wsdl:message>
   <wsdl:message name="IProfileService_AddSocialMediaLink_InputMessage">
     <wsdl:part name="parameters" element="tns:AddSocialMediaLink" />
@@ -67,7 +76,7 @@
     <wsdl:part name="parameters" element="tns:AddSocialMediaLinkResponse" />
   </wsdl:message>
   <wsdl:message name="IProfileService_AddSocialMediaLink_PlayerProfileFaultFault_FaultMessage">
-    <wsdl:part xmlns:q6="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q6:PlayerProfileFault" />
+    <wsdl:part xmlns:q7="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q7:PlayerProfileFault" />
   </wsdl:message>
   <wsdl:message name="IProfileService_RemoveSocialMediaLink_InputMessage">
     <wsdl:part name="parameters" element="tns:RemoveSocialMediaLink" />
@@ -76,7 +85,7 @@
     <wsdl:part name="parameters" element="tns:RemoveSocialMediaLinkResponse" />
   </wsdl:message>
   <wsdl:message name="IProfileService_RemoveSocialMediaLink_PlayerProfileFaultFault_FaultMessage">
-    <wsdl:part xmlns:q7="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q7:PlayerProfileFault" />
+    <wsdl:part xmlns:q8="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q8:PlayerProfileFault" />
   </wsdl:message>
   <wsdl:message name="IProfileService_UpdateSocialMediaLink_InputMessage">
     <wsdl:part name="parameters" element="tns:UpdateSocialMediaLink" />
@@ -85,13 +94,18 @@
     <wsdl:part name="parameters" element="tns:UpdateSocialMediaLinkResponse" />
   </wsdl:message>
   <wsdl:message name="IProfileService_UpdateSocialMediaLink_PlayerProfileFaultFault_FaultMessage">
-    <wsdl:part xmlns:q8="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q8:PlayerProfileFault" />
+    <wsdl:part xmlns:q9="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q9:PlayerProfileFault" />
   </wsdl:message>
   <wsdl:portType name="IProfileService">
     <wsdl:operation name="GetPlayerProfile">
       <wsdl:input wsaw:Action="http://tempuri.org/IProfileService/GetPlayerProfile" message="tns:IProfileService_GetPlayerProfile_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/IProfileService/GetPlayerProfileResponse" message="tns:IProfileService_GetPlayerProfile_OutputMessage" />
       <wsdl:fault wsaw:Action="http://tempuri.org/IProfileService/GetPlayerProfilePlayerProfileFaultFault" name="PlayerProfileFaultFault" message="tns:IProfileService_GetPlayerProfile_PlayerProfileFaultFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="GetFriendProfile">
+      <wsdl:input wsaw:Action="http://tempuri.org/IProfileService/GetFriendProfile" message="tns:IProfileService_GetFriendProfile_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IProfileService/GetFriendProfileResponse" message="tns:IProfileService_GetFriendProfile_OutputMessage" />
+      <wsdl:fault wsaw:Action="http://tempuri.org/IProfileService/GetFriendProfilePlayerProfileFaultFault" name="PlayerProfileFaultFault" message="tns:IProfileService_GetFriendProfile_PlayerProfileFaultFault_FaultMessage" />
     </wsdl:operation>
     <wsdl:operation name="GetAvailableAvatars">
       <wsdl:input wsaw:Action="http://tempuri.org/IProfileService/GetAvailableAvatars" message="tns:IProfileService_GetAvailableAvatars_InputMessage" />
@@ -134,6 +148,18 @@
     <soap12:binding transport="http://schemas.microsoft.com/soap/tcp" />
     <wsdl:operation name="GetPlayerProfile">
       <soap12:operation soapAction="http://tempuri.org/IProfileService/GetPlayerProfile" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="PlayerProfileFaultFault">
+        <soap12:fault use="literal" name="PlayerProfileFaultFault" namespace="" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="GetFriendProfile">
+      <soap12:operation soapAction="http://tempuri.org/IProfileService/GetFriendProfile" style="document" />
       <wsdl:input>
         <soap12:body use="literal" />
       </wsdl:input>

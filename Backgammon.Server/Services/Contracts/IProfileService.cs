@@ -14,6 +14,10 @@ namespace Backgammon.Server.Services.Contracts
 
         [OperationContract]
         [FaultContract(typeof(PlayerProfileFault))]
+        PlayerProfile GetFriendProfile(string sessionId, int friendAccountId);
+
+        [OperationContract]
+        [FaultContract(typeof(PlayerProfileFault))]
         List<Avatar> GetAvailableAvatars(string sessionId);
 
         [OperationContract]
