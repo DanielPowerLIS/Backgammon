@@ -113,6 +113,7 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
 
                                 <TextBlock
@@ -148,10 +149,20 @@
 
                                 <Button
                                     Grid.Column="2"
+                                    Content="{x:Static properties:Resources.Button_ViewProfile}"
+                                    Style="{StaticResource FriendButtonStyle}"
+                                    Width="100"
+                                    Height="30"
+                                    Margin="12,0,0,0"
+                                    Click="OnViewFriendProfileClick"/>
+
+                                <Button
+                                    Grid.Column="3"
                                     Content="{x:Static properties:Resources.Button_Remove}"
                                     Style="{StaticResource FriendButtonStyle}"
                                     Width="100"
                                     Height="30"
+                                    Margin="12,0,0,0"
                                     Click="OnRemoveFriendClick"/>
                             </Grid>
                         </DataTemplate>

@@ -91,6 +91,18 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
+        private void OnViewFriendProfileClick(object sender, RoutedEventArgs eventArgs)
+        {
+            Button button = (Button)sender;
+            Friend friend = (Friend)button.DataContext;
+
+            if (friend.AccountId > 0)
+            {
+                var profilePage = new PlayerProfile(friend.AccountId, friend.Username);
+                NavigationService.Navigate(profilePage);
+            }
+        }
+
         private async void OnRemoveFriendClick(object sender, RoutedEventArgs e)
         {
             Button button = (Button)sender;
