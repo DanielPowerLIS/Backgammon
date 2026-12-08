@@ -25,15 +25,33 @@ namespace Backgammon.Client.Views.Pages
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(PlayerProfile));
 
-        private readonly ProfileController _profileController;
+        private readonly ProfileController _profileController = new ProfileController();
+        private readonly bool _isOwnProfile;
+        private readonly int _friendAccountId;
+        private readonly string _friendUsername = string.Empty;
         private string _description = string.Empty;
 
         public PlayerProfile()
         {
             InitializeComponent();
-            _profileController = new ProfileController();
+            _isOwnProfile = true;
+            Loaded += OnPageLoaded;
+        }
+
+        public PlayerProfile(int friendAccountId, string friendUsername)
+        {
+            InitializeComponent();
+
+            _isOwnProfile = false;
+            _friendAccountId = friendAccountId;
+
+            if (!string.IsNullOrWhiteSpace(friendUsername))
+            {
+                _friendUsername = friendUsername;
+            }
 
             Loaded += OnPageLoaded;
+            SetReadOnlyMode();
         }
 
         private async void OnPageLoaded(object sender, RoutedEventArgs e)
@@ -41,10 +59,17 @@ namespace Backgammon.Client.Views.Pages
             try
             {
                 PlayerSession currentSession = PlayerSessionContext.GetSession();
-                DisplaySessionData(currentSession);
 
-                PlayerProfileData profileData = await _profileController.GetPlayerProfileAsync(
-                    currentSession.SessionId);
+                if (_isOwnProfile)
+                {
+                    DisplaySessionData(currentSession);
+                }
+                else
+                {
+                    textBlockUsername.Text = _friendUsername;
+                }
+
+                PlayerProfileData profileData = await GetProfileAsync(currentSession.SessionId);
 
                 PopulateProfile(profileData);
             }
@@ -80,6 +105,22 @@ namespace Backgammon.Client.Views.Pages
 
                 ShowProfileLoadError();
             }
+        }
+
+        private async Task<PlayerProfileData> GetProfileAsync(string sessionId)
+        {
+            PlayerProfileData profile;
+
+            if (_isOwnProfile)
+            {
+                profile = await _profileController.GetPlayerProfileAsync(sessionId);
+            }
+            else
+            {
+                profile = await _profileController.GetFriendProfileAsync(sessionId, _friendAccountId);
+            }
+
+            return profile;
         }
 
         private void OnBackClick(object sender, RoutedEventArgs routedEventArgs)
@@ -177,7 +218,7 @@ namespace Backgammon.Client.Views.Pages
 
         private void OnAvatarClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
-            if (NavigationService != null)
+            if (_isOwnProfile && NavigationService != null)
             {
                 NavigationService.Navigate(new Avatars());
             }
@@ -201,6 +242,24 @@ namespace Backgammon.Client.Views.Pages
                 buttonSaveDescription.Visibility = Visibility.Collapsed;
                 buttonCancelDescription.Visibility = Visibility.Collapsed;
             }
+        }
+
+        private void SetReadOnlyMode()
+        {
+            buttonEditDescription.Visibility = Visibility.Collapsed;
+            buttonSaveDescription.Visibility = Visibility.Collapsed;
+            buttonCancelDescription.Visibility = Visibility.Collapsed;
+
+            buttonAddFacebook.Visibility = Visibility.Collapsed;
+            buttonAddInstagram.Visibility = Visibility.Collapsed;
+            buttonAddTikTok.Visibility = Visibility.Collapsed;
+
+            facebookActionColumn.Width = new GridLength(0);
+            instagramActionColumn.Width = new GridLength(0);
+            tikTokActionColumn.Width = new GridLength(0);
+
+            ellipseAvatar.IsHitTestVisible = false;
+            ellipseAvatar.Cursor = System.Windows.Input.Cursors.Arrow;
         }
 
         private void ShowProfileUpdateError()
@@ -239,7 +298,7 @@ namespace Backgammon.Client.Views.Pages
             }
             else
             {
-                buttonEditDescription.IsEnabled = true;
+                buttonEditDescription.IsEnabled = _isOwnProfile;
                 textBlockId.Text = profileData.AccountCode;
                 textBlockPoints.Text = profileData.Points.ToString();
                 textBlockWins.Text = profileData.Wins.ToString();
