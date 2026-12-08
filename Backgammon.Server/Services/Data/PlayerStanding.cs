@@ -13,5 +13,8 @@ namespace Backgammon.Server.Services.Data
 
         [DataMember]
         public int Points { get; set; }
+
+        [DataMember]
+        public int IdAvatar { get; set; }
     }
 }

@@ -22,10 +22,10 @@
     <MetadataSource Address="http://localhost:9002/?wsdl" Protocol="http" SourceId="1" />
   </MetadataSources>
   <Metadata>
+    <MetadataFile FileName="item3.xsd" MetadataType="Schema" ID="113fe5d9-a9be-4b5a-bd82-525dc9a54f79" SourceId="1" SourceUrl="http://26.186.19.19:9002/?xsd=xsd1" />
     <MetadataFile FileName="LeaderboardService.wsdl" MetadataType="Wsdl" ID="5e6ed8a0-2cf8-49dd-8186-ad01492f0e0a" SourceId="1" SourceUrl="http://localhost:9002/?wsdl" />
-    <MetadataFile FileName="item.xsd" MetadataType="Schema" ID="199cbd13-a6c0-495e-829a-6624a2439c12" SourceId="1" SourceUrl="http://localhost:9002/?xsd=xsd0" />
-    <MetadataFile FileName="item1.xsd" MetadataType="Schema" ID="f4767cdc-b8e4-43d1-bb7b-7fc1125e33de" SourceId="1" SourceUrl="http://localhost:9002/?xsd=xsd1" />
-    <MetadataFile FileName="item2.xsd" MetadataType="Schema" ID="e6d99235-208d-4ea8-ae63-0980754bd048" SourceId="1" SourceUrl="http://localhost:9002/?xsd=xsd2" />
+    <MetadataFile FileName="item31.xsd" MetadataType="Schema" ID="2cfdc0da-606c-48ee-a918-270b3fa49f97" SourceId="1" SourceUrl="http://26.186.19.19:9002/?xsd=xsd0" />
+    <MetadataFile FileName="item32.xsd" MetadataType="Schema" ID="610bf9f8-ce2b-413e-b285-6efda35edf14" SourceId="1" SourceUrl="http://26.186.19.19:9002/?xsd=xsd2" />
   </Metadata>
   <Extensions>
     <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />

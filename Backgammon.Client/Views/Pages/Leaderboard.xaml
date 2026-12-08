@@ -81,7 +81,8 @@
                                      Width="40"
                                      Height="40"
                                      Fill="#3D7EA6"
-                                     HorizontalAlignment="Center"/>
+                                     HorizontalAlignment="Center"
+                                     Loaded="OnAvatarLoaded"/>
                                 <TextBlock 
                                      Grid.Column="1"
                                      Text="{Binding Username}"
