@@ -37,7 +37,9 @@
     </Page.Resources>
 
     <Grid Background="{StaticResource PageBackgroundBrush}">
-        <Grid Margin="30">
+        <Grid Margin="30"
+              MaxWidth="1150"
+              HorizontalAlignment="Stretch">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -87,13 +89,16 @@
                 Grid.Row="2" 
                 BorderBrush="{StaticResource CyanAccentBrush}" 
                 BorderThickness="2" 
-                Padding="10">
+                Padding="10"
+                MaxHeight="500"
+                VerticalAlignment="Top">
 
                 <ListView 
                      x:Name="listViewFriends"
                      Background="Transparent"
                      BorderThickness="0"
-                     HorizontalContentAlignment="Stretch">
+                     HorizontalContentAlignment="Stretch"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto">
 
                     <ListView.ItemContainerStyle>
                         <Style TargetType="ListViewItem">
@@ -110,42 +115,45 @@
                         <DataTemplate>
                             <Grid Margin="5" MinHeight="58">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
 
-                                <TextBlock
-                                    Grid.Column="0"
-                                    Text="{Binding Username}"
-                                    Foreground="{StaticResource CyanAccentBrush}"
-                                    FontSize="18"
-                                    VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="0"
+                                            Orientation="Horizontal"
+                                            VerticalAlignment="Center">
+                                    <Ellipse Width="20"
+                                             Height="20"
+                                             VerticalAlignment="Center">
+                                        <Ellipse.Style>
+                                            <Style TargetType="Ellipse">
+                                                <Setter Property="Fill" Value="#FF4545"/>
 
-                                <Ellipse Grid.Column="1"
-                                 Width="20"
-                                 Height="20"
-                                 HorizontalAlignment="Center"
-                                 VerticalAlignment="Center">
-                                <Ellipse.Style>
-                                    <Style TargetType="Ellipse">
-                                        <Setter Property="Fill" Value="#FF4545"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Status}"
+                                                                 Value="{x:Static friendReference:FriendStatus.Available}">
+                                                        <Setter Property="Fill" Value="#37D764"/>
+                                                    </DataTrigger>
 
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding Status}"
-                                            Value="{x:Static friendReference:FriendStatus.Available}">
-                                                <Setter Property="Fill" Value="#37D764"/>
-                                            </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}"
+                                                                 Value="{x:Static friendReference:FriendStatus.Busy}">
+                                                        <Setter Property="Fill" Value="#00C9F2"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Ellipse.Style>
+                                    </Ellipse>
 
-                                            <DataTrigger Binding="{Binding Status}"
-                                            Value="{x:Static friendReference:FriendStatus.Busy}">
-                                                <Setter Property="Fill" Value="#00C9F2"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                    </Ellipse.Style>
-                                </Ellipse>
+                                    <TextBlock Text="{Binding Username}"
+                                               Foreground="{StaticResource CyanAccentBrush}"
+                                               FontSize="18"
+                                               MaxWidth="260"
+                                               Margin="12,0,0,0"
+                                               TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
 
                                 <Button
                                     Grid.Column="2"
