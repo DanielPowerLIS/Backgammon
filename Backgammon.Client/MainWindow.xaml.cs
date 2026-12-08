@@ -246,6 +246,18 @@ namespace Backgammon.Client
             {
                 HideInvitation();
             }
+
+            if (MainFrame.Content is LobbyPage ||
+                MainFrame.Content is GamePage ||
+                MainFrame.Content is MainMenu)
+            {
+                NavigationService navigation = MainFrame.NavigationService;
+
+                while (navigation.CanGoBack)
+                {
+                    navigation.RemoveBackEntry();
+                }
+            }
         }
 
         private void HideInvitation()
@@ -442,6 +454,15 @@ namespace Backgammon.Client
             NavigatingCancelEventArgs navigationArguments)
         {
             if (MainFrame.Content is Page activePage && !activePage.IsEnabled)
+            {
+                navigationArguments.Cancel = true;
+            }
+
+            bool isInLobbyOrMatch = MainFrame.Content is LobbyPage || MainFrame.Content is GamePage;
+            bool isHistoryNavigation = navigationArguments.NavigationMode == NavigationMode.Back ||
+                navigationArguments.NavigationMode == NavigationMode.Forward;
+
+            if (isInLobbyOrMatch && isHistoryNavigation)
             {
                 navigationArguments.Cancel = true;
             }
