@@ -57,6 +57,7 @@
 
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
@@ -84,66 +85,13 @@
 
             </TextBlock>
 
-            <StackPanel Grid.Row="1" Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <Border Width="150" Height="150" BorderBrush="{StaticResource CyanAccentBrush}" BorderThickness="2">
-                    <Image x:Name="imageHost" Stretch="UniformToFill" />
-                </Border>
-                <TextBlock
-                    x:Name="textBlockHostUsername"
-                    Foreground="{StaticResource CyanAccentBrush}"
-                    FontSize="20"
-                    HorizontalAlignment="Center"
-                    Margin="0,8,0,0" />
-
-            </StackPanel>
-
-            <Grid Grid.Row="1" Grid.Column="1">
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Border Width="150" Height="150" BorderBrush="{StaticResource CyanAccentBrush}" BorderThickness="2">
-                        <Grid>
-                            <Image x:Name="imageGuest" Stretch="UniformToFill"/>
-                            <Button x:Name="buttonInviteFriend"
-                                    Background="{StaticResource ControlBackgroundBrush}"
-                                    Foreground="{StaticResource PinkAccentBrush}"
-                                    BorderThickness="0"
-                                    FontSize="16"
-                                    Cursor="Hand"
-                                    Visibility="Collapsed"
-                                    Click="OnInviteFriendClick">
-                                <TextBlock Text="{x:Static properties:Resources.Button_InviteFriend}"
-                                           TextWrapping="Wrap"
-                                           TextAlignment="Center"/>
-                            </Button>
-                        </Grid>
-                    </Border>
-
-                    <TextBlock
-                        x:Name="textBlockGuestUsername"
-                        Foreground="{StaticResource CyanAccentBrush}"
-                        FontSize="20"
-                        HorizontalAlignment="Center"
-                        Margin="0,8,0,0" />
-                </StackPanel>
-                <Button
-                    x:Name="buttonKick"
-                    Visibility="Collapsed"
-                    IsEnabled="False"
-                    Content="{x:Static properties:Resources.Button_Kick}"
-                    Style="{StaticResource KickButtonStyle}"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Center"
-                    MinWidth="100"
-                    Height="35" Click="OnKickPlayer" />
-            </Grid>
             <Border
                 x:Name="BorderRoomCode"
-                Grid.Row="2"
-                Grid.Column="0"
+                Grid.Row="1"
                 Grid.ColumnSpan="2"
                 HorizontalAlignment="Center"
-                VerticalAlignment="Bottom"
                 MinWidth="210"
-                Margin="0,10,0,0"
+                Margin="0,12,0,0"
                 Padding="16,6"
                 Background="{StaticResource ControlBackgroundBrush}"
                 BorderBrush="{StaticResource CyanAccentBrush}"
@@ -166,8 +114,71 @@
                         Margin="0,4,0,0" />
                 </StackPanel>
             </Border>
+
+            <Grid Grid.Row="2"
+                  Grid.ColumnSpan="2"
+                  MaxWidth="800"
+                  HorizontalAlignment="Stretch"
+                  VerticalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Border Width="150" Height="150" BorderBrush="{StaticResource CyanAccentBrush}" BorderThickness="2">
+                        <Image x:Name="imageHost" Stretch="UniformToFill" />
+                    </Border>
+                    <TextBlock
+                        x:Name="textBlockHostUsername"
+                        Foreground="{StaticResource CyanAccentBrush}"
+                        FontSize="20"
+                        HorizontalAlignment="Center"
+                        Margin="0,8,0,0" />
+
+                </StackPanel>
+
+                <Grid Grid.Column="1">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Border Width="150" Height="150" BorderBrush="{StaticResource CyanAccentBrush}" BorderThickness="2">
+                            <Grid>
+                                <Image x:Name="imageGuest" Stretch="UniformToFill"/>
+                                <Button x:Name="buttonInviteFriend"
+                                        Background="{StaticResource ControlBackgroundBrush}"
+                                        Foreground="{StaticResource PinkAccentBrush}"
+                                        BorderThickness="0"
+                                        FontSize="16"
+                                        Cursor="Hand"
+                                        Visibility="Collapsed"
+                                        Click="OnInviteFriendClick">
+                                    <TextBlock Text="{x:Static properties:Resources.Button_InviteFriend}"
+                                               TextWrapping="Wrap"
+                                               TextAlignment="Center"/>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <TextBlock
+                            x:Name="textBlockGuestUsername"
+                            Foreground="{StaticResource CyanAccentBrush}"
+                            FontSize="20"
+                            HorizontalAlignment="Center"
+                            Margin="0,8,0,0" />
+                    </StackPanel>
+                    <Button
+                        x:Name="buttonKick"
+                        Visibility="Collapsed"
+                        IsEnabled="False"
+                        Content="{x:Static properties:Resources.Button_Kick}"
+                        Style="{StaticResource KickButtonStyle}"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        MinWidth="100"
+                        Height="35" Click="OnKickPlayer" />
+                </Grid>
+            </Grid>
             <Button
-                Grid.Row="2"
+                Grid.Row="3"
                 Grid.Column="0"
                 Content="{x:Static properties:Resources.Button_OpenChat}"
                 Style="{StaticResource RoomButtonStyle}"
@@ -179,7 +190,7 @@
                 x:Name="buttonPlay"
                 IsEnabled="False"
                 Visibility="Collapsed"
-                Grid.Row="2"
+                Grid.Row="3"
                 Grid.Column="1"
                 Content="{x:Static properties:Resources.Button_StartGame}"
                 Style="{StaticResource RoomButtonStyle}"
