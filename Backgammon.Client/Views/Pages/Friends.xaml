@@ -108,7 +108,7 @@
 
                     <ListView.ItemTemplate>
                         <DataTemplate>
-                            <Grid Margin="5">
+                            <Grid Margin="5" MinHeight="58">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
@@ -120,12 +120,12 @@
                                     Grid.Column="0"
                                     Text="{Binding Username}"
                                     Foreground="{StaticResource CyanAccentBrush}"
-                                    FontSize="16"
+                                    FontSize="18"
                                     VerticalAlignment="Center"/>
 
                                 <Ellipse Grid.Column="1"
-                                 Width="18"
-                                 Height="18"
+                                 Width="20"
+                                 Height="20"
                                  HorizontalAlignment="Center"
                                  VerticalAlignment="Center">
                                 <Ellipse.Style>
@@ -151,8 +151,8 @@
                                     Grid.Column="2"
                                     Content="{x:Static properties:Resources.Button_ViewProfile}"
                                     Style="{StaticResource FriendButtonStyle}"
-                                    Width="100"
-                                    Height="30"
+                                    Width="110"
+                                    Height="34"
                                     Margin="12,0,0,0"
                                     Click="OnViewFriendProfileClick"/>
 
@@ -160,8 +160,8 @@
                                     Grid.Column="3"
                                     Content="{x:Static properties:Resources.Button_Remove}"
                                     Style="{StaticResource FriendButtonStyle}"
-                                    Width="100"
-                                    Height="30"
+                                    Width="110"
+                                    Height="34"
                                     Margin="12,0,0,0"
                                     Click="OnRemoveFriendClick"/>
                             </Grid>

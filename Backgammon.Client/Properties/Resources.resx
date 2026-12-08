@@ -150,6 +150,9 @@
   <data name="TextBlock_Points" xml:space="preserve">
     <value>Puntos</value>
   </data>
+  <data name="TextBlock_LeaderboardPlayer" xml:space="preserve">
+    <value>Jugador</value>
+  </data>
   <data name="TextBlock_Button_Language" xml:space="preserve">
     <value>Idioma</value>
   </data>

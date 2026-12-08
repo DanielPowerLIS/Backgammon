@@ -53,14 +53,58 @@
             </TextBlock>
             <Border 
                 Grid.Row="1" 
+                MaxWidth="1150"
+                HorizontalAlignment="Stretch"
                 BorderBrush="{StaticResource CyanAccentBrush}" 
                 BorderThickness="2" 
                 Background="{StaticResource ControlBackgroundBrush}" 
                 Padding="10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="5,0,22,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="45"/>
+                            <ColumnDefinition Width="60"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="170"/>
+                            <ColumnDefinition Width="170"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock
+                            Grid.Column="0"
+                            Text="#"
+                            Foreground="{StaticResource PinkAccentBrush}"
+                            FontSize="18"
+                            HorizontalAlignment="Center"/>
+                        <TextBlock
+                            Grid.Column="2"
+                            Text="{x:Static properties:Resources.TextBlock_LeaderboardPlayer}"
+                            Foreground="{StaticResource PinkAccentBrush}"
+                            FontSize="18"/>
+                        <TextBlock
+                            Grid.Column="3"
+                            Text="{x:Static properties:Resources.TextBlock_Wins}"
+                            Foreground="{StaticResource PinkAccentBrush}"
+                            FontSize="18"
+                            HorizontalAlignment="Center"/>
+                        <TextBlock
+                            Grid.Column="4"
+                            Text="{x:Static properties:Resources.TextBlock_Points}"
+                            Foreground="{StaticResource PinkAccentBrush}"
+                            FontSize="18"
+                            HorizontalAlignment="Center"/>
+                    </Grid>
+
                 <ListBox 
                      x:Name="listBoxLeaderboard"
+                     Grid.Row="1"
                      Background="Transparent"
-                     BorderThickness="0">
+                     BorderThickness="0"
+                     ScrollViewer.VerticalScrollBarVisibility="Visible">
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">
                             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -69,71 +113,54 @@
                     </ListBox.ItemContainerStyle>
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <Grid Margin="5">
+                            <Grid Margin="5" MinHeight="64">
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="45"/>
                                     <ColumnDefinition Width="60"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="170"/>
                                     <ColumnDefinition Width="170"/>
                                 </Grid.ColumnDefinitions>
+                                <TextBlock
+                                    Grid.Column="0"
+                                    FontSize="20"
+                                    Foreground="{StaticResource PinkAccentBrush}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Loaded="OnPositionLoaded"/>
                                 <Ellipse 
-                                     Grid.Column="0"
-                                     Width="40"
-                                     Height="40"
+                                     Grid.Column="1"
+                                     Width="48"
+                                     Height="48"
                                      Fill="#3D7EA6"
                                      HorizontalAlignment="Center"
+                                     VerticalAlignment="Center"
                                      Loaded="OnAvatarLoaded"/>
                                 <TextBlock 
-                                     Grid.Column="1"
+                                     Grid.Column="2"
                                      Text="{Binding Username}"
-                                     FontSize="18"
+                                     FontSize="20"
                                      Foreground="{StaticResource CyanAccentBrush}"
                                      VerticalAlignment="Center"/>
-                                <StackPanel Grid.Column="2"
-                                HorizontalAlignment="Center" Orientation="Horizontal" >
-                                    <StackPanel.Resources>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="FontSize" Value="20"/>
-                                            <Setter Property="Margin" Value="0,0,8,0"/>
-                                        </Style>
-                                    </StackPanel.Resources>
-                                    <TextBlock 
-                                        Text="{x:Static properties:Resources.TextBlock_Wins}"
-                                        FontSize="20"
-                                        Foreground="{StaticResource PinkAccentBrush}"
-                                        HorizontalAlignment="Center"/>
-
-                                    <TextBlock 
-                                        Text="{Binding Wins}"
-                                        FontSize="20"
-                                        Foreground="{StaticResource CyanAccentBrush}"
-                                        HorizontalAlignment="Center"/>
-                                </StackPanel>
-                                <StackPanel 
+                                <TextBlock
                                     Grid.Column="3"
-                                    HorizontalAlignment="Center" Orientation="Horizontal">
-                                    <StackPanel.Resources>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="FontSize" Value="20"/>
-                                            <Setter Property="Margin" Value="0,0,8,0"/>
-                                        </Style>
-                                    </StackPanel.Resources>
-                                    <TextBlock 
-                                         Text="{x:Static properties:Resources.TextBlock_Points}"
-                                         FontSize="20"
-                                         Foreground="{StaticResource PinkAccentBrush}"
-                                         HorizontalAlignment="Center"/>
-
-                                    <TextBlock 
-                                        Text="{Binding Points}"
-                                        FontSize="20"
-                                        Foreground="{StaticResource CyanAccentBrush}"
-                                        HorizontalAlignment="Center"/>
-                                </StackPanel>
+                                    Text="{Binding Wins}"
+                                    FontSize="20"
+                                    Foreground="{StaticResource CyanAccentBrush}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"/>
+                                <TextBlock
+                                    Grid.Column="4"
+                                    Text="{Binding Points}"
+                                    FontSize="20"
+                                    Foreground="{StaticResource CyanAccentBrush}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"/>
                             </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
+                </Grid>
             </Border>
             <Button 
                 Grid.Row="2" 
