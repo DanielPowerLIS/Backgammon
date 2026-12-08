@@ -24,25 +24,68 @@
         <SolidColorBrush x:Key="ControlBackgroundBrush" Color="#080D1A"/>
         <SolidColorBrush x:Key="CyanAccentBrush" Color="#00C9F2"/>
         <SolidColorBrush x:Key="PinkAccentBrush" Color="#E795EC"/>
-        <SolidColorBrush x:Key="DangerBrush" Color="#FF3B4F"/>
-        <Style x:Key="RoomButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource ControlBackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CyanAccentBrush}"/>
-            <Setter Property="BorderThickness" Value="2"/>
-            <Setter Property="Foreground" Value="{StaticResource PinkAccentBrush}"/>
+        <LinearGradientBrush x:Key="KickButtonBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#FF7783" Offset="0"/>
+            <GradientStop Color="#F04458" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="KickButtonHoverBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#FFA1AA" Offset="0"/>
+            <GradientStop Color="#FF6475" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="KickButtonPressedBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#D93248" Offset="0"/>
+            <GradientStop Color="#AD2037" Offset="1"/>
+        </LinearGradientBrush>
+        <Style x:Key="RoomButtonStyle" TargetType="Button"
+               BasedOn="{StaticResource NeonButtonStyle}">
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="Padding" Value="8,4"/>
-            <Setter Property="Cursor" Value="Hand"/>
         </Style>
 
-        <Style x:Key="KickButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource ControlBackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}"/>
-            <Setter Property="BorderThickness"  Value="2"/>
-            <Setter Property="Foreground"  Value="{StaticResource DangerBrush}"/>
+        <Style x:Key="KickButtonStyle" TargetType="Button"
+               BasedOn="{StaticResource NeonButtonStyle}">
+            <Setter Property="Background" Value="{StaticResource KickButtonBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="#FFB1B8"/>
+            <Setter Property="Foreground" Value="#21060B"/>
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="Padding" Value="8,4"/>
-            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BorderButton"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="6">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#FF3B4F" ShadowDepth="0"
+                                                  BlurRadius="18" Opacity="0.6"/>
+                            </Border.Effect>
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BorderButton" Property="Background"
+                                        Value="{StaticResource KickButtonHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="BorderButton" Property="BorderBrush" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="BorderButton" Property="Background"
+                                        Value="{StaticResource KickButtonPressedBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="BorderButton" Property="Opacity" Value="0.4"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Page.Resources>
 
@@ -144,11 +187,12 @@
                             <Grid>
                                 <Image x:Name="imageGuest" Stretch="UniformToFill"/>
                                 <Button x:Name="buttonInviteFriend"
-                                        Background="{StaticResource ControlBackgroundBrush}"
-                                        Foreground="{StaticResource PinkAccentBrush}"
-                                        BorderThickness="0"
+                                        Style="{StaticResource RoomButtonStyle}"
+                                        Width="120"
+                                        Height="44"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
                                         FontSize="16"
-                                        Cursor="Hand"
                                         Visibility="Collapsed"
                                         Click="OnInviteFriendClick">
                                     <TextBlock Text="{x:Static properties:Resources.Button_InviteFriend}"

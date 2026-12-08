@@ -24,13 +24,9 @@
         <SolidColorBrush x:Key="ControlBackgroundBrush" Color="#080D1A" />
         <SolidColorBrush x:Key="CyanAccentBrush" Color="#00C9F2" />
         <SolidColorBrush x:Key="PinkAccentBrush" Color="#E795EC" />
-        <Style x:Key="LanguageButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource ControlBackgroundBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource CyanAccentBrush}" />
-            <Setter Property="BorderThickness" Value="2" />
-            <Setter Property="Foreground" Value="{StaticResource CyanAccentBrush}" />
+        <Style x:Key="LanguageButtonStyle" TargetType="Button"
+               BasedOn="{StaticResource NeonButtonStyle}">
             <Setter Property="FontSize" Value="18"/>
-            <Setter Property="Cursor" Value="Hand"/>
         </Style>
 
     </Page.Resources>
@@ -44,7 +40,6 @@
             </Grid.RowDefinitions>
 
             <TextBlock 
-                Foreground="{StaticResource PinkAccentBrush}"  
                 Grid.Row="0" 
                 HorizontalAlignment="Center" 
                 Margin="0,10,0,0" 

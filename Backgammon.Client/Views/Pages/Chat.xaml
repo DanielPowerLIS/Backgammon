@@ -20,15 +20,10 @@
         <SolidColorBrush x:Key="CyanAccentBrush" Color="#00C9F2"/>
         <SolidColorBrush x:Key="PinkAccentBrush" Color="#E795EC"/>
 
-        <Style x:Key="ChatButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource ChatBackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CyanAccentBrush}"/>
-            <Setter Property="BorderThickness" Value="2"/>
-            <Setter Property="Foreground" Value="{StaticResource PinkAccentBrush}"/>
+        <Style x:Key="ChatButtonStyle" TargetType="Button"
+               BasedOn="{StaticResource NeonButtonStyle}">
             <Setter Property="FontSize" Value="18"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Padding" Value="16,8"/>
-            <Setter Property="Cursor" Value="Hand"/>
         </Style>
 
         <Style x:Key="MessageInputStyle" TargetType="TextBox">

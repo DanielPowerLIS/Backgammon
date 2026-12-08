@@ -96,60 +96,10 @@
 
         <Style
             x:Key="BackButtonStyle"
-            TargetType="Button">
-
-            <Setter Property="Background" Value="#080D1A" />
-            <Setter Property="Foreground"
-                    Value="{StaticResource PinkAccentBrush}" />
-            <Setter Property="BorderBrush"
-                    Value="{StaticResource CyanAccentBrush}" />
-            <Setter Property="BorderThickness" Value="2" />
-            <Setter Property="FontFamily" Value="Segoe UI" />
+            TargetType="Button"
+            BasedOn="{StaticResource NeonButtonStyle}">
             <Setter Property="FontSize" Value="22" />
-            <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Padding" Value="12,5" />
-
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border
-                            x:Name="BorderButton"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            Padding="{TemplateBinding Padding}"
-                            CornerRadius="6">
-
-                            <ContentPresenter
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center" />
-                        </Border>
-
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter
-                                    TargetName="BorderButton"
-                                    Property="Background"
-                                    Value="#173044" />
-                            </Trigger>
-
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter
-                                    TargetName="BorderButton"
-                                    Property="BorderBrush"
-                                    Value="{StaticResource PinkAccentBrush}" />
-                            </Trigger>
-
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter
-                                    TargetName="BorderButton"
-                                    Property="Background"
-                                    Value="#22465A" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
         </Style>
     </Page.Resources>
 
