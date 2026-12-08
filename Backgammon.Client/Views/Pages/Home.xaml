@@ -45,35 +45,11 @@
 
         <Style
             x:Key="HomeButtonStyle"
-            TargetType="Button">
-
-            <Setter
-                Property="Background"
-                Value="{StaticResource ControlBackgroundBrush}" />
-
-            <Setter
-                Property="BorderBrush"
-                Value="{StaticResource CyanAccentBrush}" />
-
-            <Setter
-                Property="BorderThickness"
-                Value="2" />
-
-            <Setter
-                Property="Foreground"
-                Value="{StaticResource PinkAccentBrush}" />
-
-            <Setter
-                Property="FontFamily"
-                Value="Segoe UI" />
-
+            TargetType="Button"
+            BasedOn="{StaticResource NeonButtonStyle}">
              <Setter
                 Property="FontSize"
                 Value="25" />
-
-            <Setter
-                Property="Cursor"
-                Value="Hand" />
         </Style>
     </Page.Resources>
 

@@ -31,19 +31,10 @@
                          Color="#E795EC"/>
 
         <Style x:Key="ProfileButtonStyle"
-               TargetType="Button">
-            <Setter Property="Background"
-                    Value="{StaticResource ControlBackgroundBrush}"/>
-            <Setter Property="BorderBrush"
-                    Value="{StaticResource CyanAccentBrush}"/>
-            <Setter Property="BorderThickness"
-                    Value="2"/>
-            <Setter Property="Foreground"
-                    Value="{StaticResource PinkAccentBrush}"/>
+               TargetType="Button"
+               BasedOn="{StaticResource NeonButtonStyle}">
             <Setter Property="FontSize"
                     Value="14"/>
-            <Setter Property="Cursor"
-                    Value="Hand"/>
             <Setter Property="Padding"
                     Value="8,4"/>
         </Style>
@@ -51,8 +42,8 @@
 
     <Grid Background="{StaticResource PageBackgroundBrush}">
         <Viewbox Stretch="Uniform">
-            <Grid Width="800"
-                  Height="450">
+            <Grid Width="900"
+                  Height="500">
 
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="250"/>
@@ -85,10 +76,12 @@
                                FontSize="20"
                                Foreground="{StaticResource PinkAccentBrush}"
                                HorizontalAlignment="Center"
+                               MaxWidth="230"
+                               TextTrimming="CharacterEllipsis"
                                Margin="0,5"/>
 
                     <Grid Grid.Row="2"
-                          Margin="40,20">
+                          Margin="20,20">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
@@ -196,10 +189,14 @@
                                 Background="{StaticResource ControlBackgroundBrush}"
                                 Padding="8">
                             <Grid>
-                                <TextBlock x:Name="textBlockDescription"
-                                           Foreground="{StaticResource PinkAccentBrush}"
-                                           FontSize="16"
-                                           TextWrapping="Wrap"/>
+                                <ScrollViewer MaxHeight="90"
+                                              VerticalScrollBarVisibility="Auto"
+                                              HorizontalScrollBarVisibility="Disabled">
+                                    <TextBlock x:Name="textBlockDescription"
+                                               Foreground="{StaticResource PinkAccentBrush}"
+                                               FontSize="16"
+                                               TextWrapping="Wrap"/>
+                                </ScrollViewer>
 
                                 <TextBox x:Name="textBoxDescription"
                                          Visibility="Collapsed"
@@ -251,7 +248,7 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="110"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition x:Name="facebookActionColumn" Width="120"/>
+                                <ColumnDefinition x:Name="facebookActionColumn" Width="160"/>
                             </Grid.ColumnDefinitions>
 
                             <TextBlock Grid.Column="0"
@@ -272,8 +269,8 @@
                                     Grid.Column="2"
                                     Content="{x:Static properties:Resources.Button_AddLink}"
                                     Style="{StaticResource ProfileButtonStyle}"
-                                    Width="112"
-                                    Height="32"
+                                    Width="150"
+                                    Height="36"
                                     HorizontalAlignment="Right"
                                     Click="OnAddFacebookClick"/>
                         </Grid>
@@ -282,7 +279,7 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="110"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition x:Name="instagramActionColumn" Width="120"/>
+                                <ColumnDefinition x:Name="instagramActionColumn" Width="160"/>
                             </Grid.ColumnDefinitions>
 
                             <TextBlock Grid.Column="0"
@@ -303,8 +300,8 @@
                                     Grid.Column="2"
                                     Content="{x:Static properties:Resources.Button_AddLink}"
                                     Style="{StaticResource ProfileButtonStyle}"
-                                    Width="112"
-                                    Height="32"
+                                    Width="150"
+                                    Height="36"
                                     HorizontalAlignment="Right"
                                     Click="OnAddInstagramClick"/>
                         </Grid>
@@ -313,7 +310,7 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="110"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition x:Name="tikTokActionColumn" Width="120"/>
+                                <ColumnDefinition x:Name="tikTokActionColumn" Width="160"/>
                             </Grid.ColumnDefinitions>
 
                             <TextBlock Grid.Column="0"
@@ -334,8 +331,8 @@
                                     Grid.Column="2"
                                     Content="{x:Static properties:Resources.Button_AddLink}"
                                     Style="{StaticResource ProfileButtonStyle}"
-                                    Width="112"
-                                    Height="32"
+                                    Width="150"
+                                    Height="36"
                                     HorizontalAlignment="Right"
                                     Click="OnAddTikTokClick"/>
                         </Grid>

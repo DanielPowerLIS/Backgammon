@@ -34,6 +34,13 @@
             <Setter Property="Height"  Value="45"/>
             <Setter Property="Margin" Value="0,0,0,8"/>
         </Style>
+        <Style x:Key="MainMenuNeonButtonStyle" TargetType="Button"
+               BasedOn="{StaticResource NeonButtonStyle}">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="Width" Value="280"/>
+            <Setter Property="Height" Value="45"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
     </Page.Resources>
     <Grid Background="{StaticResource PageBackgroundBrush}">
         <Grid Margin="30">
@@ -56,32 +63,32 @@
             <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" >
                 <Button 
                     Content="{x:Static properties:Resources.Button_Play}" 
-                    Style="{StaticResource MainMenuButtonStyle}" 
+                    Style="{StaticResource MainMenuNeonButtonStyle}"
                     Click="OnPlayClick"/>
                 <Button 
                     x:Name="buttonLeaderboard"
                     Content="{x:Static properties:Resources.TextBlock_Button_Leaderboard}" 
-                    Style="{StaticResource MainMenuButtonStyle}"  
+                    Style="{StaticResource MainMenuNeonButtonStyle}"
                     Click="OnLeaderboardClick"/>
                 <Button 
                     x:Name="buttonProfile"
                     Content="{x:Static properties:Resources.TextBlock_Button_Profile}" 
-                    Style="{StaticResource MainMenuButtonStyle}" 
+                    Style="{StaticResource MainMenuNeonButtonStyle}"
                     Click="OnProfileClick"/>
                 <Button 
                     x:Name="buttonFriends"
                     Content="{x:Static properties:Resources.TextBlock_Button_Friends}" 
-                    Style="{StaticResource MainMenuButtonStyle}" 
+                    Style="{StaticResource MainMenuNeonButtonStyle}"
                     Click="OnFriendsClick"/>
                 <Button 
                     Content="{x:Static properties:Resources.TextBlock_Button_Settings}" 
-                    Style="{StaticResource MainMenuButtonStyle}" 
+                    Style="{StaticResource MainMenuNeonButtonStyle}"
                     Click="OnSettingsClick"/>
             </StackPanel>
             <Button 
                 Grid.Row="2" 
                 Content="{x:Static properties:Resources.Button_SignOut}" 
-                Style="{StaticResource MainMenuButtonStyle}" 
+                Style="{StaticResource MainMenuNeonButtonStyle}"
                 MinWidth="100" 
                 HorizontalAlignment="Left" 
                 Margin="0,15,0,0" 
