@@ -53,6 +53,22 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
+        private void OnPositionLoaded(object sender, RoutedEventArgs eventArgs)
+        {
+            var positionText = (TextBlock)sender;
+            PlayerStanding standing = positionText.DataContext as PlayerStanding;
+
+            if (standing != null)
+            {
+                int index = listBoxLeaderboard.Items.IndexOf(standing);
+
+                if (index >= 0)
+                {
+                    positionText.Text = (index + 1).ToString();
+                }
+            }
+        }
+
         private async Task LoadLeaderboardAsync()
         {
             try

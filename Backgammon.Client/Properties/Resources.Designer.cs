@@ -1346,6 +1346,15 @@ namespace Backgammon.Client.Properties {
                 return ResourceManager.GetString("TextBlock_LeaderboardLoadErrorTitle", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Jugador.
+        /// </summary>
+        public static string TextBlock_LeaderboardPlayer {
+            get {
+                return ResourceManager.GetString("TextBlock_LeaderboardPlayer", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Busca una cadena traducida similar a No fue posible salir de la sala. Inténtalo nuevamente..
