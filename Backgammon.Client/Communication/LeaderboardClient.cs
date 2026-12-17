@@ -1,26 +1,27 @@
 ﻿using System.ServiceModel;
 using System.Threading.Tasks;
 
-using Backgammon.Client.RegistrationReference;
+using Backgammon.Client.LeaderboardReference;
 
-namespace Backgammon.Client.Comunication
+namespace Backgammon.Client.Communication
 {
-    internal class RegistrationClient
+    internal class LeaderboardClient
     {
         private static readonly string EndpointConfigurationName =
-            "NetTcpBinding_IRegistrationService";
+            "NetTcpBinding_ILeaderboardService";
 
-        public async Task RegisterAccountAsync(Account accountInformation)
+        public async Task<PlayerStanding[]> GetLeaderboardAsync()
         {
-            var serviceClient = new RegistrationServiceClient(EndpointConfigurationName);
-
+            var serviceClient = new LeaderboardServiceClient(EndpointConfigurationName);
             ICommunicationObject communicationChannel = serviceClient;
 
             try
             {
-                await serviceClient.RegisterAccountAsync(accountInformation);
+                PlayerStanding[] leaderboardEntries =
+                    await serviceClient.GetLeaderboardAsync();
 
                 await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                return leaderboardEntries;
             }
             finally
             {

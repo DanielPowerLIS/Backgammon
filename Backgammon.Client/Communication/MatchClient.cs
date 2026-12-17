@@ -4,7 +4,7 @@ using Backgammon.Client.MatchReference;
 using System.ServiceModel;
 using System.Threading.Tasks;
 
-namespace Backgammon.Client.Comunication
+namespace Backgammon.Client.Communication
 {
     internal class MatchClient
     {

@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Backgammon.Client.Views.Game.Controls
+namespace Backgammon.Client.Views.Game.Models
 {
     public class BoardPointSelection : EventArgs
     {

@@ -7,6 +7,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 
 using Backgammon.Client.Controllers.Game;
+using Backgammon.Client.Views.Game.Models;
 using Backgammon.Client.GameReference;
 
 namespace Backgammon.Client.Views.Game.Controls

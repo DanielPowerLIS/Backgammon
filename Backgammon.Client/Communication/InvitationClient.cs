@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 
 using Backgammon.Client.InvitationReference;
 
-namespace Backgammon.Client.Comunication
+namespace Backgammon.Client.Communication
 {
     internal class InvitationClient
     {

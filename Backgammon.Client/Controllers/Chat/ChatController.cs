@@ -3,7 +3,7 @@ using System.ServiceModel;
 using System.Threading.Tasks;
 
 using Backgammon.Client.ChatReference;
-using Backgammon.Client.Comunication;
+using Backgammon.Client.Communication;
 using Backgammon.Client.Controllers.Lobby;
 using Backgammon.Client.Controllers.Session;
 using Backgammon.Client.Settings.Logging;

@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 
 using Backgammon.Client.Settings.Logging;
 
-namespace Backgammon.Client.Comunication
+namespace Backgammon.Client.Communication
 {
     internal static class ServiceChannelCloser
     {

@@ -1,27 +1,26 @@
 ﻿using System.ServiceModel;
 using System.Threading.Tasks;
 
-using Backgammon.Client.LeaderboardReference;
+using Backgammon.Client.LogOutReference;
 
-namespace Backgammon.Client.Comunication
+namespace Backgammon.Client.Communication
 {
-    internal class LeaderboardClient
+    internal class LogOutClient
     {
         private static readonly string EndpointConfigurationName =
-            "NetTcpBinding_ILeaderboardService";
+            "NetTcpBinding_ILogOutService";
 
-        public async Task<PlayerStanding[]> GetLeaderboardAsync()
+        public async Task LogOutAsync(string sessionId)
         {
-            var serviceClient = new LeaderboardServiceClient(EndpointConfigurationName);
+            var serviceClient = new LogOutServiceClient(EndpointConfigurationName);
+
             ICommunicationObject communicationChannel = serviceClient;
 
             try
             {
-                PlayerStanding[] leaderboardEntries =
-                    await serviceClient.GetLeaderboardAsync();
+                await serviceClient.LogOutAsync(sessionId);
 
                 await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
-                return leaderboardEntries;
             }
             finally
             {

@@ -68,20 +68,20 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
-    <Compile Include="Comunication\AuthenticationClient.cs" />
-    <Compile Include="Comunication\ChatClient.cs" />
-    <Compile Include="Comunication\FriendClient.cs" />
-    <Compile Include="Comunication\GameClient.cs" />
-    <Compile Include="Comunication\GuestAccessClient.cs" />
-    <Compile Include="Comunication\InvitationClient.cs" />
-    <Compile Include="Comunication\LeaderboardClient.cs" />
-    <Compile Include="Comunication\LobbyClient.cs" />
-    <Compile Include="Comunication\MatchClient.cs" />
-    <Compile Include="Comunication\PreinitiationClient.cs" />
-    <Compile Include="Comunication\LogOutClient.cs" />
-    <Compile Include="Comunication\ProfileClient.cs" />
-    <Compile Include="Comunication\RegistrationClient.cs" />
-    <Compile Include="Comunication\ServiceChannelCloser.cs" />
+    <Compile Include="Communication\AuthenticationClient.cs" />
+    <Compile Include="Communication\ChatClient.cs" />
+    <Compile Include="Communication\FriendClient.cs" />
+    <Compile Include="Communication\GameClient.cs" />
+    <Compile Include="Communication\GuestAccessClient.cs" />
+    <Compile Include="Communication\InvitationClient.cs" />
+    <Compile Include="Communication\LeaderboardClient.cs" />
+    <Compile Include="Communication\LobbyClient.cs" />
+    <Compile Include="Communication\MatchClient.cs" />
+    <Compile Include="Communication\PreinitiationClient.cs" />
+    <Compile Include="Communication\LogOutClient.cs" />
+    <Compile Include="Communication\ProfileClient.cs" />
+    <Compile Include="Communication\RegistrationClient.cs" />
+    <Compile Include="Communication\ServiceChannelCloser.cs" />
     <Compile Include="Connected Services\AuthenticationReference\Reference.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -179,7 +179,7 @@
     <Compile Include="Views\Dialog\JoinLobbyDialog.xaml.cs">
       <DependentUpon>JoinLobbyDialog.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\Game\Controls\BoardPointSelection.cs" />
+    <Compile Include="Views\Game\Models\BoardPointSelection.cs" />
     <Compile Include="Views\Game\Controls\BorneOffAreaControl.xaml.cs">
       <DependentUpon>BorneOffAreaControl.xaml</DependentUpon>
     </Compile>

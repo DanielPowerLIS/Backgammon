@@ -1,6 +1,6 @@
 ﻿using System.Threading.Tasks;
 
-using Backgammon.Client.Comunication;
+using Backgammon.Client.Communication;
 using Backgammon.Client.Controllers.Session;
 using Backgammon.Client.FriendReference;
 

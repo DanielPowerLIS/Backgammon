@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 
 using Backgammon.Client.GameReference;
 
-namespace Backgammon.Client.Comunication
+namespace Backgammon.Client.Communication
 {
     internal class GameClient
     {

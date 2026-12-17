@@ -5,7 +5,7 @@ using System;
 using System.Net.Mail;
 
 using Backgammon.Client.Controllers.Data;
-using Backgammon.Client.Comunication;
+using Backgammon.Client.Communication;
 using Backgammon.Client.RegistrationReference;
 using Backgammon.Client.Settings.Logging;
 
