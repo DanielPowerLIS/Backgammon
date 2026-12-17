@@ -168,6 +168,7 @@ namespace Backgammon.Server.Services.Manager
                 activeMatch.Clock.UpdateState();
 
                 CompleteExpiredMatch(activeMatch);
+                MatchCompletion.TrySavePendingResult(activeMatch);
 
                 activeMatch.Clock.UpdateState();
 
@@ -622,6 +623,7 @@ namespace Backgammon.Server.Services.Manager
                 }
 
                 CompleteExpiredMatch(activeMatch);
+                MatchCompletion.TrySavePendingResult(activeMatch);
 
                 activeMatch.Clock.UpdateState();
 

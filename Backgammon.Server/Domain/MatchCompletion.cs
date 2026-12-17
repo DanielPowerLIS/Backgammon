@@ -1,11 +1,18 @@
 ﻿using System;
+using System.Data.Common;
+using System.Data.Entity.Core;
+using System.Data.Entity.Infrastructure;
 
 using Backgammon.Server.Services.Data;
+using Backgammon.Server.Persistence.Repositories;
+using Backgammon.Server.SupportServices.Logging;
 
 namespace Backgammon.Server.Domain
 {
     internal static class MatchCompletion
     {
+        private static readonly IApplicationLogger ApplicationLogger =
+            new Log4NetApplicationLogger(typeof(MatchCompletion));
         public static bool Complete(ActiveMatch activeMatch, int winnerPlayerId, MatchEndReason reason)
         {
             if (activeMatch == null)
@@ -39,6 +46,8 @@ namespace Backgammon.Server.Domain
             matchState.Turn.AvailableMoves = Array.Empty<CheckerMove>();
 
             activeMatch.TurnHistory.Clear();
+            activeMatch.PendingCompletedMatch = CreateCompletedMatch(activeMatch, result);
+            TrySavePendingResult(activeMatch);
 
             completed = true;
 
@@ -75,6 +84,59 @@ namespace Backgammon.Server.Domain
             };
 
             return result;
+        }
+
+        private static CompletedMatch CreateCompletedMatch(ActiveMatch activeMatch, MatchResult result)
+        {
+            CompletedMatch completedMatch = new CompletedMatch
+            {
+                MatchId = Guid.Parse(activeMatch.Session.MatchId),
+                WinnerProfileId = result.WinnerPlayerId,
+                SharedPot = activeMatch.State.SharedPot,
+                StartedAtUtc = activeMatch.StartedAtUtc,
+                EndedAtUtc = DateTime.UtcNow
+            };
+
+            return completedMatch;
+        }
+
+        internal static void TrySavePendingResult(ActiveMatch activeMatch)
+        {
+            CompletedMatch pendingResult = activeMatch.PendingCompletedMatch;
+
+            if (pendingResult == null)
+            {
+                return;
+            }
+
+            MatchRepository matchRepository = new MatchRepository();
+
+            try
+            {
+                matchRepository.SaveWinner(pendingResult);
+                activeMatch.PendingCompletedMatch = null;
+            }
+            catch (DbUpdateException databaseException)
+            {
+                ApplicationLogger.LogError(
+                    databaseException,
+                    "The match result could not be saved. Match: {0}",
+                    pendingResult.MatchId);
+            }
+            catch (EntityException databaseException)
+            {
+                ApplicationLogger.LogError(
+                    databaseException,
+                    "The match result could not be saved. Match: {0}",
+                    pendingResult.MatchId);
+            }
+            catch (DbException databaseException)
+            {
+                ApplicationLogger.LogError(
+                    databaseException,
+                    "The match result could not be saved. Match: {0}",
+                    pendingResult.MatchId);
+            }
         }
     }
 }
