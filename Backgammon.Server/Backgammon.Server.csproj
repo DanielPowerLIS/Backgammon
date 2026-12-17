@@ -173,7 +173,9 @@
     <Compile Include="Persistence\Repositories\FriendRepository.cs" />
     <Compile Include="Persistence\Repositories\InterfacesRepositories\IAccountRepository.cs" />
     <Compile Include="Persistence\Repositories\InterfacesRepositories\IFriendRepository.cs" />
+    <Compile Include="Persistence\Repositories\InterfacesRepositories\IMatchRepository.cs" />
     <Compile Include="Persistence\Repositories\InterfacesRepositories\IProfileRepository.cs" />
+    <Compile Include="Persistence\Repositories\MatchRepository.cs" />
     <Compile Include="Persistence\Repositories\ProfileRepository.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -215,6 +217,7 @@
     <Compile Include="Services\Data\ChatFault.cs" />
     <Compile Include="Services\Data\CheckerColor.cs" />
     <Compile Include="Services\Data\CheckerMove.cs" />
+    <Compile Include="Services\Data\CompletedMatch.cs" />
     <Compile Include="Services\Data\Credentials.cs" />
     <Compile Include="Services\Data\Friend.cs" />
     <Compile Include="Services\Data\FriendFault.cs" />

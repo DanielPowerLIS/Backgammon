@@ -13,6 +13,10 @@ namespace Backgammon.Server.Domain
 
         public MatchState State { get; }
 
+        public DateTime StartedAtUtc { get; set; }
+
+        public CompletedMatch PendingCompletedMatch { get; set; }
+
         public MatchPreparation Preparation { get; }
 
         public Entrance Queue { get; }
@@ -44,6 +48,7 @@ namespace Backgammon.Server.Domain
             State = MatchStateFactory.CreateInitial(matchSession);
             Preparation = MatchPreparationFactory.CreateInitial(matchSession);
             TurnHistory = new MatchTurnHistory();
+            StartedAtUtc = DateTime.UtcNow;
             Clock = new MatchClock(State.Clock);
             Queue = new Entrance();
         }
