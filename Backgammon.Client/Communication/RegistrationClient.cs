@@ -1,24 +1,24 @@
 ﻿using System.ServiceModel;
 using System.Threading.Tasks;
 
-using Backgammon.Client.LogOutReference;
+using Backgammon.Client.RegistrationReference;
 
-namespace Backgammon.Client.Comunication
+namespace Backgammon.Client.Communication
 {
-    internal class LogOutClient
+    internal class RegistrationClient
     {
         private static readonly string EndpointConfigurationName =
-            "NetTcpBinding_ILogOutService";
+            "NetTcpBinding_IRegistrationService";
 
-        public async Task LogOutAsync(string sessionId)
+        public async Task RegisterAccountAsync(Account accountInformation)
         {
-            var serviceClient = new LogOutServiceClient(EndpointConfigurationName);
+            var serviceClient = new RegistrationServiceClient(EndpointConfigurationName);
 
             ICommunicationObject communicationChannel = serviceClient;
 
             try
             {
-                await serviceClient.LogOutAsync(sessionId);
+                await serviceClient.RegisterAccountAsync(accountInformation);
 
                 await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
             }

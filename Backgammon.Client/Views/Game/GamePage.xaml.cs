@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 
 using Backgammon.Client.Controllers.Game;
+using Backgammon.Client.Views.Game.Models;
 using Backgammon.Client.GameReference;
 using Backgammon.Client.MatchReference;
 using Backgammon.Client.Views.Dialog;

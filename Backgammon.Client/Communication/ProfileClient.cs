@@ -2,7 +2,7 @@
 using System.Threading.Tasks;
 using Backgammon.Client.ProfileReference;
 
-namespace Backgammon.Client.Comunication
+namespace Backgammon.Client.Communication
 {
     internal class ProfileClient
     {

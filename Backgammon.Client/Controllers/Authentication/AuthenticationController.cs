@@ -2,7 +2,7 @@
 
 using Backgammon.Client.Controllers.Data;
 using Backgammon.Client.AuthenticationReference;
-using Backgammon.Client.Comunication;
+using Backgammon.Client.Communication;
 
 namespace Backgammon.Client.Controllers.Authentication
 {

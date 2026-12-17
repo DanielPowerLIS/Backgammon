@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using Backgammon.Client.PreinitiationReference;
 using CurrentLobby = Backgammon.Client.PreinitiationReference.Lobby;
 
-namespace Backgammon.Client.Comunication
+namespace Backgammon.Client.Communication
 {
     internal class PreinitiationClient
     {

@@ -1,6 +1,6 @@
 ﻿using System.Threading.Tasks;
 
-using Backgammon.Client.Comunication;
+using Backgammon.Client.Communication;
 using Backgammon.Client.LeaderboardReference;
 
 namespace Backgammon.Client.Controllers.Leaderboard

@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 
 using Backgammon.Client.GuestAccessReference;
 
-namespace Backgammon.Client.Comunication
+namespace Backgammon.Client.Communication
 {
     internal class GuestAccessClient
     {

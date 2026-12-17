@@ -1,6 +1,6 @@
 using System.Threading.Tasks;
 
-using Backgammon.Client.Comunication;
+using Backgammon.Client.Communication;
 using Backgammon.Client.ProfileReference;
 
 namespace Backgammon.Client.Controllers.Profile

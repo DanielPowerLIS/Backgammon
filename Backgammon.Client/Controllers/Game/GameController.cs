@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.ServiceModel;
 using System.Threading.Tasks;
 
-using Backgammon.Client.Comunication;
+using Backgammon.Client.Communication;
 using Backgammon.Client.Controllers.Callbacks;
 using Backgammon.Client.Controllers.Session;
 using Backgammon.Client.GameReference;
