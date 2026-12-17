@@ -14,7 +14,7 @@ using System.Text.RegularExpressions;
 using Backgammon.Server.Services.Data.Accounts;
 using Backgammon.Server.Services.Data.Lobby;
 
-namespace Backgammon.Server.Services
+namespace Backgammon.Server.Services.Implementations
 {
 
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.PerSession)]

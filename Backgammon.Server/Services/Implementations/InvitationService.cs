@@ -13,7 +13,7 @@ using Backgammon.Server.SupportServices.Logging;
 using Backgammon.Server.Services.Data.Accounts;
 using Backgammon.Server.Services.Data.Invitations;
 
-namespace Backgammon.Server.Services
+namespace Backgammon.Server.Services.Implementations
 {
     public class InvitationService : IInvitationService
     {

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using System;
 using System.Data.Entity.Core;
@@ -13,7 +13,7 @@ using Backgammon.Server.SupportServices.Logging;
 using Backgammon.Server.SupportServices;
 using Backgammon.Server.Services.Data.Accounts;
 
-namespace Backgammon.Server.Services
+namespace Backgammon.Server.Services.Implementations
 {
     public class LeaderboardService : ILeaderboardService
     {

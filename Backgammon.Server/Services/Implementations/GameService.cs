@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ServiceModel;
 using System.Security.Cryptography;
@@ -11,7 +11,7 @@ using Backgammon.Server.Domain;
 using Backgammon.Server.Services.Data.Accounts;
 using Backgammon.Server.Services.Data.Match;
 
-namespace Backgammon.Server.Services
+namespace Backgammon.Server.Services.Implementations
 {
     internal class GameService : IGameService
     {

@@ -1,4 +1,4 @@
-﻿using Backgammon.Server.Persistence.Data;
+using Backgammon.Server.Persistence.Data;
 using Backgammon.Server.Persistence.Repositories;
 using Backgammon.Server.Persistence.Repositories.InterfacesRepositories;
 using Backgammon.Server.Services.Contracts;
@@ -16,7 +16,7 @@ using AccountDB = Backgammon.Server.Persistence.Data.Account;
 using Backgammon.Server.Services.Data.Accounts;
 using Backgammon.Server.Services.Data.Friends;
 
-namespace Backgammon.Server.Services
+namespace Backgammon.Server.Services.Implementations
 {
     public class FriendService : IFriendService
     {

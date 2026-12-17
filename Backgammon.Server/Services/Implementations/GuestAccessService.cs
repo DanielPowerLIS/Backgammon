@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Security.Cryptography;
 using System.ServiceModel;
 
@@ -8,7 +8,7 @@ using Backgammon.Server.Services.Manager;
 using Backgammon.Server.SupportServices.Logging;
 using Backgammon.Server.Services.Data.Accounts;
 
-namespace Backgammon.Server.Services
+namespace Backgammon.Server.Services.Implementations
 {
     public class GuestAccessService : IGuestAccessService
     {

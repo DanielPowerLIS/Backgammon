@@ -19,7 +19,7 @@ using Backgammon.Server.SupportServices.Exceptions;
 using Backgammon.Server.Services.Data.Accounts;
 using Backgammon.Server.SupportServices.Services;
 
-namespace Backgammon.Server.Services
+namespace Backgammon.Server.Services.Implementations
 {
     public class RegistrationService : IRegistrationService
     {

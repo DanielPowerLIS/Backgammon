@@ -9,7 +9,7 @@ using Backgammon.Server.SupportServices.Logging;
 using Backgammon.Server.Services.Data.Accounts;
 using Backgammon.Server.Services.Data.Match;
 
-namespace Backgammon.Server.Services
+namespace Backgammon.Server.Services.Implementations
 {
     internal class MatchService : IMatchService
     {
