@@ -60,6 +60,7 @@
           <Property Name="WinnerPlayer" Type="int" Nullable="false" />
           <Property Name="WinnerPoints" Type="int" Nullable="false" />
           <Property Name="IdMatchPK" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="MatchId" Type="uniqueidentifier" />
         </EntityType>
         <EntityType Name="Participate">
           <Key>
@@ -539,6 +540,7 @@
           <Property Name="IdMatchPK" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <NavigationProperty Name="Account" Relationship="BackgammonModel.FK_Match_Account" FromRole="Match" ToRole="Account" />
           <NavigationProperty Name="Plays" Relationship="BackgammonModel.FK_Play_Match" FromRole="Match" ToRole="Play" />
+          <Property Name="MatchId" Type="Guid" />
         </EntityType>
         <EntityType Name="Participate">
           <Key>
@@ -857,6 +859,7 @@
           <EntitySetMapping Name="Matches">
             <EntityTypeMapping TypeName="BackgammonModel.Match">
               <MappingFragment StoreEntitySet="Match">
+                <ScalarProperty Name="MatchId" ColumnName="MatchId" />
                 <ScalarProperty Name="IdMatchPK" ColumnName="IdMatchPK" />
                 <ScalarProperty Name="WinnerPoints" ColumnName="WinnerPoints" />
                 <ScalarProperty Name="WinnerPlayer" ColumnName="WinnerPlayer" />
