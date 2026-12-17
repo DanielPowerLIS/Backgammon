@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data.Entity.Core;
 using System.Data.SqlClient;
@@ -23,7 +23,7 @@ using Account = Backgammon.Server.Persistence.Data.Account;
 using Backgammon.Server.Services.Data.Accounts;
 using Backgammon.Server.SupportServices.Services;
 
-namespace Backgammon.Server.Services
+namespace Backgammon.Server.Services.Implementations
 {
     public class AuthenticationService : IAuthenticationService
     {

@@ -1,5 +1,5 @@
 using System.ServiceModel;
-using Backgammon.Server.Services;
+using Backgammon.Server.Services.Implementations;
 
 namespace Backgammon.Server.Services.Hosting
 {

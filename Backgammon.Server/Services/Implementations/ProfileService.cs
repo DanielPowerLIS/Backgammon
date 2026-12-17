@@ -22,7 +22,7 @@ using SocialMediaTypeEntity = Backgammon.Server.Persistence.Data.TypeSocialMedia
 using Backgammon.Server.Services.Data.Accounts;
 using Backgammon.Server.Services.Data.Friends;
 
-namespace Backgammon.Server.Services
+namespace Backgammon.Server.Services.Implementations
 {
     public class ProfileService : IProfileService
     {
