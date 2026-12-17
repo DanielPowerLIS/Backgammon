@@ -31,6 +31,10 @@ namespace Backgammon.Client
         private int _sessionVersion;
         private bool _canReceiveInvitations;
         private bool _isAnsweringInvitation;
+        private bool _gameWindowConfigured;
+        private double _minWidthBeforeGame;
+        private double _minHeightBeforeGame;
+        private WindowState _windowStateBeforeGame;
 
         public MainWindow()
         {
@@ -242,14 +246,35 @@ namespace Backgammon.Client
 
         private void OnFrameNavigated(object sender, NavigationEventArgs eventArgs)
         {
+            bool isGamePage = MainFrame.Content is GamePage;
+
+            if (isGamePage && !_gameWindowConfigured)
+            {
+                _minWidthBeforeGame = MinWidth;
+                _minHeightBeforeGame = MinHeight;
+                _windowStateBeforeGame = WindowState;
+
+                MinWidth = 1100;
+                MinHeight = 650;
+                WindowState = WindowState.Maximized;
+
+                _gameWindowConfigured = true;
+            }
+            else if (!isGamePage && _gameWindowConfigured)
+            {
+                MinWidth = _minWidthBeforeGame;
+                MinHeight = _minHeightBeforeGame;
+                WindowState = _windowStateBeforeGame;
+
+                _gameWindowConfigured = false;
+            }
+
             if (MainFrame.Content is LobbyPage || MainFrame.Content is GamePage)
             {
                 HideInvitation();
             }
 
-            if (MainFrame.Content is LobbyPage ||
-                MainFrame.Content is GamePage ||
-                MainFrame.Content is MainMenu)
+            if (MainFrame.Content is LobbyPage || MainFrame.Content is GamePage || MainFrame.Content is MainMenu)
             {
                 NavigationService navigation = MainFrame.NavigationService;
 

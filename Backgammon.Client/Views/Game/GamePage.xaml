@@ -75,23 +75,31 @@
                 Margin="0,10"
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Center"/>
-            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0, 10">
+            <StackPanel Grid.Row="3"
+            Orientation="Horizontal"
+            HorizontalAlignment="Center"
+            Margin="0,10">
                 <Button
-                    x:Name="buttonUndoMove"
-                    Content="{x:Static properties:Resources.Button_UndoMove}"
-                    Width="120"
-                    Height="45"
-                    Margin="5"
-                    IsEnabled="False"
-                    Click="OnUndoMoveClick"/>
+                x:Name="buttonUndoMove"
+                Content="{x:Static properties:Resources.Button_UndoMove}"
+                Style="{StaticResource NeonButtonStyle}"
+                FontSize="16"
+                Width="120"
+                Height="45"
+                Margin="5"
+                IsEnabled="False"
+                Click="OnUndoMoveClick"/>
+
                 <Button
-                    x:Name="buttonConfirmTurn"
-                    Content="{x:Static properties:Resources.Button_Confirm}"
-                    Width="120"
-                    Height="45"
-                    Margin="5"
-                    IsEnabled="False"
-                    Click="OnConfirmTurnClick"/>
+                x:Name="buttonConfirmTurn"
+                Content="{x:Static properties:Resources.Button_Confirm}"
+                Style="{StaticResource NeonButtonStyle}"
+                FontSize="16"
+                Width="120"
+                Height="45"
+                Margin="5"
+                IsEnabled="False"
+                Click="OnConfirmTurnClick"/>
             </StackPanel>
             <controls:TurnDiceControl
                 x:Name="turnDiceControlGame"
