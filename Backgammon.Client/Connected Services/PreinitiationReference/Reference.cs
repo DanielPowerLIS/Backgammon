@@ -15,7 +15,7 @@ namespace Backgammon.Client.PreinitiationReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="Lobby", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="Lobby", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Lobby")]
     [System.SerializableAttribute()]
     public partial class Lobby : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
@@ -156,7 +156,7 @@ namespace Backgammon.Client.PreinitiationReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="PreinitiationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="PreinitiationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Lobby")]
     [System.SerializableAttribute()]
     public partial class PreinitiationFault : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
@@ -204,14 +204,14 @@ namespace Backgammon.Client.PreinitiationReference {
     public interface IPreinitiationService {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPreinitiationService/CreateLobby", ReplyAction="http://tempuri.org/IPreinitiationService/CreateLobbyResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.PreinitiationReference.PreinitiationFault), Action="http://tempuri.org/IPreinitiationService/CreateLobbyPreinitiationFaultFault", Name="PreinitiationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.PreinitiationReference.PreinitiationFault), Action="http://tempuri.org/IPreinitiationService/CreateLobbyPreinitiationFaultFault", Name="PreinitiationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Lobby")]
         Backgammon.Client.PreinitiationReference.Lobby CreateLobby(string sessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPreinitiationService/CreateLobby", ReplyAction="http://tempuri.org/IPreinitiationService/CreateLobbyResponse")]
         System.Threading.Tasks.Task<Backgammon.Client.PreinitiationReference.Lobby> CreateLobbyAsync(string sessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPreinitiationService/JoinLobby", ReplyAction="http://tempuri.org/IPreinitiationService/JoinLobbyResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.PreinitiationReference.PreinitiationFault), Action="http://tempuri.org/IPreinitiationService/JoinLobbyPreinitiationFaultFault", Name="PreinitiationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.PreinitiationReference.PreinitiationFault), Action="http://tempuri.org/IPreinitiationService/JoinLobbyPreinitiationFaultFault", Name="PreinitiationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Lobby")]
         Backgammon.Client.PreinitiationReference.Lobby JoinLobby(string sessionId, string roomId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPreinitiationService/JoinLobby", ReplyAction="http://tempuri.org/IPreinitiationService/JoinLobbyResponse")]

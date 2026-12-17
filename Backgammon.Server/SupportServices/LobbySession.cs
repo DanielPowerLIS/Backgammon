@@ -1,6 +1,6 @@
 ﻿using Backgammon.Server.Services.Contracts;
-using Backgammon.Server.Services.Data;
 using System.Collections.Generic;
+using Backgammon.Server.Services.Data.Lobby;
 
 namespace Backgammon.Server.SupportServices
 {

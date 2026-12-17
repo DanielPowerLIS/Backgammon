@@ -492,13 +492,13 @@
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
     <None Include="Connected Services\AuthenticationReference\AuthenticationService.wsdl" />
-    <None Include="Connected Services\AuthenticationReference\AuthenticationService.xsd">
+    <None Include="Connected Services\AuthenticationReference\AuthenticationService3.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\AuthenticationReference\AuthenticationService1.xsd">
+    <None Include="Connected Services\AuthenticationReference\AuthenticationService31.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\AuthenticationReference\AuthenticationService2.xsd">
+    <None Include="Connected Services\AuthenticationReference\AuthenticationService32.xsd">
       <SubType>Designer</SubType>
     </None>
     <None Include="Connected Services\AuthenticationReference\Backgammon.Client.AuthenticationReference.PlayerSession.datasource">
@@ -509,6 +509,16 @@
     </None>
     <None Include="Connected Services\ChatReference\Backgammon.Client.ChatReference.ChatMessage.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\ChatReference\ChatService.wsdl" />
+    <None Include="Connected Services\ChatReference\ChatService.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\ChatReference\ChatService1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\ChatReference\ChatService2.xsd">
+      <SubType>Designer</SubType>
     </None>
     <None Include="Connected Services\FriendReference\Backgammon.Client.FriendReference.Friend.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
@@ -532,27 +542,27 @@
     <None Include="Connected Services\GameReference\Backgammon.Client.GameReference.MatchState.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Connected Services\GameReference\GameService.wsdl" />
-    <None Include="Connected Services\GameReference\GameService.xsd">
+    <None Include="Connected Services\GameReference\GameService1.wsdl" />
+    <None Include="Connected Services\GameReference\GameService3.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\GameReference\GameService1.xsd">
+    <None Include="Connected Services\GameReference\GameService31.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\GameReference\GameService2.xsd">
+    <None Include="Connected Services\GameReference\GameService32.xsd">
       <SubType>Designer</SubType>
     </None>
     <None Include="Connected Services\GuestAccessReference\Backgammon.Client.GuestAccessReference.PlayerSession.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Connected Services\GuestAccessReference\GuestAccessService.wsdl" />
-    <None Include="Connected Services\GuestAccessReference\GuestAccessService.xsd">
+    <None Include="Connected Services\GuestAccessReference\GuestAccessService1.wsdl" />
+    <None Include="Connected Services\GuestAccessReference\GuestAccessService3.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\GuestAccessReference\GuestAccessService1.xsd">
+    <None Include="Connected Services\GuestAccessReference\GuestAccessService31.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\GuestAccessReference\GuestAccessService2.xsd">
+    <None Include="Connected Services\GuestAccessReference\GuestAccessService32.xsd">
       <SubType>Designer</SubType>
     </None>
     <None Include="Connected Services\InvitationReference\InvitationService.wsdl" />
@@ -597,14 +607,14 @@
     <None Include="Connected Services\MatchReference\Backgammon.Client.MatchReference.MatchSession.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Connected Services\MatchReference\MatchService.wsdl" />
-    <None Include="Connected Services\MatchReference\MatchService.xsd">
+    <None Include="Connected Services\MatchReference\MatchService1.wsdl" />
+    <None Include="Connected Services\MatchReference\MatchService3.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\MatchReference\MatchService1.xsd">
+    <None Include="Connected Services\MatchReference\MatchService31.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\MatchReference\MatchService2.xsd">
+    <None Include="Connected Services\MatchReference\MatchService32.xsd">
       <SubType>Designer</SubType>
     </None>
     <None Include="Connected Services\PreinitiationReference\Backgammon.Client.PreinitiationReference.Lobby.datasource">
@@ -644,25 +654,6 @@
       <SubType>Designer</SubType>
     </None>
     <None Include="Connected Services\RegistrationReference\RegistrationService.wsdl" />
-    <None Include="Connected Services\RegistrationReference\RegistrationService.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Connected Services\RegistrationReference\RegistrationService1.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Connected Services\RegistrationReference\RegistrationService2.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Connected Services\ChatReference\tempuri.org.wsdl" />
-    <None Include="Connected Services\ChatReference\tempuri.org.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Connected Services\ChatReference\Backgammon.Server.Services.Data.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Connected Services\ChatReference\schemas.microsoft.com.2003.10.Serialization.xsd">
-      <SubType>Designer</SubType>
-    </None>
     <None Include="Connected Services\ChatReference\Reference.svcmap">
       <Generator>WCF Proxy Generator</Generator>
       <LastGenOutput>Reference.cs</LastGenOutput>
@@ -697,7 +688,6 @@
       <Generator>WCF Proxy Generator</Generator>
       <LastGenOutput>Reference.cs</LastGenOutput>
     </None>
-    <None Include="Connected Services\GuestAccessReference\GuestAccessService.disco" />
     <None Include="Connected Services\GuestAccessReference\configuration91.svcinfo" />
     <None Include="Connected Services\GuestAccessReference\configuration.svcinfo" />
     <None Include="Connected Services\GuestAccessReference\Reference.svcmap">
@@ -716,17 +706,14 @@
       <Generator>WCF Proxy Generator</Generator>
       <LastGenOutput>Reference.cs</LastGenOutput>
     </None>
-    <None Include="Connected Services\MatchReference\MatchService.disco" />
     <None Include="Connected Services\MatchReference\configuration91.svcinfo" />
     <None Include="Connected Services\MatchReference\configuration.svcinfo" />
     <None Include="Connected Services\MatchReference\Reference.svcmap">
       <Generator>WCF Proxy Generator</Generator>
       <LastGenOutput>Reference.cs</LastGenOutput>
     </None>
-    <None Include="Connected Services\ChatReference\ChatService.disco" />
     <None Include="Connected Services\ChatReference\configuration91.svcinfo" />
     <None Include="Connected Services\ChatReference\configuration.svcinfo" />
-    <None Include="Connected Services\GameReference\GameService.disco" />
     <None Include="Connected Services\GameReference\configuration91.svcinfo" />
     <None Include="Connected Services\GameReference\configuration.svcinfo" />
     <None Include="Connected Services\GameReference\Reference.svcmap">
@@ -750,9 +737,22 @@
       <Generator>WCF Proxy Generator</Generator>
       <LastGenOutput>Reference.cs</LastGenOutput>
     </None>
+    <None Include="Connected Services\ChatReference\ChatService1.disco" />
+    <None Include="Connected Services\GameReference\GameService1.disco" />
+    <None Include="Connected Services\GuestAccessReference\GuestAccessService1.disco" />
+    <None Include="Connected Services\MatchReference\MatchService1.disco" />
     <Content Include="log4net.config">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <None Include="Connected Services\RegistrationReference\RegistrationService3.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\RegistrationReference\RegistrationService31.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\RegistrationReference\RegistrationService32.xsd">
+      <SubType>Designer</SubType>
+    </None>
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>

@@ -15,7 +15,8 @@ namespace Backgammon.Client.InvitationReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="InvitationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="InvitationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Invitatio" +
+        "ns")]
     [System.SerializableAttribute()]
     public partial class InvitationFault : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
@@ -60,7 +61,8 @@ namespace Backgammon.Client.InvitationReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="Invitation", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="Invitation", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Invitatio" +
+        "ns")]
     [System.SerializableAttribute()]
     public partial class Invitation : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
@@ -140,35 +142,40 @@ namespace Backgammon.Client.InvitationReference {
     public interface IInvitationService {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IInvitationService/Register", ReplyAction="http://tempuri.org/IInvitationService/RegisterResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.InvitationReference.InvitationFault), Action="http://tempuri.org/IInvitationService/RegisterInvitationFaultFault", Name="InvitationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.InvitationReference.InvitationFault), Action="http://tempuri.org/IInvitationService/RegisterInvitationFaultFault", Name="InvitationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Invitatio" +
+            "ns")]
         void Register(string sessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IInvitationService/Register", ReplyAction="http://tempuri.org/IInvitationService/RegisterResponse")]
         System.Threading.Tasks.Task RegisterAsync(string sessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IInvitationService/Unregister", ReplyAction="http://tempuri.org/IInvitationService/UnregisterResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.InvitationReference.InvitationFault), Action="http://tempuri.org/IInvitationService/UnregisterInvitationFaultFault", Name="InvitationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.InvitationReference.InvitationFault), Action="http://tempuri.org/IInvitationService/UnregisterInvitationFaultFault", Name="InvitationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Invitatio" +
+            "ns")]
         void Unregister(string sessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IInvitationService/Unregister", ReplyAction="http://tempuri.org/IInvitationService/UnregisterResponse")]
         System.Threading.Tasks.Task UnregisterAsync(string sessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IInvitationService/SendInvitation", ReplyAction="http://tempuri.org/IInvitationService/SendInvitationResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.InvitationReference.InvitationFault), Action="http://tempuri.org/IInvitationService/SendInvitationInvitationFaultFault", Name="InvitationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.InvitationReference.InvitationFault), Action="http://tempuri.org/IInvitationService/SendInvitationInvitationFaultFault", Name="InvitationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Invitatio" +
+            "ns")]
         void SendInvitation(string sessionId, string roomId, int friendAccountId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IInvitationService/SendInvitation", ReplyAction="http://tempuri.org/IInvitationService/SendInvitationResponse")]
         System.Threading.Tasks.Task SendInvitationAsync(string sessionId, string roomId, int friendAccountId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IInvitationService/AcceptInvitation", ReplyAction="http://tempuri.org/IInvitationService/AcceptInvitationResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.InvitationReference.InvitationFault), Action="http://tempuri.org/IInvitationService/AcceptInvitationInvitationFaultFault", Name="InvitationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.InvitationReference.InvitationFault), Action="http://tempuri.org/IInvitationService/AcceptInvitationInvitationFaultFault", Name="InvitationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Invitatio" +
+            "ns")]
         string AcceptInvitation(string sessionId, string invitationId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IInvitationService/AcceptInvitation", ReplyAction="http://tempuri.org/IInvitationService/AcceptInvitationResponse")]
         System.Threading.Tasks.Task<string> AcceptInvitationAsync(string sessionId, string invitationId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IInvitationService/RejectInvitation", ReplyAction="http://tempuri.org/IInvitationService/RejectInvitationResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.InvitationReference.InvitationFault), Action="http://tempuri.org/IInvitationService/RejectInvitationInvitationFaultFault", Name="InvitationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.InvitationReference.InvitationFault), Action="http://tempuri.org/IInvitationService/RejectInvitationInvitationFaultFault", Name="InvitationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Invitatio" +
+            "ns")]
         void RejectInvitation(string sessionId, string invitationId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IInvitationService/RejectInvitation", ReplyAction="http://tempuri.org/IInvitationService/RejectInvitationResponse")]

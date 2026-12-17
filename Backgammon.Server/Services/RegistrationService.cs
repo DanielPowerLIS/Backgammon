@@ -11,13 +11,13 @@ using System.ServiceModel;
 using Backgammon.Server.Persistence.Repositories;
 using Backgammon.Server.Persistence.Repositories.InterfacesRepositories;
 using Backgammon.Server.Services.Contracts;
-using Backgammon.Server.Services.Data;
-using Backgammon.Server.SupportServices.ExceptionCode;
 using Backgammon.Server.SupportServices;
 using Backgammon.Server.SupportServices.Logging;
 using AccountEntity = Backgammon.Server.Persistence.Data.Account;
 using ProfileEntity = Backgammon.Server.Persistence.Data.Profile;
 using Backgammon.Server.SupportServices.Exceptions;
+using Backgammon.Server.Services.Data.Accounts;
+using Backgammon.Server.SupportServices.Services;
 
 namespace Backgammon.Server.Services
 {

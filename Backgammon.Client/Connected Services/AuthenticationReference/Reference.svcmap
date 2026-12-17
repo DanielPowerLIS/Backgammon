@@ -22,10 +22,10 @@
     <MetadataSource Address="http://localhost:9002/AuthenticationService?wsdl" Protocol="http" SourceId="1" />
   </MetadataSources>
   <Metadata>
-    <MetadataFile FileName="AuthenticationService.xsd" MetadataType="Schema" ID="585f1f6c-c4e6-408c-8875-82fe9187990a" SourceId="1" SourceUrl="http://localhost:9002/AuthenticationService?xsd=xsd1" />
-    <MetadataFile FileName="AuthenticationService1.xsd" MetadataType="Schema" ID="0c4229de-0c5f-458c-8cd5-abd452408aa6" SourceId="1" SourceUrl="http://localhost:9002/AuthenticationService?xsd=xsd0" />
+    <MetadataFile FileName="AuthenticationService3.xsd" MetadataType="Schema" ID="9431ec71-9963-4a74-8dfa-c2d3f9118155" SourceId="1" SourceUrl="http://26.186.19.19:9002/AuthenticationService?xsd=xsd0" />
     <MetadataFile FileName="AuthenticationService.wsdl" MetadataType="Wsdl" ID="88236a75-2127-4444-a3b5-99a7ac5409b7" SourceId="1" SourceUrl="http://localhost:9002/AuthenticationService?wsdl" />
-    <MetadataFile FileName="AuthenticationService2.xsd" MetadataType="Schema" ID="0efe106b-d550-4aad-a96e-95c25e92918a" SourceId="1" SourceUrl="http://localhost:9002/AuthenticationService?xsd=xsd2" />
+    <MetadataFile FileName="AuthenticationService31.xsd" MetadataType="Schema" ID="6fa5142d-feee-4ec4-b4f5-7266e265bd3d" SourceId="1" SourceUrl="http://26.186.19.19:9002/AuthenticationService?xsd=xsd2" />
+    <MetadataFile FileName="AuthenticationService32.xsd" MetadataType="Schema" ID="8e86749b-4275-4b6f-90ad-47b0c6cab530" SourceId="1" SourceUrl="http://26.186.19.19:9002/AuthenticationService?xsd=xsd1" />
   </Metadata>
   <Extensions>
     <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />

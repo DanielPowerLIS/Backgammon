@@ -3,9 +3,9 @@ using System.Data.Common;
 using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
 
-using Backgammon.Server.Services.Data;
 using Backgammon.Server.Persistence.Repositories;
 using Backgammon.Server.SupportServices.Logging;
+using Backgammon.Server.Services.Data.Match;
 
 namespace Backgammon.Server.Domain
 {

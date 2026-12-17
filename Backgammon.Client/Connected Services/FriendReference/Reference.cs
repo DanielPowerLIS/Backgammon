@@ -15,7 +15,7 @@ namespace Backgammon.Client.FriendReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="Friend", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="Friend", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Friends")]
     [System.SerializableAttribute()]
     public partial class Friend : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
@@ -91,7 +91,7 @@ namespace Backgammon.Client.FriendReference {
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="FriendStatus", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="FriendStatus", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Friends")]
     public enum FriendStatus : int {
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
@@ -106,7 +106,7 @@ namespace Backgammon.Client.FriendReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="FriendFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="FriendFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Friends")]
     [System.SerializableAttribute()]
     public partial class FriendFault : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
@@ -151,7 +151,7 @@ namespace Backgammon.Client.FriendReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="FriendRequestPending", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="FriendRequestPending", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Friends")]
     [System.SerializableAttribute()]
     public partial class FriendRequestPending : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
@@ -215,42 +215,42 @@ namespace Backgammon.Client.FriendReference {
     public interface IFriendService {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendService/GetFriends", ReplyAction="http://tempuri.org/IFriendService/GetFriendsResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.FriendReference.FriendFault), Action="http://tempuri.org/IFriendService/GetFriendsFriendFaultFault", Name="FriendFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.FriendReference.FriendFault), Action="http://tempuri.org/IFriendService/GetFriendsFriendFaultFault", Name="FriendFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Friends")]
         Backgammon.Client.FriendReference.Friend[] GetFriends(string sessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendService/GetFriends", ReplyAction="http://tempuri.org/IFriendService/GetFriendsResponse")]
         System.Threading.Tasks.Task<Backgammon.Client.FriendReference.Friend[]> GetFriendsAsync(string sessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendService/GetFriendRequests", ReplyAction="http://tempuri.org/IFriendService/GetFriendRequestsResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.FriendReference.FriendFault), Action="http://tempuri.org/IFriendService/GetFriendRequestsFriendFaultFault", Name="FriendFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.FriendReference.FriendFault), Action="http://tempuri.org/IFriendService/GetFriendRequestsFriendFaultFault", Name="FriendFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Friends")]
         Backgammon.Client.FriendReference.FriendRequestPending[] GetFriendRequests(string sessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendService/GetFriendRequests", ReplyAction="http://tempuri.org/IFriendService/GetFriendRequestsResponse")]
         System.Threading.Tasks.Task<Backgammon.Client.FriendReference.FriendRequestPending[]> GetFriendRequestsAsync(string sessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendService/AcceptFriendRequest", ReplyAction="http://tempuri.org/IFriendService/AcceptFriendRequestResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.FriendReference.FriendFault), Action="http://tempuri.org/IFriendService/AcceptFriendRequestFriendFaultFault", Name="FriendFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.FriendReference.FriendFault), Action="http://tempuri.org/IFriendService/AcceptFriendRequestFriendFaultFault", Name="FriendFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Friends")]
         void AcceptFriendRequest(string sessionId, int requestId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendService/AcceptFriendRequest", ReplyAction="http://tempuri.org/IFriendService/AcceptFriendRequestResponse")]
         System.Threading.Tasks.Task AcceptFriendRequestAsync(string sessionId, int requestId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendService/RejectFriendRequest", ReplyAction="http://tempuri.org/IFriendService/RejectFriendRequestResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.FriendReference.FriendFault), Action="http://tempuri.org/IFriendService/RejectFriendRequestFriendFaultFault", Name="FriendFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.FriendReference.FriendFault), Action="http://tempuri.org/IFriendService/RejectFriendRequestFriendFaultFault", Name="FriendFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Friends")]
         void RejectFriendRequest(string sessionId, int requestId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendService/RejectFriendRequest", ReplyAction="http://tempuri.org/IFriendService/RejectFriendRequestResponse")]
         System.Threading.Tasks.Task RejectFriendRequestAsync(string sessionId, int requestId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendService/SendFriendRequest", ReplyAction="http://tempuri.org/IFriendService/SendFriendRequestResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.FriendReference.FriendFault), Action="http://tempuri.org/IFriendService/SendFriendRequestFriendFaultFault", Name="FriendFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.FriendReference.FriendFault), Action="http://tempuri.org/IFriendService/SendFriendRequestFriendFaultFault", Name="FriendFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Friends")]
         void SendFriendRequest(string sessionId, string identifier, bool byEmail);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendService/SendFriendRequest", ReplyAction="http://tempuri.org/IFriendService/SendFriendRequestResponse")]
         System.Threading.Tasks.Task SendFriendRequestAsync(string sessionId, string identifier, bool byEmail);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendService/RemoveFriend", ReplyAction="http://tempuri.org/IFriendService/RemoveFriendResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.FriendReference.FriendFault), Action="http://tempuri.org/IFriendService/RemoveFriendFriendFaultFault", Name="FriendFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.FriendReference.FriendFault), Action="http://tempuri.org/IFriendService/RemoveFriendFriendFaultFault", Name="FriendFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Friends")]
         void RemoveFriend(string sessionId, int friendAccountId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendService/RemoveFriend", ReplyAction="http://tempuri.org/IFriendService/RemoveFriendResponse")]

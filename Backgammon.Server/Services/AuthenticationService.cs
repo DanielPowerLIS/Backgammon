@@ -16,12 +16,12 @@ using MimeKit;
 using Backgammon.Server.Persistence.Repositories;
 using Backgammon.Server.Persistence.Repositories.InterfacesRepositories;
 using Backgammon.Server.Services.Contracts;
-using Backgammon.Server.Services.Data;
-using Backgammon.Server.SupportServices.ExceptionCode;
-using Backgammon.Server.Services.Manager;
 using Backgammon.Server.SupportServices;
+using Backgammon.Server.Services.Manager;
 using Backgammon.Server.SupportServices.Logging;
 using Account = Backgammon.Server.Persistence.Data.Account;
+using Backgammon.Server.Services.Data.Accounts;
+using Backgammon.Server.SupportServices.Services;
 
 namespace Backgammon.Server.Services
 {

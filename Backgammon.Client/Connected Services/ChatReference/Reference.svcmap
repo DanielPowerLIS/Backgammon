@@ -22,11 +22,11 @@
     <MetadataSource Address="http://localhost:9002/ChatService" Protocol="http" SourceId="1" />
   </MetadataSources>
   <Metadata>
-    <MetadataFile FileName="ChatService.disco" MetadataType="Disco" ID="03c190b3-1b2d-43c9-bb1c-c4995e494039" SourceId="1" SourceUrl="http://localhost:9002/ChatService?disco" />
-    <MetadataFile FileName="tempuri.org.xsd" MetadataType="Schema" ID="1a2eaaab-914f-4645-bbfb-2a8bb05fbfe2" SourceId="1" SourceUrl="http://localhost:9002/ChatService?xsd=xsd0" />
-    <MetadataFile FileName="schemas.microsoft.com.2003.10.Serialization.xsd" MetadataType="Schema" ID="345a88aa-e1ca-4a51-9fc0-096227ee0298" SourceId="1" SourceUrl="http://localhost:9002/ChatService?xsd=xsd1" />
-    <MetadataFile FileName="tempuri.org.wsdl" MetadataType="Wsdl" ID="c4ec7856-3bb0-4383-91e4-c61564c505ae" SourceId="1" SourceUrl="http://localhost:9002/ChatService?wsdl" />
-    <MetadataFile FileName="Backgammon.Server.Services.Data.xsd" MetadataType="Schema" ID="b0be0505-9bd3-47e2-9d3a-70d101eef799" SourceId="1" SourceUrl="http://localhost:9002/ChatService?xsd=xsd2" />
+    <MetadataFile FileName="ChatService1.disco" MetadataType="Disco" ID="8f8de932-c9ab-4788-8629-686e41f0dad6" SourceId="1" SourceUrl="http://26.186.19.19:9002/ChatService?disco" />
+    <MetadataFile FileName="ChatService.xsd" MetadataType="Schema" ID="58220928-2147-4594-86b3-11982653841b" SourceId="1" SourceUrl="http://26.186.19.19:9002/ChatService?xsd=xsd2" />
+    <MetadataFile FileName="ChatService1.xsd" MetadataType="Schema" ID="487fc15e-f022-4041-a75c-2d210dc23d13" SourceId="1" SourceUrl="http://26.186.19.19:9002/ChatService?xsd=xsd0" />
+    <MetadataFile FileName="ChatService2.xsd" MetadataType="Schema" ID="493610f3-97b8-4b87-9819-b4281fd38823" SourceId="1" SourceUrl="http://26.186.19.19:9002/ChatService?xsd=xsd1" />
+    <MetadataFile FileName="ChatService.wsdl" MetadataType="Wsdl" ID="f47f735d-4a3b-4829-bad6-c830c864f387" SourceId="1" SourceUrl="http://26.186.19.19:9002/ChatService?wsdl" />
   </Metadata>
   <Extensions>
     <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />

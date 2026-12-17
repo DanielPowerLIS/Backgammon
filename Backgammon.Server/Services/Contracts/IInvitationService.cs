@@ -1,6 +1,6 @@
 using System.ServiceModel;
+using Backgammon.Server.Services.Data.Invitations;
 
-using Backgammon.Server.Services.Data;
 
 namespace Backgammon.Server.Services.Contracts
 {

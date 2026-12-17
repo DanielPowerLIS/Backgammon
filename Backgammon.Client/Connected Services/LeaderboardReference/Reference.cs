@@ -15,7 +15,7 @@ namespace Backgammon.Client.LeaderboardReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="PlayerStanding", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="PlayerStanding", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
     [System.SerializableAttribute()]
     public partial class PlayerStanding : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
@@ -108,7 +108,7 @@ namespace Backgammon.Client.LeaderboardReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="LeaderboardFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="LeaderboardFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
     [System.SerializableAttribute()]
     public partial class LeaderboardFault : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
@@ -156,7 +156,7 @@ namespace Backgammon.Client.LeaderboardReference {
     public interface ILeaderboardService {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ILeaderboardService/GetLeaderboard", ReplyAction="http://tempuri.org/ILeaderboardService/GetLeaderboardResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.LeaderboardReference.LeaderboardFault), Action="http://tempuri.org/ILeaderboardService/GetLeaderboardLeaderboardFaultFault", Name="LeaderboardFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.LeaderboardReference.LeaderboardFault), Action="http://tempuri.org/ILeaderboardService/GetLeaderboardLeaderboardFaultFault", Name="LeaderboardFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
         Backgammon.Client.LeaderboardReference.PlayerStanding[] GetLeaderboard();
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ILeaderboardService/GetLeaderboard", ReplyAction="http://tempuri.org/ILeaderboardService/GetLeaderboardResponse")]

@@ -22,11 +22,11 @@
     <MetadataSource Address="http://localhost:9002/GameService" Protocol="http" SourceId="1" />
   </MetadataSources>
   <Metadata>
-    <MetadataFile FileName="GameService.disco" MetadataType="Disco" ID="42cd7b1f-10e9-4ee8-8999-fb2982ba92a9" SourceId="1" SourceUrl="http://localhost:9002/GameService?disco" />
-    <MetadataFile FileName="GameService.xsd" MetadataType="Schema" ID="23b4853c-144f-40e7-9e2d-2e8982f03696" SourceId="1" SourceUrl="http://localhost:9002/GameService?xsd=xsd0" />
-    <MetadataFile FileName="GameService1.xsd" MetadataType="Schema" ID="72ddb1b1-8404-4a1e-957b-73646be3fdd1" SourceId="1" SourceUrl="http://localhost:9002/GameService?xsd=xsd1" />
-    <MetadataFile FileName="GameService2.xsd" MetadataType="Schema" ID="24f87605-d93f-42a0-baa4-e6cd8c29a4d6" SourceId="1" SourceUrl="http://localhost:9002/GameService?xsd=xsd2" />
-    <MetadataFile FileName="GameService.wsdl" MetadataType="Wsdl" ID="57ef0800-c4df-48a9-ae9f-957a835bd24a" SourceId="1" SourceUrl="http://localhost:9002/GameService?wsdl" />
+    <MetadataFile FileName="GameService3.xsd" MetadataType="Schema" ID="facb33bf-a946-4aee-aaeb-f3d03c21977f" SourceId="1" SourceUrl="http://26.186.19.19:9002/GameService?xsd=xsd0" />
+    <MetadataFile FileName="GameService31.xsd" MetadataType="Schema" ID="e958bbb3-969c-4471-b627-a419eb2f6ce3" SourceId="1" SourceUrl="http://26.186.19.19:9002/GameService?xsd=xsd2" />
+    <MetadataFile FileName="GameService1.disco" MetadataType="Disco" ID="fe10f378-4e17-4b86-8916-77aa623a2c04" SourceId="1" SourceUrl="http://26.186.19.19:9002/GameService?disco" />
+    <MetadataFile FileName="GameService32.xsd" MetadataType="Schema" ID="1a6c622c-9053-41ec-9255-dca150248ac5" SourceId="1" SourceUrl="http://26.186.19.19:9002/GameService?xsd=xsd1" />
+    <MetadataFile FileName="GameService1.wsdl" MetadataType="Wsdl" ID="043bbc2c-5948-4715-9036-5149133a454d" SourceId="1" SourceUrl="http://26.186.19.19:9002/GameService?wsdl" />
   </Metadata>
   <Extensions>
     <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />

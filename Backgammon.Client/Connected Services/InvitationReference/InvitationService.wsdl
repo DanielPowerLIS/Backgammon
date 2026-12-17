@@ -11,7 +11,7 @@
   <wsdl:types>
     <xsd:schema targetNamespace="http://tempuri.org/Imports">
       <xsd:import schemaLocation="http://26.186.19.19:9002/InvitationService?xsd=xsd0" namespace="http://tempuri.org/" />
-      <xsd:import schemaLocation="http://26.186.19.19:9002/InvitationService?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" />
+      <xsd:import schemaLocation="http://26.186.19.19:9002/InvitationService?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Invitations" />
       <xsd:import schemaLocation="http://26.186.19.19:9002/InvitationService?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
     </xsd:schema>
   </wsdl:types>
@@ -22,7 +22,7 @@
     <wsdl:part name="parameters" element="tns:RegisterResponse" />
   </wsdl:message>
   <wsdl:message name="IInvitationService_Register_InvitationFaultFault_FaultMessage">
-    <wsdl:part xmlns:q1="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q1:InvitationFault" />
+    <wsdl:part xmlns:q1="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Invitations" name="detail" element="q1:InvitationFault" />
   </wsdl:message>
   <wsdl:message name="IInvitationService_Unregister_InputMessage">
     <wsdl:part name="parameters" element="tns:Unregister" />
@@ -31,7 +31,7 @@
     <wsdl:part name="parameters" element="tns:UnregisterResponse" />
   </wsdl:message>
   <wsdl:message name="IInvitationService_Unregister_InvitationFaultFault_FaultMessage">
-    <wsdl:part xmlns:q2="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q2:InvitationFault" />
+    <wsdl:part xmlns:q2="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Invitations" name="detail" element="q2:InvitationFault" />
   </wsdl:message>
   <wsdl:message name="IInvitationService_SendInvitation_InputMessage">
     <wsdl:part name="parameters" element="tns:SendInvitation" />
@@ -40,7 +40,7 @@
     <wsdl:part name="parameters" element="tns:SendInvitationResponse" />
   </wsdl:message>
   <wsdl:message name="IInvitationService_SendInvitation_InvitationFaultFault_FaultMessage">
-    <wsdl:part xmlns:q3="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q3:InvitationFault" />
+    <wsdl:part xmlns:q3="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Invitations" name="detail" element="q3:InvitationFault" />
   </wsdl:message>
   <wsdl:message name="IInvitationService_AcceptInvitation_InputMessage">
     <wsdl:part name="parameters" element="tns:AcceptInvitation" />
@@ -49,7 +49,7 @@
     <wsdl:part name="parameters" element="tns:AcceptInvitationResponse" />
   </wsdl:message>
   <wsdl:message name="IInvitationService_AcceptInvitation_InvitationFaultFault_FaultMessage">
-    <wsdl:part xmlns:q4="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q4:InvitationFault" />
+    <wsdl:part xmlns:q4="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Invitations" name="detail" element="q4:InvitationFault" />
   </wsdl:message>
   <wsdl:message name="IInvitationService_RejectInvitation_InputMessage">
     <wsdl:part name="parameters" element="tns:RejectInvitation" />
@@ -58,7 +58,7 @@
     <wsdl:part name="parameters" element="tns:RejectInvitationResponse" />
   </wsdl:message>
   <wsdl:message name="IInvitationService_RejectInvitation_InvitationFaultFault_FaultMessage">
-    <wsdl:part xmlns:q5="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q5:InvitationFault" />
+    <wsdl:part xmlns:q5="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Invitations" name="detail" element="q5:InvitationFault" />
   </wsdl:message>
   <wsdl:message name="IInvitationService_OnInvitationReceived_OutputCallbackMessage">
     <wsdl:part name="parameters" element="tns:OnInvitationReceived" />

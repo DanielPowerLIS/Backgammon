@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
+using Backgammon.Server.Services.Data.Match;
 
-using Backgammon.Server.Services.Data;
 
 namespace Backgammon.Server.Domain
 {
