@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Threading;
 
-using Backgammon.Server.Services.Data;
 using Backgammon.Server.SupportServices;
 using Backgammon.Server.Services.Contracts;
+using Backgammon.Server.Services.Data.Match;
 
 namespace Backgammon.Server.Domain
 {

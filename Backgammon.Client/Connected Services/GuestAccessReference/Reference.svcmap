@@ -22,11 +22,11 @@
     <MetadataSource Address="http://localhost:9002/GuestAccessService" Protocol="http" SourceId="1" />
   </MetadataSources>
   <Metadata>
-    <MetadataFile FileName="GuestAccessService.xsd" MetadataType="Schema" ID="d4dd7dc7-c0c2-4a69-bfa1-589a1a4ec910" SourceId="1" SourceUrl="http://localhost:9002/GuestAccessService?xsd=xsd2" />
-    <MetadataFile FileName="GuestAccessService1.xsd" MetadataType="Schema" ID="dfc11d24-c6ca-40b8-8d85-03e884ca25e0" SourceId="1" SourceUrl="http://localhost:9002/GuestAccessService?xsd=xsd0" />
-    <MetadataFile FileName="GuestAccessService.wsdl" MetadataType="Wsdl" ID="61887f98-4e44-493f-8f0f-8e1752a45e8d" SourceId="1" SourceUrl="http://localhost:9002/GuestAccessService?wsdl" />
-    <MetadataFile FileName="GuestAccessService2.xsd" MetadataType="Schema" ID="ae68534e-2185-4690-b0ff-7b478dbb668d" SourceId="1" SourceUrl="http://localhost:9002/GuestAccessService?xsd=xsd1" />
-    <MetadataFile FileName="GuestAccessService.disco" MetadataType="Disco" ID="b85a6d62-b4c8-41a3-8d07-f1da482e9ad8" SourceId="1" SourceUrl="http://localhost:9002/GuestAccessService?disco" />
+    <MetadataFile FileName="GuestAccessService3.xsd" MetadataType="Schema" ID="d1f5eb5c-fae9-4c81-bf84-58fa53092f74" SourceId="1" SourceUrl="http://26.186.19.19:9002/GuestAccessService?xsd=xsd0" />
+    <MetadataFile FileName="GuestAccessService1.wsdl" MetadataType="Wsdl" ID="6155d0b7-3a5a-4301-beeb-1c47b9e7c242" SourceId="1" SourceUrl="http://26.186.19.19:9002/GuestAccessService?wsdl" />
+    <MetadataFile FileName="GuestAccessService31.xsd" MetadataType="Schema" ID="5c8931ac-c0b4-4958-84e2-93ec1e112f1f" SourceId="1" SourceUrl="http://26.186.19.19:9002/GuestAccessService?xsd=xsd2" />
+    <MetadataFile FileName="GuestAccessService32.xsd" MetadataType="Schema" ID="0fe9b4d0-f190-4f4f-a937-147ab034c41c" SourceId="1" SourceUrl="http://26.186.19.19:9002/GuestAccessService?xsd=xsd1" />
+    <MetadataFile FileName="GuestAccessService1.disco" MetadataType="Disco" ID="3ff15367-59f6-4170-a4bd-8afc8d7304e7" SourceId="1" SourceUrl="http://26.186.19.19:9002/GuestAccessService?disco" />
   </Metadata>
   <Extensions>
     <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />

@@ -1,4 +1,4 @@
-﻿using Backgammon.Server.Services.Data;
+﻿using Backgammon.Server.Services.Data.Match;
 
 namespace Backgammon.Server.Persistence.Repositories.InterfacesRepositories
 {

@@ -15,7 +15,7 @@ namespace Backgammon.Client.ProfileReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="PlayerProfile", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="PlayerProfile", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
     [System.SerializableAttribute()]
     public partial class PlayerProfile : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
@@ -236,7 +236,7 @@ namespace Backgammon.Client.ProfileReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="Avatar", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="Avatar", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
     [System.SerializableAttribute()]
     public partial class Avatar : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
@@ -297,7 +297,7 @@ namespace Backgammon.Client.ProfileReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
     [System.SerializableAttribute()]
     public partial class PlayerProfileFault : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
@@ -342,7 +342,7 @@ namespace Backgammon.Client.ProfileReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="SocialMediaType", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SocialMediaType", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
     [System.SerializableAttribute()]
     public partial class SocialMediaType : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
@@ -403,7 +403,7 @@ namespace Backgammon.Client.ProfileReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="SocialMediaLink", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SocialMediaLink", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
     [System.SerializableAttribute()]
     public partial class SocialMediaLink : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
@@ -483,63 +483,63 @@ namespace Backgammon.Client.ProfileReference {
     public interface IProfileService {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/GetPlayerProfile", ReplyAction="http://tempuri.org/IProfileService/GetPlayerProfileResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ProfileReference.PlayerProfileFault), Action="http://tempuri.org/IProfileService/GetPlayerProfilePlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ProfileReference.PlayerProfileFault), Action="http://tempuri.org/IProfileService/GetPlayerProfilePlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
         Backgammon.Client.ProfileReference.PlayerProfile GetPlayerProfile(string sessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/GetPlayerProfile", ReplyAction="http://tempuri.org/IProfileService/GetPlayerProfileResponse")]
         System.Threading.Tasks.Task<Backgammon.Client.ProfileReference.PlayerProfile> GetPlayerProfileAsync(string sessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/GetFriendProfile", ReplyAction="http://tempuri.org/IProfileService/GetFriendProfileResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ProfileReference.PlayerProfileFault), Action="http://tempuri.org/IProfileService/GetFriendProfilePlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ProfileReference.PlayerProfileFault), Action="http://tempuri.org/IProfileService/GetFriendProfilePlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
         Backgammon.Client.ProfileReference.PlayerProfile GetFriendProfile(string sessionId, int friendAccountId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/GetFriendProfile", ReplyAction="http://tempuri.org/IProfileService/GetFriendProfileResponse")]
         System.Threading.Tasks.Task<Backgammon.Client.ProfileReference.PlayerProfile> GetFriendProfileAsync(string sessionId, int friendAccountId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/GetAvailableAvatars", ReplyAction="http://tempuri.org/IProfileService/GetAvailableAvatarsResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ProfileReference.PlayerProfileFault), Action="http://tempuri.org/IProfileService/GetAvailableAvatarsPlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ProfileReference.PlayerProfileFault), Action="http://tempuri.org/IProfileService/GetAvailableAvatarsPlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
         Backgammon.Client.ProfileReference.Avatar[] GetAvailableAvatars(string sessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/GetAvailableAvatars", ReplyAction="http://tempuri.org/IProfileService/GetAvailableAvatarsResponse")]
         System.Threading.Tasks.Task<Backgammon.Client.ProfileReference.Avatar[]> GetAvailableAvatarsAsync(string sessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/ChangeAvatar", ReplyAction="http://tempuri.org/IProfileService/ChangeAvatarResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ProfileReference.PlayerProfileFault), Action="http://tempuri.org/IProfileService/ChangeAvatarPlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ProfileReference.PlayerProfileFault), Action="http://tempuri.org/IProfileService/ChangeAvatarPlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
         void ChangeAvatar(string sessionId, int idAvatar);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/ChangeAvatar", ReplyAction="http://tempuri.org/IProfileService/ChangeAvatarResponse")]
         System.Threading.Tasks.Task ChangeAvatarAsync(string sessionId, int idAvatar);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/UpdateDescription", ReplyAction="http://tempuri.org/IProfileService/UpdateDescriptionResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ProfileReference.PlayerProfileFault), Action="http://tempuri.org/IProfileService/UpdateDescriptionPlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ProfileReference.PlayerProfileFault), Action="http://tempuri.org/IProfileService/UpdateDescriptionPlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
         void UpdateDescription(string sessionId, string description);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/UpdateDescription", ReplyAction="http://tempuri.org/IProfileService/UpdateDescriptionResponse")]
         System.Threading.Tasks.Task UpdateDescriptionAsync(string sessionId, string description);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/GetSocialMediaTypes", ReplyAction="http://tempuri.org/IProfileService/GetSocialMediaTypesResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ProfileReference.PlayerProfileFault), Action="http://tempuri.org/IProfileService/GetSocialMediaTypesPlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ProfileReference.PlayerProfileFault), Action="http://tempuri.org/IProfileService/GetSocialMediaTypesPlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
         Backgammon.Client.ProfileReference.SocialMediaType[] GetSocialMediaTypes(string sessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/GetSocialMediaTypes", ReplyAction="http://tempuri.org/IProfileService/GetSocialMediaTypesResponse")]
         System.Threading.Tasks.Task<Backgammon.Client.ProfileReference.SocialMediaType[]> GetSocialMediaTypesAsync(string sessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/AddSocialMediaLink", ReplyAction="http://tempuri.org/IProfileService/AddSocialMediaLinkResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ProfileReference.PlayerProfileFault), Action="http://tempuri.org/IProfileService/AddSocialMediaLinkPlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ProfileReference.PlayerProfileFault), Action="http://tempuri.org/IProfileService/AddSocialMediaLinkPlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
         Backgammon.Client.ProfileReference.SocialMediaLink AddSocialMediaLink(string sessionId, int socialMediaTypeId, string url);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/AddSocialMediaLink", ReplyAction="http://tempuri.org/IProfileService/AddSocialMediaLinkResponse")]
         System.Threading.Tasks.Task<Backgammon.Client.ProfileReference.SocialMediaLink> AddSocialMediaLinkAsync(string sessionId, int socialMediaTypeId, string url);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/RemoveSocialMediaLink", ReplyAction="http://tempuri.org/IProfileService/RemoveSocialMediaLinkResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ProfileReference.PlayerProfileFault), Action="http://tempuri.org/IProfileService/RemoveSocialMediaLinkPlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ProfileReference.PlayerProfileFault), Action="http://tempuri.org/IProfileService/RemoveSocialMediaLinkPlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
         void RemoveSocialMediaLink(string sessionId, int socialMediaLinkId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/RemoveSocialMediaLink", ReplyAction="http://tempuri.org/IProfileService/RemoveSocialMediaLinkResponse")]
         System.Threading.Tasks.Task RemoveSocialMediaLinkAsync(string sessionId, int socialMediaLinkId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/UpdateSocialMediaLink", ReplyAction="http://tempuri.org/IProfileService/UpdateSocialMediaLinkResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ProfileReference.PlayerProfileFault), Action="http://tempuri.org/IProfileService/UpdateSocialMediaLinkPlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ProfileReference.PlayerProfileFault), Action="http://tempuri.org/IProfileService/UpdateSocialMediaLinkPlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
         Backgammon.Client.ProfileReference.SocialMediaLink UpdateSocialMediaLink(string sessionId, int socialMediaLinkId, string url);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/UpdateSocialMediaLink", ReplyAction="http://tempuri.org/IProfileService/UpdateSocialMediaLinkResponse")]

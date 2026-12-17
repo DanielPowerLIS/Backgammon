@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<SavedWcfConfigurationInformation xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" Version="9.1" CheckSum="DjxitR5zNO81srEAT5vNJPPR1aY6fybUObJASiXAfgM=">
+<SavedWcfConfigurationInformation xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" Version="9.1" CheckSum="IFpedLIJNcbGxldczEW2pg4n9ywNoO+Ybtj41rC2yQg=">
   <bindingConfigurations>
     <bindingConfiguration bindingType="netTcpBinding" name="NetTcpBinding_IChatService1">
       <properties>
@@ -121,10 +121,10 @@
     </bindingConfiguration>
   </bindingConfigurations>
   <endpoints>
-    <endpoint name="NetTcpBinding_IChatService1" contract="ChatReference.IChatService" bindingType="netTcpBinding" address="net.tcp://localhost:9001/ChatService" bindingConfiguration="NetTcpBinding_IChatService1">
+    <endpoint name="NetTcpBinding_IChatService1" contract="ChatReference.IChatService" bindingType="netTcpBinding" address="net.tcp://26.186.19.19:9001/ChatService" bindingConfiguration="NetTcpBinding_IChatService1">
       <properties>
         <property path="/address" isComplexType="false" isExplicitlyDefined="true" clrType="System.Uri, System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
-          <serializedValue>net.tcp://localhost:9001/ChatService</serializedValue>
+          <serializedValue>net.tcp://26.186.19.19:9001/ChatService</serializedValue>
         </property>
         <property path="/behaviorConfiguration" isComplexType="false" isExplicitlyDefined="false" clrType="System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
           <serializedValue />

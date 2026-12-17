@@ -11,7 +11,7 @@
   <wsdl:types>
     <xsd:schema targetNamespace="http://tempuri.org/Imports">
       <xsd:import schemaLocation="http://26.186.19.19:9002/LobbyService?xsd=xsd0" namespace="http://tempuri.org/" />
-      <xsd:import schemaLocation="http://26.186.19.19:9002/LobbyService?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" />
+      <xsd:import schemaLocation="http://26.186.19.19:9002/LobbyService?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Lobby" />
       <xsd:import schemaLocation="http://26.186.19.19:9002/LobbyService?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
     </xsd:schema>
   </wsdl:types>
@@ -22,7 +22,7 @@
     <wsdl:part name="parameters" element="tns:LeaveLobbyResponse" />
   </wsdl:message>
   <wsdl:message name="ILobbyService_LeaveLobby_LobbyFaultFault_FaultMessage">
-    <wsdl:part xmlns:q1="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q1:LobbyFault" />
+    <wsdl:part xmlns:q1="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Lobby" name="detail" element="q1:LobbyFault" />
   </wsdl:message>
   <wsdl:message name="ILobbyService_KickGuest_InputMessage">
     <wsdl:part name="parameters" element="tns:KickGuest" />
@@ -31,7 +31,7 @@
     <wsdl:part name="parameters" element="tns:KickGuestResponse" />
   </wsdl:message>
   <wsdl:message name="ILobbyService_KickGuest_LobbyFaultFault_FaultMessage">
-    <wsdl:part xmlns:q2="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q2:LobbyFault" />
+    <wsdl:part xmlns:q2="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Lobby" name="detail" element="q2:LobbyFault" />
   </wsdl:message>
   <wsdl:portType name="ILobbyService">
     <wsdl:operation name="LeaveLobby">

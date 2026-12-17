@@ -15,7 +15,7 @@ namespace Backgammon.Client.LobbyReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="LobbyFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="LobbyFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Lobby")]
     [System.SerializableAttribute()]
     public partial class LobbyFault : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
@@ -63,14 +63,14 @@ namespace Backgammon.Client.LobbyReference {
     public interface ILobbyService {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ILobbyService/LeaveLobby", ReplyAction="http://tempuri.org/ILobbyService/LeaveLobbyResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.LobbyReference.LobbyFault), Action="http://tempuri.org/ILobbyService/LeaveLobbyLobbyFaultFault", Name="LobbyFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.LobbyReference.LobbyFault), Action="http://tempuri.org/ILobbyService/LeaveLobbyLobbyFaultFault", Name="LobbyFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Lobby")]
         void LeaveLobby(string sessionId, string roomId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ILobbyService/LeaveLobby", ReplyAction="http://tempuri.org/ILobbyService/LeaveLobbyResponse")]
         System.Threading.Tasks.Task LeaveLobbyAsync(string sessionId, string roomId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ILobbyService/KickGuest", ReplyAction="http://tempuri.org/ILobbyService/KickGuestResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.LobbyReference.LobbyFault), Action="http://tempuri.org/ILobbyService/KickGuestLobbyFaultFault", Name="LobbyFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.LobbyReference.LobbyFault), Action="http://tempuri.org/ILobbyService/KickGuestLobbyFaultFault", Name="LobbyFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Lobby")]
         void KickGuest(string sessionId, string roomId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ILobbyService/KickGuest", ReplyAction="http://tempuri.org/ILobbyService/KickGuestResponse")]

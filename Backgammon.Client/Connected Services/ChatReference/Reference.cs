@@ -15,7 +15,7 @@ namespace Backgammon.Client.ChatReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="ChatMessage", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ChatMessage", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Lobby")]
     [System.SerializableAttribute()]
     public partial class ChatMessage : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
@@ -92,7 +92,7 @@ namespace Backgammon.Client.ChatReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="ChatFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ChatFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Lobby")]
     [System.SerializableAttribute()]
     public partial class ChatFault : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
@@ -140,21 +140,21 @@ namespace Backgammon.Client.ChatReference {
     public interface IChatService {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IChatService/JoinLobbyChat", ReplyAction="http://tempuri.org/IChatService/JoinLobbyChatResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ChatReference.ChatFault), Action="http://tempuri.org/IChatService/JoinLobbyChatChatFaultFault", Name="ChatFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ChatReference.ChatFault), Action="http://tempuri.org/IChatService/JoinLobbyChatChatFaultFault", Name="ChatFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Lobby")]
         Backgammon.Client.ChatReference.ChatMessage[] JoinLobbyChat(string sessionId, string roomId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IChatService/JoinLobbyChat", ReplyAction="http://tempuri.org/IChatService/JoinLobbyChatResponse")]
         System.Threading.Tasks.Task<Backgammon.Client.ChatReference.ChatMessage[]> JoinLobbyChatAsync(string sessionId, string roomId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IChatService/SendMessage", ReplyAction="http://tempuri.org/IChatService/SendMessageResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ChatReference.ChatFault), Action="http://tempuri.org/IChatService/SendMessageChatFaultFault", Name="ChatFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ChatReference.ChatFault), Action="http://tempuri.org/IChatService/SendMessageChatFaultFault", Name="ChatFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Lobby")]
         void SendMessage(string sessionId, string roomId, string message);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IChatService/SendMessage", ReplyAction="http://tempuri.org/IChatService/SendMessageResponse")]
         System.Threading.Tasks.Task SendMessageAsync(string sessionId, string roomId, string message);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IChatService/LeaveLobbyChat", ReplyAction="http://tempuri.org/IChatService/LeaveLobbyChatResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ChatReference.ChatFault), Action="http://tempuri.org/IChatService/LeaveLobbyChatChatFaultFault", Name="ChatFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.ChatReference.ChatFault), Action="http://tempuri.org/IChatService/LeaveLobbyChatChatFaultFault", Name="ChatFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Lobby")]
         void LeaveLobbyChat(string sessionId, string roomId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IChatService/LeaveLobbyChat", ReplyAction="http://tempuri.org/IChatService/LeaveLobbyChatResponse")]

@@ -9,8 +9,7 @@ using System.Data.Entity.Validation;
 
 using Backgammon.Server.Persistence.Repositories;
 using Backgammon.Server.Services.Contracts;
-using Backgammon.Server.Services.Data;
-using Backgammon.Server.SupportServices.ExceptionCode;
+using Backgammon.Server.SupportServices;
 using Backgammon.Server.Services.Manager;
 using Backgammon.Server.SupportServices.Logging;
 using Backgammon.Server.Persistence.Repositories.InterfacesRepositories;
@@ -20,6 +19,8 @@ using ProfileEntity = Backgammon.Server.Persistence.Data.Profile;
 using SocialMediaEntity = Backgammon.Server.Persistence.Data.SocialMedia;
 using SocialMediaLinkEntity = Backgammon.Server.Persistence.Data.SocialMedia;
 using SocialMediaTypeEntity = Backgammon.Server.Persistence.Data.TypeSocialMedia;
+using Backgammon.Server.Services.Data.Accounts;
+using Backgammon.Server.Services.Data.Friends;
 
 namespace Backgammon.Server.Services
 {

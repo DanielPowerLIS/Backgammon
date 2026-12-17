@@ -10,9 +10,9 @@
   </wsp:Policy>
   <wsdl:types>
     <xsd:schema targetNamespace="http://tempuri.org/Imports">
-      <xsd:import schemaLocation="http://localhost:9002/AuthenticationService?xsd=xsd0" namespace="http://tempuri.org/" />
-      <xsd:import schemaLocation="http://localhost:9002/AuthenticationService?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" />
-      <xsd:import schemaLocation="http://localhost:9002/AuthenticationService?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+      <xsd:import schemaLocation="http://26.186.19.19:9002/AuthenticationService?xsd=xsd0" namespace="http://tempuri.org/" />
+      <xsd:import schemaLocation="http://26.186.19.19:9002/AuthenticationService?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" />
+      <xsd:import schemaLocation="http://26.186.19.19:9002/AuthenticationService?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
     </xsd:schema>
   </wsdl:types>
   <wsdl:message name="IAuthenticationService_SignIn_InputMessage">
@@ -22,7 +22,7 @@
     <wsdl:part name="parameters" element="tns:SignInResponse" />
   </wsdl:message>
   <wsdl:message name="IAuthenticationService_SignIn_AuthenticationFaultFault_FaultMessage">
-    <wsdl:part xmlns:q1="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q1:AuthenticationFault" />
+    <wsdl:part xmlns:q1="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q1:AuthenticationFault" />
   </wsdl:message>
   <wsdl:message name="IAuthenticationService_ConfirmVerification_InputMessage">
     <wsdl:part name="parameters" element="tns:ConfirmVerification" />
@@ -31,10 +31,10 @@
     <wsdl:part name="parameters" element="tns:ConfirmVerificationResponse" />
   </wsdl:message>
   <wsdl:message name="IAuthenticationService_ConfirmVerification_VerificationFaultFault_FaultMessage">
-    <wsdl:part xmlns:q2="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q2:VerificationFault" />
+    <wsdl:part xmlns:q2="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q2:VerificationFault" />
   </wsdl:message>
   <wsdl:message name="IAuthenticationService_ConfirmVerification_AuthenticationFaultFault_FaultMessage">
-    <wsdl:part xmlns:q3="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" name="detail" element="q3:AuthenticationFault" />
+    <wsdl:part xmlns:q3="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q3:AuthenticationFault" />
   </wsdl:message>
   <wsdl:portType name="IAuthenticationService">
     <wsdl:operation name="SignIn">
@@ -82,9 +82,9 @@
   </wsdl:binding>
   <wsdl:service name="AuthenticationService">
     <wsdl:port name="NetTcpBinding_IAuthenticationService" binding="tns:NetTcpBinding_IAuthenticationService">
-      <soap12:address location="net.tcp://localhost:9001/AuthenticationService" />
+      <soap12:address location="net.tcp://26.186.19.19:9001/AuthenticationService" />
       <wsa10:EndpointReference>
-        <wsa10:Address>net.tcp://localhost:9001/AuthenticationService</wsa10:Address>
+        <wsa10:Address>net.tcp://26.186.19.19:9001/AuthenticationService</wsa10:Address>
       </wsa10:EndpointReference>
     </wsdl:port>
   </wsdl:service>

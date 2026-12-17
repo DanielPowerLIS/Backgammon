@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xs:schema xmlns:tns="http://tempuri.org/" elementFormDefault="qualified" targetNamespace="http://tempuri.org/" xmlns:xs="http://www.w3.org/2001/XMLSchema">
-  <xs:import schemaLocation="http://26.186.19.19:9002/FriendService?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" />
+  <xs:import schemaLocation="http://26.186.19.19:9002/FriendService?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Friends" />
   <xs:element name="GetFriends">
     <xs:complexType>
       <xs:sequence>
@@ -11,7 +11,7 @@
   <xs:element name="GetFriendsResponse">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q1="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" minOccurs="0" name="GetFriendsResult" nillable="true" type="q1:ArrayOfFriend" />
+        <xs:element xmlns:q1="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Friends" minOccurs="0" name="GetFriendsResult" nillable="true" type="q1:ArrayOfFriend" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -25,7 +25,7 @@
   <xs:element name="GetFriendRequestsResponse">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q2="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data" minOccurs="0" name="GetFriendRequestsResult" nillable="true" type="q2:ArrayOfFriendRequestPending" />
+        <xs:element xmlns:q2="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Friends" minOccurs="0" name="GetFriendRequestsResult" nillable="true" type="q2:ArrayOfFriendRequestPending" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
