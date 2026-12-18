@@ -128,6 +128,49 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
+        public VerificationRequest ResendVerification(string requestId)
+        {
+            VerificationRequest currentRequest = _verificationManager.GetRequestForResend(requestId);
+            VerificationAccountState accountState =
+                _verificationManager.GetAccountStateForRequest(requestId);
+            VerificationRequest replacementRequest;
+
+            lock (accountState.Gate)
+            {
+                currentRequest = _verificationManager.GetRequestForResend(requestId);
+                Account account = _accountRepository.GetAccountByIdAsync(currentRequest.AccountId)
+                    .GetAwaiter()
+                    .GetResult();
+                string code = _codeGenerator.Generate(VerificationCodeLength);
+                replacementRequest = _verificationManager.PrepareReplacement(requestId, code);
+                bool emailSent = false;
+
+                try
+                {
+                    SendVerificationCode(account.Email, code);
+                    emailSent = true;
+                }
+                finally
+                {
+                    if (!emailSent)
+                    {
+                        _verificationManager.DiscardRequest(replacementRequest.RequestId);
+                    }
+                }
+
+                replacementRequest = _verificationManager.ActivateReplacement(
+                    requestId,
+                    replacementRequest.RequestId);
+            }
+
+            return replacementRequest;
+        }
+
+        public void CancelVerification(string requestId)
+        {
+            _verificationManager.CancelRequest(requestId);
+        }
+
         private PlayerSession CreateAuthenticatedSession(int accountId)
         {
             Account account = _accountRepository.GetAccountByIdAsync(accountId).GetAwaiter().GetResult();

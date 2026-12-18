@@ -354,6 +354,24 @@ namespace Backgammon.Client.AuthenticationReference {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/ConfirmVerification", ReplyAction="http://tempuri.org/IAuthenticationService/ConfirmVerificationResponse")]
         System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.PlayerSession> ConfirmVerificationAsync(string requestId, string code);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/ResendVerification", ReplyAction="http://tempuri.org/IAuthenticationService/ResendVerificationResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.AuthenticationReference.VerificationFault), Action="http://tempuri.org/IAuthenticationService/ResendVerificationVerificationFaultFaul" +
+            "t", Name="VerificationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.AuthenticationReference.AuthenticationFault), Action="http://tempuri.org/IAuthenticationService/ResendVerificationAuthenticationFaultFa" +
+            "ult", Name="AuthenticationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
+        Backgammon.Client.AuthenticationReference.VerificationRequest ResendVerification(string requestId);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/ResendVerification", ReplyAction="http://tempuri.org/IAuthenticationService/ResendVerificationResponse")]
+        System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.VerificationRequest> ResendVerificationAsync(string requestId);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/CancelVerification", ReplyAction="http://tempuri.org/IAuthenticationService/CancelVerificationResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.AuthenticationReference.VerificationFault), Action="http://tempuri.org/IAuthenticationService/CancelVerificationVerificationFaultFaul" +
+            "t", Name="VerificationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
+        void CancelVerification(string requestId);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/CancelVerification", ReplyAction="http://tempuri.org/IAuthenticationService/CancelVerificationResponse")]
+        System.Threading.Tasks.Task CancelVerificationAsync(string requestId);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -397,6 +415,22 @@ namespace Backgammon.Client.AuthenticationReference {
         
         public System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.PlayerSession> ConfirmVerificationAsync(string requestId, string code) {
             return base.Channel.ConfirmVerificationAsync(requestId, code);
+        }
+        
+        public Backgammon.Client.AuthenticationReference.VerificationRequest ResendVerification(string requestId) {
+            return base.Channel.ResendVerification(requestId);
+        }
+        
+        public System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.VerificationRequest> ResendVerificationAsync(string requestId) {
+            return base.Channel.ResendVerificationAsync(requestId);
+        }
+        
+        public void CancelVerification(string requestId) {
+            base.Channel.CancelVerification(requestId);
+        }
+        
+        public System.Threading.Tasks.Task CancelVerificationAsync(string requestId) {
+            return base.Channel.CancelVerificationAsync(requestId);
         }
     }
 }

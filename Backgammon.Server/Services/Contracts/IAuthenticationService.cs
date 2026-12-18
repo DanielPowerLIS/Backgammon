@@ -15,5 +15,14 @@ namespace Backgammon.Server.Services.Contracts
         [FaultContract(typeof(VerificationFault))]
         [FaultContract(typeof(AuthenticationFault))]
         PlayerSession ConfirmVerification(string requestId, string code);
+
+        [OperationContract]
+        [FaultContract(typeof(VerificationFault))]
+        [FaultContract(typeof(AuthenticationFault))]
+        VerificationRequest ResendVerification(string requestId);
+
+        [OperationContract]
+        [FaultContract(typeof(VerificationFault))]
+        void CancelVerification(string requestId);
     }
 }

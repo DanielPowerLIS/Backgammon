@@ -271,11 +271,22 @@
                                        Text="{x:Static properties:Resources.TextBlock_DidNotReceiveCode}" />
                             <Button x:Name="buttonResend"
                                     Content="{x:Static properties:Resources.Button_Resend}"
-                                    Style="{StaticResource ResendButtonStyle}" />
+                                    Style="{StaticResource ResendButtonStyle}"
+                                    Click="OnResendClick" />
                         </StackPanel>
                     </Grid>
                 </Border>
             </Grid>
         </Viewbox>
+        <Button x:Name="buttonBack"
+                Width="150"
+                Height="40"
+                Margin="0,0,24,24"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Content="{x:Static properties:Resources.Button_Back}"
+                Style="{StaticResource VerifyCodeButtonStyle}"
+                FontSize="16"
+                Click="OnBackClick" />
     </Grid>
 </Page>

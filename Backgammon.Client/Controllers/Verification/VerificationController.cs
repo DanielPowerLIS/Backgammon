@@ -38,6 +38,18 @@ namespace Backgammon.Client.Controllers.Verification
             return validationResult;
         }
 
+        public async Task<VerificationRequest> ResendVerificationAsync(string requestId)
+        {
+            VerificationRequest request = await _authenticationClient.ResendVerificationAsync(requestId);
+
+            return request;
+        }
+
+        public async Task CancelVerificationAsync(string requestId)
+        {
+            await _authenticationClient.CancelVerificationAsync(requestId);
+        }
+
         private InputValidationResult ValidateCode(string code)
         {
             bool hasValidLength = code != null && code.Length == CodeLength;

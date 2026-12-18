@@ -14,6 +14,8 @@ namespace Backgammon.Server.Services.Manager
     {
         private static readonly TimeSpan RequestLifetime = TimeSpan.FromMinutes(5);
 
+        private static readonly TimeSpan ResendInterval = TimeSpan.FromSeconds(30);
+
         private static readonly int MaximumAttempts = 5;
 
         private static readonly IApplicationLogger ApplicationLogger = 
@@ -21,6 +23,9 @@ namespace Backgammon.Server.Services.Manager
 
         private static readonly ConcurrentDictionary<string, VerificationRequest> PendingRequests = 
             new ConcurrentDictionary<string, VerificationRequest>();
+
+        private static readonly ConcurrentDictionary<int, VerificationAccountState> AccountStates =
+            new ConcurrentDictionary<int, VerificationAccountState>();
 
         private readonly HashService _hashService;
 
@@ -32,15 +37,15 @@ namespace Backgammon.Server.Services.Manager
         public int VerifyRequest(string requestId, string code)
         {
             VerificationRequest request = GetSavedRequest(requestId);
+            VerificationAccountState accountState = GetAccountState(request.AccountId);
 
-            lock (request.Queue)
+            lock (accountState.Gate)
             {
-                GetSavedRequest(requestId);
+                VerificationRequest currentRequest = GetSavedRequest(requestId);
+                ValidateCurrentRequest(accountState, currentRequest);
+                ValidateCode(currentRequest, code);
 
-                ValidateExpiration(request);
-                ValidateCode(request, code);
-
-                int accountId = request.AccountId;
+                int accountId = currentRequest.AccountId;
 
                 bool requestRemoved = RemoveRequest(requestId);
 
@@ -52,7 +57,105 @@ namespace Backgammon.Server.Services.Manager
                     throw CreateVerificationFault(ErrorCodes.RequestNotFound);
                 }
 
+                accountState.CurrentRequestId = null;
+
                 return accountId;
+            }
+        }
+
+        public VerificationRequest GetRequestForResend(string requestId)
+        {
+            VerificationRequest request = GetSavedRequest(requestId);
+            VerificationAccountState accountState = GetAccountState(request.AccountId);
+            VerificationRequest requestCopy;
+
+            lock (accountState.Gate)
+            {
+                VerificationRequest currentRequest = GetSavedRequest(requestId);
+                ValidateCurrentRequest(accountState, currentRequest);
+                requestCopy = CopyRequest(currentRequest);
+            }
+
+            return requestCopy;
+        }
+
+        public VerificationAccountState GetAccountStateForRequest(string requestId)
+        {
+            VerificationRequest request = GetSavedRequest(requestId);
+            VerificationAccountState accountState = GetAccountState(request.AccountId);
+
+            return accountState;
+        }
+
+        public VerificationRequest PrepareReplacement(string requestId, string code)
+        {
+            VerificationRequest currentRequest = GetSavedRequest(requestId);
+            VerificationAccountState accountState = GetAccountState(currentRequest.AccountId);
+            VerificationRequest replacementRequest;
+
+            lock (accountState.Gate)
+            {
+                currentRequest = GetSavedRequest(requestId);
+                ValidateCurrentRequest(accountState, currentRequest);
+                ValidateResendInterval(accountState);
+
+                replacementRequest = BuildRequest(currentRequest.AccountId, code);
+                SaveRequest(replacementRequest);
+            }
+
+            VerificationRequest requestCopy = CopyRequest(replacementRequest);
+
+            return requestCopy;
+        }
+
+        public VerificationRequest ActivateReplacement(string previousRequestId, string replacementRequestId)
+        {
+            VerificationRequest previousRequest = GetSavedRequest(previousRequestId);
+            VerificationAccountState accountState = GetAccountState(previousRequest.AccountId);
+            VerificationRequest requestCopy;
+
+            lock (accountState.Gate)
+            {
+                previousRequest = GetSavedRequest(previousRequestId);
+                ValidateCurrentRequest(accountState, previousRequest);
+                VerificationRequest replacementRequest = GetSavedRequest(replacementRequestId);
+
+                if (replacementRequest.AccountId != previousRequest.AccountId)
+                {
+                    throw CreateVerificationFault(ErrorCodes.RequestNotFound);
+                }
+
+                RemoveRequest(previousRequestId);
+                accountState.CurrentRequestId = replacementRequestId;
+                accountState.LastEmailSentUtc = DateTime.UtcNow;
+                requestCopy = CopyRequest(replacementRequest);
+            }
+
+            return requestCopy;
+        }
+
+        public void DiscardRequest(string requestId)
+        {
+            VerificationRequest request = GetSavedRequest(requestId);
+            VerificationAccountState accountState = GetAccountState(request.AccountId);
+
+            lock (accountState.Gate)
+            {
+                RemoveRequest(requestId);
+            }
+        }
+
+        public void CancelRequest(string requestId)
+        {
+            VerificationRequest request = GetSavedRequest(requestId);
+            VerificationAccountState accountState = GetAccountState(request.AccountId);
+
+            lock (accountState.Gate)
+            {
+                request = GetSavedRequest(requestId);
+                ValidateCurrentRequest(accountState, request);
+                RemoveRequest(requestId);
+                accountState.CurrentRequestId = null;
             }
         }
 
@@ -61,6 +164,12 @@ namespace Backgammon.Server.Services.Manager
             if (request.ExpiresAtUtc <= DateTime.UtcNow)
             {
                 RemoveRequest(request.RequestId);
+                VerificationAccountState accountState = GetAccountState(request.AccountId);
+
+                if (accountState.CurrentRequestId == request.RequestId)
+                {
+                    accountState.CurrentRequestId = null;
+                }
 
                 ApplicationLogger.LogWarning("The verification request was rejected because it has expired.");
 
@@ -92,6 +201,12 @@ namespace Backgammon.Server.Services.Manager
             if (request.RemainingAttempts <= 0)
             {
                 RemoveRequest(request.RequestId);
+                VerificationAccountState accountState = GetAccountState(request.AccountId);
+
+                if (accountState.CurrentRequestId == request.RequestId)
+                {
+                    accountState.CurrentRequestId = null;
+                }
 
                 errorCode = ErrorCodes.AttemptsExhausted;
             }
@@ -118,11 +233,62 @@ namespace Backgammon.Server.Services.Manager
                 throw new ArgumentOutOfRangeException(nameof(accountId));
             }
 
-            VerificationRequest request = BuildRequest(accountId, code);
+            VerificationAccountState accountState = GetAccountState(accountId);
+            VerificationRequest requestCopy;
 
-            SaveRequest(request);
+            lock (accountState.Gate)
+            {
+                VerificationRequest request = BuildRequest(accountId, code);
+                SaveRequest(request);
+                accountState.CurrentRequestId = request.RequestId;
+                accountState.LastEmailSentUtc = DateTime.UtcNow;
+                requestCopy = CopyRequest(request);
+            }
 
-            return request;
+            return requestCopy;
+        }
+
+        private static VerificationAccountState GetAccountState(int accountId)
+        {
+            VerificationAccountState accountState = AccountStates.GetOrAdd(
+                accountId,
+                new VerificationAccountState());
+
+            return accountState;
+        }
+
+        private void ValidateCurrentRequest(
+            VerificationAccountState accountState,
+            VerificationRequest request)
+        {
+            if (accountState.CurrentRequestId != request.RequestId)
+            {
+                throw CreateVerificationFault(ErrorCodes.RequestNotFound);
+            }
+
+            ValidateExpiration(request);
+        }
+
+        private void ValidateResendInterval(VerificationAccountState accountState)
+        {
+            DateTime currentTimeUtc = DateTime.UtcNow;
+            TimeSpan elapsedTime = currentTimeUtc - accountState.LastEmailSentUtc;
+
+            if (elapsedTime < ResendInterval)
+            {
+                throw CreateVerificationFault(ErrorCodes.ResendTooSoon);
+            }
+        }
+
+        private VerificationRequest CopyRequest(VerificationRequest request)
+        {
+            VerificationRequest requestCopy = new VerificationRequest
+            {
+                RequestId = request.RequestId,
+                AccountId = request.AccountId
+            };
+
+            return requestCopy;
         }
 
         private void SaveRequest(VerificationRequest request)
