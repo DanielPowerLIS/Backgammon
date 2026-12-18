@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 
 using Backgammon.Client.AuthenticationReference;
 using Backgammon.Client.Controllers.Data;
@@ -15,9 +16,13 @@ namespace Backgammon.Client.Views.Pages
 {
     public partial class VerificationCode : Page
     {
-        private readonly string _requestId;
+        private string _requestId;
         private readonly TextBox[] _codeTextBoxes;
         private readonly VerificationController _verificationController;
+        private readonly DispatcherTimer _resendTimer;
+
+        private static readonly int ResendIntervalSeconds = 30;
+        private int _resendSecondsRemaining;
 
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(VerificationCode));
@@ -28,6 +33,11 @@ namespace Backgammon.Client.Views.Pages
 
             _requestId = requestId;
             _verificationController = new VerificationController();
+            _resendTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromSeconds(1)
+            };
+            _resendTimer.Tick += OnResendTimerTick;
 
             _codeTextBoxes = new[]
             {
@@ -37,6 +47,7 @@ namespace Backgammon.Client.Views.Pages
 
             ConfigureCodeInputs();
             Loaded += OnPageLoaded;
+            Unloaded += OnPageUnloaded;
         }
 
 
@@ -54,6 +65,42 @@ namespace Backgammon.Client.Views.Pages
         private void OnPageLoaded(object sender, RoutedEventArgs e)
         {
             FocusCodeInput(0);
+            StartResendCooldown();
+        }
+
+        private void OnPageUnloaded(object sender, RoutedEventArgs e)
+        {
+            _resendTimer.Stop();
+        }
+
+        private void StartResendCooldown()
+        {
+            _resendSecondsRemaining = ResendIntervalSeconds;
+            buttonResend.IsEnabled = false;
+            UpdateResendButtonText();
+            _resendTimer.Start();
+        }
+
+        private void OnResendTimerTick(object sender, EventArgs eventArgs)
+        {
+            _resendSecondsRemaining--;
+
+            if (_resendSecondsRemaining <= 0)
+            {
+                _resendTimer.Stop();
+                buttonResend.IsEnabled = true;
+                buttonResend.Content = Properties.Resources.Button_Resend;
+                return;
+            }
+
+            UpdateResendButtonText();
+        }
+
+        private void UpdateResendButtonText()
+        {
+            buttonResend.Content = string.Format(
+                Properties.Resources.Button_ResendCountdown,
+                _resendSecondsRemaining);
         }
 
         private void OnCodeTextInput(object sender, TextCompositionEventArgs e)
@@ -155,6 +202,123 @@ namespace Backgammon.Client.Views.Pages
             finally
             {
                 IsEnabled = true;
+            }
+        }
+
+        private async void OnResendClick(object sender, RoutedEventArgs e)
+        {
+            buttonResend.IsEnabled = false;
+
+            try
+            {
+                VerificationRequest request =
+                    await _verificationController.ResendVerificationAsync(_requestId);
+
+                _requestId = request.RequestId;
+                ClearCodeInputs();
+                StartResendCooldown();
+                FocusCodeInput(0);
+            }
+            catch (FaultException<VerificationFault> verificationException)
+            {
+                ApplicationLogger.LogWarning(
+                    "Verification resend was rejected. Code: {0}",
+                    verificationException.Detail.ErrorCode);
+
+                ShowResendVerificationError(verificationException.Detail.ErrorCode);
+                StartResendCooldown();
+            }
+            catch (FaultException<AuthenticationFault> authenticationException)
+            {
+                ApplicationLogger.LogWarning(
+                    "Verification email could not be sent. Code: {0}",
+                    authenticationException.Detail.ErrorCode);
+
+                ShowVerificationUnavailableMessage();
+                buttonResend.IsEnabled = true;
+                buttonResend.Content = Properties.Resources.Button_Resend;
+            }
+            catch (CommunicationException communicationException)
+            {
+                ApplicationLogger.LogError(
+                    communicationException,
+                    "A communication failure prevented the verification email from being resent.");
+
+                ShowVerificationUnavailableMessage();
+                buttonResend.IsEnabled = true;
+                buttonResend.Content = Properties.Resources.Button_Resend;
+            }
+            catch (TimeoutException timeoutException)
+            {
+                ApplicationLogger.LogError(
+                    timeoutException,
+                    "The verification resend request exceeded the time limit.");
+
+                ShowVerificationUnavailableMessage();
+                buttonResend.IsEnabled = true;
+                buttonResend.Content = Properties.Resources.Button_Resend;
+            }
+        }
+
+        private void ClearCodeInputs()
+        {
+            foreach (TextBox codeTextBox in _codeTextBoxes)
+            {
+                codeTextBox.Clear();
+            }
+        }
+
+        private void ShowResendVerificationError(string errorCode)
+        {
+            string message = Properties.Resources.TextBlock_VerificationUnavailableMessage;
+
+            if (errorCode == "ResendTooSoon")
+            {
+                message = Properties.Resources.TextBlock_VerificationResendTooSoonMessage;
+            }
+            else if (errorCode == "RequestExpired" || errorCode == "RequestNotFound")
+            {
+                message = Properties.Resources.TextBlock_VerificationRequestNotFoundMessage;
+            }
+
+            var dialog = new AccountDialog(
+                Properties.Resources.TextBlock_VerificationErrorTitle,
+                message);
+
+            Window owner = Window.GetWindow(this);
+            dialog.ShowOver(owner);
+        }
+
+        private async void OnBackClick(object sender, RoutedEventArgs e)
+        {
+            IsEnabled = false;
+            _resendTimer.Stop();
+
+            try
+            {
+                await _verificationController.CancelVerificationAsync(_requestId);
+            }
+            catch (FaultException<VerificationFault> verificationException)
+            {
+                ApplicationLogger.LogWarning(
+                    "Verification cancellation was rejected. Code: {0}",
+                    verificationException.Detail.ErrorCode);
+            }
+            catch (CommunicationException communicationException)
+            {
+                ApplicationLogger.LogError(
+                    communicationException,
+                    "The verification request could not be cancelled before returning to sign-in.");
+            }
+            catch (TimeoutException timeoutException)
+            {
+                ApplicationLogger.LogError(
+                    timeoutException,
+                    "Verification cancellation timed out before returning to sign-in.");
+            }
+            finally
+            {
+                NavigationService.Navigate(new Login());
             }
         }
 

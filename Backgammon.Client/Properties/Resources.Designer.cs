@@ -2086,6 +2086,24 @@ namespace Backgammon.Client.Properties {
                 return ResourceManager.GetString("TextBlock_VerificationRequestNotFoundMessage", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Espera 30 segundos antes de solicitar otro código..
+        /// </summary>
+        public static string TextBlock_VerificationResendTooSoonMessage {
+            get {
+                return ResourceManager.GetString("TextBlock_VerificationResendTooSoonMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Reenviar ({0} s).
+        /// </summary>
+        public static string Button_ResendCountdown {
+            get {
+                return ResourceManager.GetString("Button_ResendCountdown", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Busca una cadena traducida similar a No fue posible completar la verificación. Inténtalo nuevamente más tarde..

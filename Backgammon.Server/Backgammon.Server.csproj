@@ -253,6 +253,7 @@
     <Compile Include="Services\Data\Lobby\PreinitiationFault.cs" />
     <Compile Include="Services\Data\Accounts\VerificationFault.cs" />
     <Compile Include="Services\Data\Accounts\VerificationRequest.cs" />
+    <Compile Include="Services\Data\Accounts\VerificationAccountState.cs" />
     <Compile Include="Services\Implementations\FriendService.cs" />
     <Compile Include="Services\Implementations\InvitationService.cs" />
     <Compile Include="Services\Implementations\GameService.cs" />

@@ -36,6 +36,27 @@
   <wsdl:message name="IAuthenticationService_ConfirmVerification_AuthenticationFaultFault_FaultMessage">
     <wsdl:part xmlns:q3="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q3:AuthenticationFault" />
   </wsdl:message>
+  <wsdl:message name="IAuthenticationService_ResendVerification_InputMessage">
+    <wsdl:part name="parameters" element="tns:ResendVerification" />
+  </wsdl:message>
+  <wsdl:message name="IAuthenticationService_ResendVerification_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ResendVerificationResponse" />
+  </wsdl:message>
+  <wsdl:message name="IAuthenticationService_ResendVerification_VerificationFaultFault_FaultMessage">
+    <wsdl:part xmlns:q4="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q4:VerificationFault" />
+  </wsdl:message>
+  <wsdl:message name="IAuthenticationService_ResendVerification_AuthenticationFaultFault_FaultMessage">
+    <wsdl:part xmlns:q5="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q5:AuthenticationFault" />
+  </wsdl:message>
+  <wsdl:message name="IAuthenticationService_CancelVerification_InputMessage">
+    <wsdl:part name="parameters" element="tns:CancelVerification" />
+  </wsdl:message>
+  <wsdl:message name="IAuthenticationService_CancelVerification_OutputMessage">
+    <wsdl:part name="parameters" element="tns:CancelVerificationResponse" />
+  </wsdl:message>
+  <wsdl:message name="IAuthenticationService_CancelVerification_VerificationFaultFault_FaultMessage">
+    <wsdl:part xmlns:q6="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q6:VerificationFault" />
+  </wsdl:message>
   <wsdl:portType name="IAuthenticationService">
     <wsdl:operation name="SignIn">
       <wsdl:input wsaw:Action="http://tempuri.org/IAuthenticationService/SignIn" message="tns:IAuthenticationService_SignIn_InputMessage" />
@@ -47,6 +68,17 @@
       <wsdl:output wsaw:Action="http://tempuri.org/IAuthenticationService/ConfirmVerificationResponse" message="tns:IAuthenticationService_ConfirmVerification_OutputMessage" />
       <wsdl:fault wsaw:Action="http://tempuri.org/IAuthenticationService/ConfirmVerificationVerificationFaultFault" name="VerificationFaultFault" message="tns:IAuthenticationService_ConfirmVerification_VerificationFaultFault_FaultMessage" />
       <wsdl:fault wsaw:Action="http://tempuri.org/IAuthenticationService/ConfirmVerificationAuthenticationFaultFault" name="AuthenticationFaultFault" message="tns:IAuthenticationService_ConfirmVerification_AuthenticationFaultFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="ResendVerification">
+      <wsdl:input wsaw:Action="http://tempuri.org/IAuthenticationService/ResendVerification" message="tns:IAuthenticationService_ResendVerification_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IAuthenticationService/ResendVerificationResponse" message="tns:IAuthenticationService_ResendVerification_OutputMessage" />
+      <wsdl:fault wsaw:Action="http://tempuri.org/IAuthenticationService/ResendVerificationVerificationFaultFault" name="VerificationFaultFault" message="tns:IAuthenticationService_ResendVerification_VerificationFaultFault_FaultMessage" />
+      <wsdl:fault wsaw:Action="http://tempuri.org/IAuthenticationService/ResendVerificationAuthenticationFaultFault" name="AuthenticationFaultFault" message="tns:IAuthenticationService_ResendVerification_AuthenticationFaultFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="CancelVerification">
+      <wsdl:input wsaw:Action="http://tempuri.org/IAuthenticationService/CancelVerification" message="tns:IAuthenticationService_CancelVerification_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IAuthenticationService/CancelVerificationResponse" message="tns:IAuthenticationService_CancelVerification_OutputMessage" />
+      <wsdl:fault wsaw:Action="http://tempuri.org/IAuthenticationService/CancelVerificationVerificationFaultFault" name="VerificationFaultFault" message="tns:IAuthenticationService_CancelVerification_VerificationFaultFault_FaultMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="NetTcpBinding_IAuthenticationService" type="tns:IAuthenticationService">
@@ -77,6 +109,33 @@
       </wsdl:fault>
       <wsdl:fault name="AuthenticationFaultFault">
         <soap12:fault use="literal" name="AuthenticationFaultFault" namespace="" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="ResendVerification">
+      <soap12:operation soapAction="http://tempuri.org/IAuthenticationService/ResendVerification" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="VerificationFaultFault">
+        <soap12:fault use="literal" name="VerificationFaultFault" namespace="" />
+      </wsdl:fault>
+      <wsdl:fault name="AuthenticationFaultFault">
+        <soap12:fault use="literal" name="AuthenticationFaultFault" namespace="" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="CancelVerification">
+      <soap12:operation soapAction="http://tempuri.org/IAuthenticationService/CancelVerification" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="VerificationFaultFault">
+        <soap12:fault use="literal" name="VerificationFaultFault" namespace="" />
       </wsdl:fault>
     </wsdl:operation>
   </wsdl:binding>

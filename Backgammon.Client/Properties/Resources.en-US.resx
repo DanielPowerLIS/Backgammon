@@ -635,6 +635,12 @@ c) Move four checkers 6 points each.
   <data name="TextBlock_VerificationUnavailableMessage" xml:space="preserve">
     <value>Verification could not be completed. Please try again later.</value>
   </data>
+  <data name="TextBlock_VerificationResendTooSoonMessage" xml:space="preserve">
+    <value>Please wait 30 seconds before requesting another code.</value>
+  </data>
+  <data name="Button_ResendCountdown" xml:space="preserve">
+    <value>Resend ({0}s)</value>
+  </data>
   <data name="TextBlock_LeaveLobbyErrorTitle" xml:space="preserve">
     <value>Error leaving the lobby</value>
   </data>

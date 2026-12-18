@@ -635,6 +635,12 @@ c) Mover cuatro fichas 6 casillas cada una.
   <data name="TextBlock_VerificationUnavailableMessage" xml:space="preserve">
     <value>No fue posible completar la verificación. Inténtalo nuevamente más tarde.</value>
   </data>
+  <data name="TextBlock_VerificationResendTooSoonMessage" xml:space="preserve">
+    <value>Espera 30 segundos antes de solicitar otro código.</value>
+  </data>
+  <data name="Button_ResendCountdown" xml:space="preserve">
+    <value>Reenviar ({0} s)</value>
+  </data>
   <data name="TextBlock_LeaveLobbyErrorTitle" xml:space="preserve">
     <value>Error al salir de la sala</value>
   </data>

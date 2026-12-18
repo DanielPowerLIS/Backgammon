@@ -55,5 +55,45 @@ namespace Backgammon.Client.Communication
                 }
             }
         }
+
+        public async Task<VerificationRequest> ResendVerificationAsync(string requestId)
+        {
+            var serviceClient = new AuthenticationServiceClient(EndpointConfigurationName);
+            ICommunicationObject communicationChannel = serviceClient;
+
+            try
+            {
+                VerificationRequest request = await serviceClient.ResendVerificationAsync(requestId);
+                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+
+                return request;
+            }
+            finally
+            {
+                if (communicationChannel.State != CommunicationState.Closed)
+                {
+                    communicationChannel.Abort();
+                }
+            }
+        }
+
+        public async Task CancelVerificationAsync(string requestId)
+        {
+            var serviceClient = new AuthenticationServiceClient(EndpointConfigurationName);
+            ICommunicationObject communicationChannel = serviceClient;
+
+            try
+            {
+                await serviceClient.CancelVerificationAsync(requestId);
+                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+            }
+            finally
+            {
+                if (communicationChannel.State != CommunicationState.Closed)
+                {
+                    communicationChannel.Abort();
+                }
+            }
+        }
     }
 }
