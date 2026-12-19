@@ -875,4 +875,19 @@ c) Move four checkers 6 points each.
   <data name="Button_Invite" xml:space="preserve">
     <value>Invite</value>
   </data>
+  <data name="TextBlock_PasswordChangeSuccessTitle" xml:space="preserve">
+    <value>Password updated</value>
+  </data>
+  <data name="TextBlock_PasswordChangeSuccessMessage" xml:space="preserve">
+    <value>Your password was updated successfully.</value>
+  </data>
+  <data name="TextBlock_PasswordChangeVerificationExpiredMessage" xml:space="preserve">
+    <value>The code has expired. Return to Change password to request another one.</value>
+  </data>
+  <data name="TextBlock_PasswordChangeVerificationAttemptsExhaustedMessage" xml:space="preserve">
+    <value>No attempts remain. Return to Change password to request another code.</value>
+  </data>
+  <data name="TextBlock_PasswordChangeVerificationRequestNotFoundMessage" xml:space="preserve">
+    <value>The request is no longer available. Return to Change password to start another one.</value>
+  </data>
 </root>

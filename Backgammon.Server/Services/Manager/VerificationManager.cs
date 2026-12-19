@@ -54,15 +54,19 @@ namespace Backgammon.Server.Services.Manager
 
         public VerificationRequest GetRequestForResend(string requestId)
         {
-            return GetRequestForOperation(
+            VerificationRequest verificationRequest = GetRequestForOperation(
                 requestId, VerificationPurpose.SignIn, string.Empty);
+
+            return verificationRequest;
         }
 
         public VerificationRequest GetPasswordChangeRequestForResend(
             string requestId, string sessionId)
         {
-            return GetRequestForOperation(
+            VerificationRequest verificationRequest = GetRequestForOperation(
                 requestId, VerificationPurpose.PasswordChange, sessionId);
+
+            return verificationRequest;
         }
 
         public VerificationRequest PrepareReplacement(string requestId, string code)
@@ -164,6 +168,7 @@ namespace Backgammon.Server.Services.Manager
             {
                 VerificationRequest request = BuildRequest(accountId, code);
                 SaveRequest(request);
+                RemovePreviousRequest(accountState);
                 accountState.CurrentRequestId = request.RequestId;
                 accountState.LastEmailSentUtc = DateTime.UtcNow;
                 requestCopy = CopyRequest(request);
@@ -188,10 +193,14 @@ namespace Backgammon.Server.Services.Manager
                 pendingRequest.Purpose = VerificationPurpose.PasswordChange;
 
                 SaveRequest(pendingRequest);
+                RemovePreviousRequest(accountState);
+
                 accountState.CurrentRequestId = pendingRequest.RequestId;
                 accountState.LastEmailSentUtc = DateTime.UtcNow;
 
-                return CopyRequest(pendingRequest);
+                VerificationRequest requestCopy = CopyRequest(pendingRequest);
+
+                return requestCopy;
             }
         }
 
@@ -504,7 +513,19 @@ namespace Backgammon.Server.Services.Manager
                 ValidateCurrentRequest(accountState, currentRequest);
                 ValidateRequestAccess(currentRequest, expectedPurpose, sessionId);
 
-                return CopyRequest(currentRequest);
+                VerificationRequest requestCopy = CopyRequest(currentRequest);
+
+                return requestCopy;
+            }
+        }
+
+        private void RemovePreviousRequest(VerificationAccountState accountState)
+        {
+            string previousRequestId = accountState.CurrentRequestId;
+
+            if (!string.IsNullOrWhiteSpace(previousRequestId))
+            {
+                RemoveRequest(previousRequestId);
             }
         }
     }

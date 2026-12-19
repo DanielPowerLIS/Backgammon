@@ -10,9 +10,9 @@
   </wsp:Policy>
   <wsdl:types>
     <xsd:schema targetNamespace="http://tempuri.org/Imports">
-      <xsd:import schemaLocation="http://26.186.19.19:9002/AuthenticationService?xsd=xsd0" namespace="http://tempuri.org/" />
-      <xsd:import schemaLocation="http://26.186.19.19:9002/AuthenticationService?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" />
-      <xsd:import schemaLocation="http://26.186.19.19:9002/AuthenticationService?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+      <xsd:import schemaLocation="http://localhost:9002/AuthenticationService?xsd=xsd0" namespace="http://tempuri.org/" />
+      <xsd:import schemaLocation="http://localhost:9002/AuthenticationService?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" />
+      <xsd:import schemaLocation="http://localhost:9002/AuthenticationService?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
     </xsd:schema>
   </wsdl:types>
   <wsdl:message name="IAuthenticationService_SignIn_InputMessage">
@@ -57,6 +57,51 @@
   <wsdl:message name="IAuthenticationService_CancelVerification_VerificationFaultFault_FaultMessage">
     <wsdl:part xmlns:q6="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q6:VerificationFault" />
   </wsdl:message>
+  <wsdl:message name="IAuthenticationService_RequestPasswordChange_InputMessage">
+    <wsdl:part name="parameters" element="tns:RequestPasswordChange" />
+  </wsdl:message>
+  <wsdl:message name="IAuthenticationService_RequestPasswordChange_OutputMessage">
+    <wsdl:part name="parameters" element="tns:RequestPasswordChangeResponse" />
+  </wsdl:message>
+  <wsdl:message name="IAuthenticationService_RequestPasswordChange_AuthenticationFaultFault_FaultMessage">
+    <wsdl:part xmlns:q7="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q7:AuthenticationFault" />
+  </wsdl:message>
+  <wsdl:message name="IAuthenticationService_ConfirmPasswordChange_InputMessage">
+    <wsdl:part name="parameters" element="tns:ConfirmPasswordChange" />
+  </wsdl:message>
+  <wsdl:message name="IAuthenticationService_ConfirmPasswordChange_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ConfirmPasswordChangeResponse" />
+  </wsdl:message>
+  <wsdl:message name="IAuthenticationService_ConfirmPasswordChange_AuthenticationFaultFault_FaultMessage">
+    <wsdl:part xmlns:q8="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q8:AuthenticationFault" />
+  </wsdl:message>
+  <wsdl:message name="IAuthenticationService_ConfirmPasswordChange_VerificationFaultFault_FaultMessage">
+    <wsdl:part xmlns:q9="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q9:VerificationFault" />
+  </wsdl:message>
+  <wsdl:message name="IAuthenticationService_ResendPasswordChangeVerification_InputMessage">
+    <wsdl:part name="parameters" element="tns:ResendPasswordChangeVerification" />
+  </wsdl:message>
+  <wsdl:message name="IAuthenticationService_ResendPasswordChangeVerification_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ResendPasswordChangeVerificationResponse" />
+  </wsdl:message>
+  <wsdl:message name="IAuthenticationService_ResendPasswordChangeVerification_AuthenticationFaultFault_FaultMessage">
+    <wsdl:part xmlns:q10="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q10:AuthenticationFault" />
+  </wsdl:message>
+  <wsdl:message name="IAuthenticationService_ResendPasswordChangeVerification_VerificationFaultFault_FaultMessage">
+    <wsdl:part xmlns:q11="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q11:VerificationFault" />
+  </wsdl:message>
+  <wsdl:message name="IAuthenticationService_CancelPasswordChangeVerification_InputMessage">
+    <wsdl:part name="parameters" element="tns:CancelPasswordChangeVerification" />
+  </wsdl:message>
+  <wsdl:message name="IAuthenticationService_CancelPasswordChangeVerification_OutputMessage">
+    <wsdl:part name="parameters" element="tns:CancelPasswordChangeVerificationResponse" />
+  </wsdl:message>
+  <wsdl:message name="IAuthenticationService_CancelPasswordChangeVerification_AuthenticationFaultFault_FaultMessage">
+    <wsdl:part xmlns:q12="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q12:AuthenticationFault" />
+  </wsdl:message>
+  <wsdl:message name="IAuthenticationService_CancelPasswordChangeVerification_VerificationFaultFault_FaultMessage">
+    <wsdl:part xmlns:q13="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q13:VerificationFault" />
+  </wsdl:message>
   <wsdl:portType name="IAuthenticationService">
     <wsdl:operation name="SignIn">
       <wsdl:input wsaw:Action="http://tempuri.org/IAuthenticationService/SignIn" message="tns:IAuthenticationService_SignIn_InputMessage" />
@@ -79,6 +124,29 @@
       <wsdl:input wsaw:Action="http://tempuri.org/IAuthenticationService/CancelVerification" message="tns:IAuthenticationService_CancelVerification_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/IAuthenticationService/CancelVerificationResponse" message="tns:IAuthenticationService_CancelVerification_OutputMessage" />
       <wsdl:fault wsaw:Action="http://tempuri.org/IAuthenticationService/CancelVerificationVerificationFaultFault" name="VerificationFaultFault" message="tns:IAuthenticationService_CancelVerification_VerificationFaultFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="RequestPasswordChange">
+      <wsdl:input wsaw:Action="http://tempuri.org/IAuthenticationService/RequestPasswordChange" message="tns:IAuthenticationService_RequestPasswordChange_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IAuthenticationService/RequestPasswordChangeResponse" message="tns:IAuthenticationService_RequestPasswordChange_OutputMessage" />
+      <wsdl:fault wsaw:Action="http://tempuri.org/IAuthenticationService/RequestPasswordChangeAuthenticationFaultFault" name="AuthenticationFaultFault" message="tns:IAuthenticationService_RequestPasswordChange_AuthenticationFaultFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="ConfirmPasswordChange">
+      <wsdl:input wsaw:Action="http://tempuri.org/IAuthenticationService/ConfirmPasswordChange" message="tns:IAuthenticationService_ConfirmPasswordChange_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IAuthenticationService/ConfirmPasswordChangeResponse" message="tns:IAuthenticationService_ConfirmPasswordChange_OutputMessage" />
+      <wsdl:fault wsaw:Action="http://tempuri.org/IAuthenticationService/ConfirmPasswordChangeAuthenticationFaultFault" name="AuthenticationFaultFault" message="tns:IAuthenticationService_ConfirmPasswordChange_AuthenticationFaultFault_FaultMessage" />
+      <wsdl:fault wsaw:Action="http://tempuri.org/IAuthenticationService/ConfirmPasswordChangeVerificationFaultFault" name="VerificationFaultFault" message="tns:IAuthenticationService_ConfirmPasswordChange_VerificationFaultFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="ResendPasswordChangeVerification">
+      <wsdl:input wsaw:Action="http://tempuri.org/IAuthenticationService/ResendPasswordChangeVerification" message="tns:IAuthenticationService_ResendPasswordChangeVerification_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IAuthenticationService/ResendPasswordChangeVerificationResponse" message="tns:IAuthenticationService_ResendPasswordChangeVerification_OutputMessage" />
+      <wsdl:fault wsaw:Action="http://tempuri.org/IAuthenticationService/ResendPasswordChangeVerificationAuthenticationFaultFault" name="AuthenticationFaultFault" message="tns:IAuthenticationService_ResendPasswordChangeVerification_AuthenticationFaultFault_FaultMessage" />
+      <wsdl:fault wsaw:Action="http://tempuri.org/IAuthenticationService/ResendPasswordChangeVerificationVerificationFaultFault" name="VerificationFaultFault" message="tns:IAuthenticationService_ResendPasswordChangeVerification_VerificationFaultFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="CancelPasswordChangeVerification">
+      <wsdl:input wsaw:Action="http://tempuri.org/IAuthenticationService/CancelPasswordChangeVerification" message="tns:IAuthenticationService_CancelPasswordChangeVerification_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IAuthenticationService/CancelPasswordChangeVerificationResponse" message="tns:IAuthenticationService_CancelPasswordChangeVerification_OutputMessage" />
+      <wsdl:fault wsaw:Action="http://tempuri.org/IAuthenticationService/CancelPasswordChangeVerificationAuthenticationFaultFault" name="AuthenticationFaultFault" message="tns:IAuthenticationService_CancelPasswordChangeVerification_AuthenticationFaultFault_FaultMessage" />
+      <wsdl:fault wsaw:Action="http://tempuri.org/IAuthenticationService/CancelPasswordChangeVerificationVerificationFaultFault" name="VerificationFaultFault" message="tns:IAuthenticationService_CancelPasswordChangeVerification_VerificationFaultFault_FaultMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="NetTcpBinding_IAuthenticationService" type="tns:IAuthenticationService">
@@ -138,12 +206,69 @@
         <soap12:fault use="literal" name="VerificationFaultFault" namespace="" />
       </wsdl:fault>
     </wsdl:operation>
+    <wsdl:operation name="RequestPasswordChange">
+      <soap12:operation soapAction="http://tempuri.org/IAuthenticationService/RequestPasswordChange" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="AuthenticationFaultFault">
+        <soap12:fault use="literal" name="AuthenticationFaultFault" namespace="" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="ConfirmPasswordChange">
+      <soap12:operation soapAction="http://tempuri.org/IAuthenticationService/ConfirmPasswordChange" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="AuthenticationFaultFault">
+        <soap12:fault use="literal" name="AuthenticationFaultFault" namespace="" />
+      </wsdl:fault>
+      <wsdl:fault name="VerificationFaultFault">
+        <soap12:fault use="literal" name="VerificationFaultFault" namespace="" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="ResendPasswordChangeVerification">
+      <soap12:operation soapAction="http://tempuri.org/IAuthenticationService/ResendPasswordChangeVerification" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="AuthenticationFaultFault">
+        <soap12:fault use="literal" name="AuthenticationFaultFault" namespace="" />
+      </wsdl:fault>
+      <wsdl:fault name="VerificationFaultFault">
+        <soap12:fault use="literal" name="VerificationFaultFault" namespace="" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="CancelPasswordChangeVerification">
+      <soap12:operation soapAction="http://tempuri.org/IAuthenticationService/CancelPasswordChangeVerification" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="AuthenticationFaultFault">
+        <soap12:fault use="literal" name="AuthenticationFaultFault" namespace="" />
+      </wsdl:fault>
+      <wsdl:fault name="VerificationFaultFault">
+        <soap12:fault use="literal" name="VerificationFaultFault" namespace="" />
+      </wsdl:fault>
+    </wsdl:operation>
   </wsdl:binding>
   <wsdl:service name="AuthenticationService">
     <wsdl:port name="NetTcpBinding_IAuthenticationService" binding="tns:NetTcpBinding_IAuthenticationService">
-      <soap12:address location="net.tcp://26.186.19.19:9001/AuthenticationService" />
+      <soap12:address location="net.tcp://localhost:9001/AuthenticationService" />
       <wsa10:EndpointReference>
-        <wsa10:Address>net.tcp://26.186.19.19:9001/AuthenticationService</wsa10:Address>
+        <wsa10:Address>net.tcp://localhost:9001/AuthenticationService</wsa10:Address>
       </wsa10:EndpointReference>
     </wsdl:port>
   </wsdl:service>

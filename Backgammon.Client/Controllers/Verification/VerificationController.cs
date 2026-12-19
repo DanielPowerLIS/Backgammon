@@ -1,4 +1,5 @@
 ﻿using System.Threading.Tasks;
+using System;
 
 using Backgammon.Client.AuthenticationReference;
 using Backgammon.Client.Communication;
@@ -11,15 +12,24 @@ namespace Backgammon.Client.Controllers.Verification
     {
         private readonly AuthenticationClient _authenticationClient;
 
+        private readonly VerificationPurpose _verificationPurpose;
+
         private static readonly int CodeLength = 6;
 
         private static readonly string AllowedCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
         private static readonly string InvalidCodeFormatErrorCode = "InvalidCodeFormat";
 
-        public VerificationController()
+        public VerificationController(VerificationPurpose verificationPurpose)
         {
+            if (verificationPurpose != VerificationPurpose.SignIn &&
+                verificationPurpose != VerificationPurpose.PasswordChange)
+            {
+                throw new ArgumentOutOfRangeException(nameof(verificationPurpose));
+            }
+
             _authenticationClient = new AuthenticationClient();
+            _verificationPurpose = verificationPurpose;
         }
 
         public async Task<InputValidationResult> ConfirmVerificationAsync(string requestId, string code)
@@ -31,23 +41,56 @@ namespace Backgammon.Client.Controllers.Verification
                 return validationResult;
             }
 
-            PlayerSession playerSession = await _authenticationClient.ConfirmVerificationAsync(requestId, code);
+            if (_verificationPurpose == VerificationPurpose.PasswordChange)
+            {
+                PlayerSession currentSession = PlayerSessionContext.GetSession();
 
-            PlayerSessionContext.SaveSession(playerSession);
+                await _authenticationClient.ConfirmPasswordChangeAsync(
+                    currentSession.SessionId, requestId, code);
+            }
+            else
+            {
+                PlayerSession playerSession = await _authenticationClient.ConfirmVerificationAsync(
+                    requestId, code);
+
+                PlayerSessionContext.SaveSession(playerSession);
+            }
 
             return validationResult;
         }
 
         public async Task<VerificationRequest> ResendVerificationAsync(string requestId)
         {
-            VerificationRequest request = await _authenticationClient.ResendVerificationAsync(requestId);
+            if (_verificationPurpose == VerificationPurpose.PasswordChange)
+            {
+                PlayerSession currentSession = PlayerSessionContext.GetSession();
 
-            return request;
+                VerificationRequest passwordChangeRequest =
+                    await _authenticationClient.ResendPasswordChangeVerificationAsync(
+                        currentSession.SessionId, requestId);
+
+                return passwordChangeRequest;
+            }
+
+            VerificationRequest signInRequest = await _authenticationClient.ResendVerificationAsync(
+                requestId);
+
+            return signInRequest;
         }
 
         public async Task CancelVerificationAsync(string requestId)
         {
-            await _authenticationClient.CancelVerificationAsync(requestId);
+            if (_verificationPurpose == VerificationPurpose.PasswordChange)
+            {
+                PlayerSession currentSession = PlayerSessionContext.GetSession();
+
+                await _authenticationClient.CancelPasswordChangeVerificationAsync(
+                    currentSession.SessionId, requestId);
+            }
+            else
+            {
+                await _authenticationClient.CancelVerificationAsync(requestId);
+            }
         }
 
         private InputValidationResult ValidateCode(string code)

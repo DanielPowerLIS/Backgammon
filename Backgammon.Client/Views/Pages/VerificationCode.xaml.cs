@@ -21,18 +21,21 @@ namespace Backgammon.Client.Views.Pages
         private readonly VerificationController _verificationController;
         private readonly DispatcherTimer _resendTimer;
 
+        private readonly VerificationPurpose _verificationPurpose;
+
         private static readonly int ResendIntervalSeconds = 30;
         private int _resendSecondsRemaining;
 
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(VerificationCode));
 
-        public VerificationCode(string requestId)
+        public VerificationCode(string requestId, VerificationPurpose verificationPurpose)
         {
             InitializeComponent();
 
             _requestId = requestId;
-            _verificationController = new VerificationController();
+            _verificationPurpose = verificationPurpose;
+            _verificationController = new VerificationController(verificationPurpose);
             _resendTimer = new DispatcherTimer
             {
                 Interval = TimeSpan.FromSeconds(1)
@@ -225,7 +228,7 @@ namespace Backgammon.Client.Views.Pages
                     "Verification resend was rejected. Code: {0}",
                     verificationException.Detail.ErrorCode);
 
-                ShowResendVerificationError(verificationException.Detail.ErrorCode);
+                ShowVerificationError(verificationException.Detail.ErrorCode);
                 StartResendCooldown();
             }
             catch (FaultException<AuthenticationFault> authenticationException)
@@ -234,7 +237,7 @@ namespace Backgammon.Client.Views.Pages
                     "Verification email could not be sent. Code: {0}",
                     authenticationException.Detail.ErrorCode);
 
-                ShowVerificationUnavailableMessage();
+                ShowVerificationError(authenticationException.Detail.ErrorCode);
                 buttonResend.IsEnabled = true;
                 buttonResend.Content = Properties.Resources.Button_Resend;
             }
@@ -268,32 +271,24 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private void ShowResendVerificationError(string errorCode)
-        {
-            string message = Properties.Resources.TextBlock_VerificationUnavailableMessage;
-
-            if (errorCode == "ResendTooSoon")
-            {
-                message = Properties.Resources.TextBlock_VerificationResendTooSoonMessage;
-            }
-            else if (errorCode == "RequestExpired" || errorCode == "RequestNotFound")
-            {
-                message = Properties.Resources.TextBlock_VerificationRequestNotFoundMessage;
-            }
-
-            var dialog = new AccountDialog(
-                Properties.Resources.TextBlock_VerificationErrorTitle,
-                message);
-
-            Window owner = Window.GetWindow(this);
-            dialog.ShowOver(owner);
-        }
-
         private async void OnBackClick(object sender, RoutedEventArgs e)
         {
             IsEnabled = false;
             _resendTimer.Stop();
 
+            try
+            {
+                await CancelVerificationWithFeedbackAsync();
+            }
+            finally
+            {
+                IsEnabled = true;
+                NavigateBack();
+            }
+        }
+
+        private async Task CancelVerificationWithFeedbackAsync()
+        {
             try
             {
                 await _verificationController.CancelVerificationAsync(_requestId);
@@ -304,19 +299,37 @@ namespace Backgammon.Client.Views.Pages
                     "Verification cancellation was rejected. Code: {0}",
                     verificationException.Detail.ErrorCode);
             }
+            catch (FaultException<AuthenticationFault> authenticationException)
+            {
+                ApplicationLogger.LogWarning(
+                    "Authentication rejected verification cancellation. Code: {0}",
+                    authenticationException.Detail.ErrorCode);
+            }
+            catch (NullReferenceException sessionException)
+            {
+                ApplicationLogger.LogWarning(
+                    "Verification cancellation could not access the session. Reason: {0}",
+                    sessionException.Message);
+            }
             catch (CommunicationException communicationException)
             {
-                ApplicationLogger.LogError(
-                    communicationException,
-                    "The verification request could not be cancelled before returning to sign-in.");
+                ApplicationLogger.LogError(communicationException,
+                    "The verification request could not be cancelled before returning.");
             }
             catch (TimeoutException timeoutException)
             {
-                ApplicationLogger.LogError(
-                    timeoutException,
-                    "Verification cancellation timed out before returning to sign-in.");
+                ApplicationLogger.LogError(timeoutException,
+                    "Verification cancellation timed out before returning.");
             }
-            finally
+        }
+
+        private void NavigateBack()
+        {
+            if (_verificationPurpose == VerificationPurpose.PasswordChange)
+            {
+                NavigationService.Navigate(new ChangePassword());
+            }
+            else
             {
                 NavigationService.Navigate(new Login());
             }
@@ -368,14 +381,14 @@ namespace Backgammon.Client.Views.Pages
                 ApplicationLogger.LogWarning("Verification was rejected. Code: {0}",
                     verificationException.Detail.ErrorCode);
 
-                ShowVerificationUnavailableMessage();
+                ShowVerificationError(verificationException.Detail.ErrorCode);
             }
             catch (FaultException<AuthenticationFault> authenticationException)
             {
                 ApplicationLogger.LogWarning("Authentication was rejected. Code: {0}",
                     authenticationException.Detail.ErrorCode);
 
-                ShowVerificationUnavailableMessage();
+                ShowVerificationError(authenticationException.Detail.ErrorCode);
             }
             catch (CommunicationException communicationException)
             {
@@ -415,16 +428,89 @@ namespace Backgammon.Client.Views.Pages
 
         private void ShowSuccessfulVerification()
         {
-            var dialog = new AccountDialog(
-                Properties.Resources.TextBlock_LoginSuccessTitle,
-                Properties.Resources.TextBlock_LoginSuccessMessage);
+            string title = Properties.Resources.TextBlock_LoginSuccessTitle;
+            string message = Properties.Resources.TextBlock_LoginSuccessMessage;
 
+            if (_verificationPurpose == VerificationPurpose.PasswordChange)
+            {
+                title = Properties.Resources.TextBlock_PasswordChangeSuccessTitle;
+                message = Properties.Resources.TextBlock_PasswordChangeSuccessMessage;
+            }
+
+            _resendTimer.Stop();
+
+            var dialog = new AccountDialog(title, message);
             Window owner = Window.GetWindow(this);
-
             dialog.ShowOver(owner);
 
             IsEnabled = true;
-            NavigationService.Navigate(new MainMenu());
+
+            if (_verificationPurpose == VerificationPurpose.PasswordChange)
+            {
+                NavigationService.Navigate(new Settings());
+            }
+            else
+            {
+                NavigationService.Navigate(new MainMenu());
+            }
+        }
+
+        private string GetVerificationMessage(string signInMessage, string passwordChangeMessage)
+        {
+            string message = signInMessage;
+
+            if (_verificationPurpose == VerificationPurpose.PasswordChange)
+            {
+                message = passwordChangeMessage;
+            }
+
+            return message;
+        }
+
+        private string GetVerificationErrorMessage(string errorCode)
+        {
+            string message = Properties.Resources.TextBlock_VerificationUnavailableMessage;
+
+            switch (errorCode)
+            {
+                case "InvalidCode":
+                    message = Properties.Resources.TextBlock_VerificationInvalidCodeMessage;
+                    break;
+                case "RequestExpired":
+                    message = GetVerificationMessage(
+                        Properties.Resources.TextBlock_VerificationExpiredMessage,
+                        Properties.Resources.TextBlock_PasswordChangeVerificationExpiredMessage);
+                    break;
+                case "AttemptsExhausted":
+                    message = GetVerificationMessage(
+                        Properties.Resources.TextBlock_VerificationAttemptsExhaustedMessage,
+                        Properties.Resources.TextBlock_PasswordChangeVerificationAttemptsExhaustedMessage);
+                    break;
+                case "RequestNotFound":
+                case "InvalidRequest":
+                case "AccessDenied":
+                    message = GetVerificationMessage(
+                        Properties.Resources.TextBlock_VerificationRequestNotFoundMessage,
+                        Properties.Resources.TextBlock_PasswordChangeVerificationRequestNotFoundMessage);
+                    break;
+                case "ResendTooSoon":
+                    message = Properties.Resources.TextBlock_VerificationResendTooSoonMessage;
+                    break;
+            }
+
+            return message;
+        }
+
+        private void ShowVerificationError(string errorCode)
+        {
+            string message = GetVerificationErrorMessage(errorCode);
+
+            var dialog = new AccountDialog(
+                Properties.Resources.TextBlock_VerificationErrorTitle,
+                message);
+
+            Window owner = Window.GetWindow(this);
+            dialog.ShowOver(owner);
         }
     }
 }
