@@ -8,6 +8,8 @@ using System.ServiceModel;
 using System.Configuration;
 using System.IO;
 using System.Net.Sockets;
+using System.Data.Entity.Infrastructure;
+using System.Data.Entity.Validation;
 
 using MailKit.Net.Smtp;
 using MailKit.Security;
@@ -34,6 +36,7 @@ namespace Backgammon.Server.Services.Implementations
         private readonly VerificationManager _verificationManager;
 
         private static readonly int VerificationCodeLength = 6;
+        private static readonly int MinimumPasswordLength = 8;
 
         private static readonly string VerificationEmailSubject = "Backgammon verification code";
 
@@ -131,37 +134,21 @@ namespace Backgammon.Server.Services.Implementations
         public VerificationRequest ResendVerification(string requestId)
         {
             VerificationRequest currentRequest = _verificationManager.GetRequestForResend(requestId);
-            VerificationAccountState accountState =
-                _verificationManager.GetAccountStateForRequest(requestId);
-            VerificationRequest replacementRequest;
 
-            lock (accountState.Gate)
-            {
-                currentRequest = _verificationManager.GetRequestForResend(requestId);
-                Account account = _accountRepository.GetAccountByIdAsync(currentRequest.AccountId)
-                    .GetAwaiter()
-                    .GetResult();
-                string code = _codeGenerator.Generate(VerificationCodeLength);
-                replacementRequest = _verificationManager.PrepareReplacement(requestId, code);
-                bool emailSent = false;
+            VerificationRequest replacementRequest = ResendVerificationRequest(currentRequest);
 
-                try
-                {
-                    SendVerificationCode(account.Email, code);
-                    emailSent = true;
-                }
-                finally
-                {
-                    if (!emailSent)
-                    {
-                        _verificationManager.DiscardRequest(replacementRequest.RequestId);
-                    }
-                }
+            return replacementRequest;
+        }
 
-                replacementRequest = _verificationManager.ActivateReplacement(
-                    requestId,
-                    replacementRequest.RequestId);
-            }
+        public VerificationRequest ResendPasswordChangeVerification(
+            string sessionId, string requestId)
+        {
+            PlayerSession playerSession = GetPasswordChangeSession(sessionId);
+
+            VerificationRequest currentRequest = _verificationManager.GetPasswordChangeRequestForResend(
+                requestId, playerSession.SessionId);
+
+            VerificationRequest replacementRequest = ResendVerificationRequest(currentRequest);
 
             return replacementRequest;
         }
@@ -169,6 +156,105 @@ namespace Backgammon.Server.Services.Implementations
         public void CancelVerification(string requestId)
         {
             _verificationManager.CancelRequest(requestId);
+        }
+
+        public VerificationRequest RequestPasswordChange(
+            string sessionId, string currentPassword, string newPassword)
+        {
+            ValidatePasswordChangeInput(currentPassword, newPassword);
+
+            try
+            {
+                PlayerSession playerSession = GetPasswordChangeSession(sessionId);
+
+                VerificationRequest verificationRequest = CreatePasswordChangeVerification(
+                    playerSession, currentPassword, newPassword);
+
+                return verificationRequest;
+            }
+            catch (EntityException entityException)
+            {
+                ApplicationLogger.LogError(entityException,
+                    "An Entity Framework failure prevented the password change request.");
+
+                throw CreateAuthenticationFault(ErrorCodes.ServiceUnavailable);
+            }
+            catch (SqlException databaseException)
+            {
+                ApplicationLogger.LogError(databaseException,
+                    "A SQL Server failure prevented the password change request.");
+
+                throw CreateAuthenticationFault(ErrorCodes.ServiceUnavailable);
+            }
+            catch (CryptographicException cryptographicException)
+            {
+                ApplicationLogger.LogError(cryptographicException,
+                    "A cryptographic failure prevented the password change request.");
+
+                throw CreateAuthenticationFault(ErrorCodes.ServiceUnavailable);
+            }
+        }
+
+        public void ConfirmPasswordChange(string sessionId, string requestId, string code)
+        {
+            try
+            {
+                CompletePasswordChange(sessionId, requestId, code);
+            }
+            catch (EntityException entityException)
+            {
+                ApplicationLogger.LogError(entityException,
+                    "An Entity Framework failure prevented password change confirmation.");
+
+                throw CreateAuthenticationFault(ErrorCodes.ServiceUnavailable);
+            }
+            catch (SqlException databaseException)
+            {
+                ApplicationLogger.LogError(databaseException,
+                    "A SQL Server failure prevented password change confirmation.");
+
+                throw CreateAuthenticationFault(ErrorCodes.ServiceUnavailable);
+            }
+            catch (DbUpdateException updateException)
+            {
+                ApplicationLogger.LogError(updateException,
+                    "The new password could not be saved to the database.");
+
+                throw CreateAuthenticationFault(ErrorCodes.ServiceUnavailable);
+            }
+            catch (DbEntityValidationException validationException)
+            {
+                ApplicationLogger.LogError(validationException,
+                    "Entity validation failed while saving the new password.");
+
+                throw CreateAuthenticationFault(ErrorCodes.ServiceUnavailable);
+            }
+            catch (CryptographicException cryptographicException)
+            {
+                ApplicationLogger.LogError(cryptographicException,
+                    "A cryptographic failure prevented password change confirmation.");
+
+                throw CreateAuthenticationFault(ErrorCodes.ServiceUnavailable);
+            }
+            catch (KeyNotFoundException accountException)
+            {
+                ApplicationLogger.LogWarning(
+                    "The password change account no longer exists. Reason: {0}", accountException.Message);
+
+                throw CreateAuthenticationFault(ErrorCodes.InvalidRequest);
+            }
+        }
+
+        public void CancelPasswordChangeVerification(string sessionId, string requestId)
+        {
+            PlayerSession playerSession = GetPasswordChangeSession(sessionId);
+
+            _verificationManager.CancelPasswordChangeRequest(
+                requestId, playerSession.SessionId);
+
+            ApplicationLogger.LogInformation(
+                "Password change verification was cancelled for player {0}.",
+                playerSession.PlayerId);
         }
 
         private PlayerSession CreateAuthenticatedSession(int accountId)
@@ -334,6 +420,225 @@ namespace Backgammon.Server.Services.Implementations
                     "The email server does not support the required STARTTLS connection.");
 
                 throw CreateAuthenticationFault(ErrorCodes.ServiceUnavailable);
+            }
+        }
+
+        private void ValidatePasswordChangeInput(string currentPassword, string newPassword)
+        {
+            if (string.IsNullOrWhiteSpace(currentPassword) ||
+                string.IsNullOrWhiteSpace(newPassword))
+            {
+                throw CreateAuthenticationFault(ErrorCodes.InvalidInput);
+            }
+
+            bool hasMinimumLength = newPassword.Length >= MinimumPasswordLength;
+            bool hasSpecialCharacter = newPassword.Any(
+                passwordCharacter => char.IsPunctuation(passwordCharacter) || char.IsSymbol(passwordCharacter));
+            bool passwordsDiffer = !string.Equals(
+                currentPassword, newPassword, StringComparison.Ordinal);
+
+            if (!hasMinimumLength || !hasSpecialCharacter || !passwordsDiffer)
+            {
+                throw CreateAuthenticationFault(ErrorCodes.InvalidInput);
+            }
+        }
+
+        private PlayerSession GetPasswordChangeSession(string sessionId)
+        {
+            try
+            {
+                PlayerSession playerSession = _playerSessionManager.GetSession(sessionId, true);
+
+                if (playerSession.IsGuest)
+                {
+                    ApplicationLogger.LogWarning("A guest session cannot change a password.");
+
+                    throw CreateAuthenticationFault(ErrorCodes.AccessDenied);
+                }
+
+                return playerSession;
+            }
+            catch (UnauthorizedAccessException sessionException)
+            {
+                ApplicationLogger.LogWarning(
+                    "Password change rejected because the session is unavailable. Reason: {0}",
+                    sessionException.Message);
+
+                throw CreateAuthenticationFault(ErrorCodes.SessionExpired);
+            }
+        }
+
+        private Account GetPasswordChangeAccount(int profileId)
+        {
+            try
+            {
+                Account playerAccount = _accountRepository.GetAccountByProfileIdAsync(profileId)
+                    .GetAwaiter()
+                    .GetResult();
+
+                return playerAccount;
+            }
+            catch (KeyNotFoundException accountException)
+            {
+                ApplicationLogger.LogWarning(
+                    "The password change account was not found. Reason: {0}",
+                    accountException.Message);
+
+                throw CreateAuthenticationFault(ErrorCodes.InvalidCredentials);
+            }
+        }
+
+        private void ValidateCurrentPassword(Account playerAccount, string currentPassword)
+        {
+            bool passwordMatches = _passwordHashService.VerifyPassword(currentPassword, playerAccount.Password);
+
+            if (!passwordMatches)
+            {
+                ApplicationLogger.LogWarning(
+                    "The password change request was rejected because the current password is incorrect.");
+
+                throw CreateAuthenticationFault(ErrorCodes.InvalidCredentials);
+            }
+        }
+
+        private VerificationRequest BuildPasswordChangeContext(
+            Account playerAccount, string sessionId, string newPassword)
+        {
+            var passwordChangeRequest = new VerificationRequest
+            {
+                AccountId = playerAccount.IdAccountPK,
+                Purpose = VerificationPurpose.PasswordChange,
+                SessionId = sessionId,
+                ExpectedPasswordHash = playerAccount.Password,
+                NewPasswordHash = _passwordHashService.HashPassword(newPassword)
+            };
+
+            return passwordChangeRequest;
+        }
+
+        private VerificationRequest CreatePasswordChangeVerification(
+            PlayerSession playerSession, string currentPassword, string newPassword)
+        {
+            Account playerAccount = GetPasswordChangeAccount(playerSession.PlayerId);
+
+            ValidateCurrentPassword(playerAccount, currentPassword);
+
+            VerificationRequest passwordChangeRequest = BuildPasswordChangeContext(
+                playerAccount, playerSession.SessionId, newPassword);
+
+            string verificationCode = _codeGenerator.Generate(VerificationCodeLength);
+
+            SendVerificationCode(playerAccount.Email, verificationCode);
+
+            VerificationRequest verificationRequest = _verificationManager.CreatePasswordChangeRequest(
+                passwordChangeRequest, verificationCode);
+
+            return verificationRequest;
+        }
+
+        private void CompletePasswordChange(string sessionId, string requestId, string code)
+        {
+            PlayerSession playerSession = GetPasswordChangeSession(sessionId);
+
+            VerificationRequest verifiedRequest = _verificationManager.VerifyPasswordChangeRequest(
+                requestId, code, playerSession.SessionId);
+
+            SavePasswordChange(verifiedRequest);
+
+            ApplicationLogger.LogInformation(
+                "The password was changed successfully for account {0}.",
+                verifiedRequest.AccountId);
+        }
+
+        private void SavePasswordChange(VerificationRequest verifiedRequest)
+        {
+            bool passwordUpdated = _accountRepository.UpdatePasswordAsync(
+                verifiedRequest.AccountId,
+                verifiedRequest.ExpectedPasswordHash,
+                verifiedRequest.NewPasswordHash)
+                .GetAwaiter()
+                .GetResult();
+
+            if (!passwordUpdated)
+            {
+                ApplicationLogger.LogWarning(
+                    "The password change was rejected because the stored password has already changed.");
+
+                throw CreateAuthenticationFault(ErrorCodes.InvalidRequest);
+            }
+        }
+
+        private VerificationRequest ResendVerificationRequest(VerificationRequest currentRequest)
+        {
+            try
+            {
+                Account playerAccount = _accountRepository.GetAccountByIdAsync(currentRequest.AccountId)
+                    .GetAwaiter()
+                    .GetResult();
+
+                VerificationRequest replacementRequest = SendReplacementVerification(
+                    currentRequest, playerAccount);
+
+                return replacementRequest;
+            }
+            catch (EntityException entityException)
+            {
+                ApplicationLogger.LogError(entityException,
+                    "An Entity Framework failure prevented verification code resend.");
+
+                throw CreateAuthenticationFault(ErrorCodes.ServiceUnavailable);
+            }
+            catch (SqlException databaseException)
+            {
+                ApplicationLogger.LogError(databaseException,
+                    "A SQL Server failure prevented verification code resend.");
+
+                throw CreateAuthenticationFault(ErrorCodes.ServiceUnavailable);
+            }
+            catch (CryptographicException cryptographicException)
+            {
+                ApplicationLogger.LogError(cryptographicException,
+                    "A cryptographic failure prevented verification code resend.");
+
+                throw CreateAuthenticationFault(ErrorCodes.ServiceUnavailable);
+            }
+            catch (KeyNotFoundException accountException)
+            {
+                ApplicationLogger.LogWarning(
+                    "The verification account no longer exists. Reason: {0}",
+                    accountException.Message);
+
+                throw CreateAuthenticationFault(ErrorCodes.InvalidRequest);
+            }
+        }
+
+        private VerificationRequest SendReplacementVerification(
+            VerificationRequest currentRequest, Account playerAccount)
+        {
+            string verificationCode = _codeGenerator.Generate(VerificationCodeLength);
+
+            VerificationRequest replacementRequest = _verificationManager.PrepareReplacement(
+                currentRequest.RequestId, verificationCode);
+
+            bool replacementActivated = false;
+
+            try
+            {
+                SendVerificationCode(playerAccount.Email, verificationCode);
+
+                VerificationRequest activatedRequest = _verificationManager.ActivateReplacement(
+                    currentRequest.RequestId, replacementRequest.RequestId);
+
+                replacementActivated = true;
+
+                return activatedRequest;
+            }
+            finally
+            {
+                if (!replacementActivated)
+                {
+                    _verificationManager.DiscardRequest(replacementRequest.RequestId);
+                }
             }
         }
 

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Data;
 
 using Backgammon.Server.Persistence.Data;
 using Backgammon.Server.Persistence.Repositories.InterfacesRepositories;
@@ -81,6 +82,68 @@ namespace Backgammon.Server.Persistence.Repositories
             }
         }
 
+        public async Task<Account> GetAccountByIdAsync(int accountId)
+        {
+            using (var databaseContext = new BackgammonEntities())
+            {
+                Account account = await databaseContext.Accounts.AsNoTracking()
+                    .Include(playerAccount => playerAccount.Profile)
+                    .SingleOrDefaultAsync(playerAccount => playerAccount.IdAccountPK == accountId)
+                    .ConfigureAwait(false);
+
+                if (account == null)
+                {
+                    throw new KeyNotFoundException("The requested account was not found.");
+                }
+
+                return account;
+            }
+        }
+
+        public async Task<Account> GetAccountByProfileIdAsync(int profileId)
+        {
+            using (var databaseContext = new BackgammonEntities())
+            {
+                Account playerAccount = await databaseContext.Accounts.AsNoTracking()
+                    .Include(storedAccount => storedAccount.Profile)
+                    .SingleOrDefaultAsync(storedAccount => storedAccount.IdProfileFK == profileId)
+                    .ConfigureAwait(false);
+
+                if (playerAccount == null)
+                {
+                    throw new KeyNotFoundException("The requested account was not found.");
+                }
+
+                return playerAccount;
+            }
+        }
+
+        public async Task<bool> UpdatePasswordAsync(
+            int accountId, string expectedPasswordHash, string newPasswordHash)
+        {
+            ValidatePasswordHashes(expectedPasswordHash, newPasswordHash);
+
+            using (var databaseContext = new BackgammonEntities())
+            using (var transaction = databaseContext.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                Account playerAccount = await FindAccountForPasswordUpdateAsync(databaseContext, accountId)
+                    .ConfigureAwait(false);
+                bool passwordMatches = string.Equals(playerAccount.Password, expectedPasswordHash,
+                    StringComparison.Ordinal);
+
+                if (!passwordMatches)
+                {
+                    return false;
+                }
+
+                playerAccount.Password = newPasswordHash;
+                playerAccount.LastModified = DateTime.UtcNow;
+                await databaseContext.SaveChangesAsync().ConfigureAwait(false);
+                transaction.Commit();
+                return true;
+            }
+        }
+
         private async Task<string> GenerateAvailableCodeAsync(
             BackgammonEntities databaseContext)
         {
@@ -103,22 +166,34 @@ namespace Backgammon.Server.Persistence.Repositories
             throw new AccountCodeUnvailableException("Could not generate an available account code.");
         }
 
-        public async Task<Account> GetAccountByIdAsync(int accountId)
+        private void ValidatePasswordHashes(string expectedPasswordHash, string newPasswordHash)
         {
-            using (var databaseContext = new BackgammonEntities())
+            if (string.IsNullOrWhiteSpace(expectedPasswordHash))
             {
-                Account account = await databaseContext.Accounts.AsNoTracking()
-                    .Include(playerAccount => playerAccount.Profile)
-                    .SingleOrDefaultAsync(playerAccount => playerAccount.IdAccountPK == accountId)
-                    .ConfigureAwait(false);
-
-                if (account == null)
-                {
-                    throw new KeyNotFoundException("The requested account was not found.");
-                }
-
-                return account;
+                throw new ArgumentException(
+                    "The current password hash is required.", nameof(expectedPasswordHash));
             }
+
+            if (string.IsNullOrWhiteSpace(newPasswordHash))
+            {
+                throw new ArgumentException(
+                    "The new password hash is required.", nameof(newPasswordHash));
+            }
+        }
+
+        private async Task<Account> FindAccountForPasswordUpdateAsync(
+            BackgammonEntities databaseContext, int accountId)
+        {
+            Account playerAccount = await databaseContext.Accounts
+                .SingleOrDefaultAsync(storedAccount => storedAccount.IdAccountPK == accountId)
+                .ConfigureAwait(false);
+
+            if (playerAccount == null)
+            {
+                throw new KeyNotFoundException("The requested account was not found.");
+            }
+
+            return playerAccount;
         }
     }
 }

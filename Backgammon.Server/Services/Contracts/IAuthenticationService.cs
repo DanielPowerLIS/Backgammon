@@ -24,5 +24,28 @@ namespace Backgammon.Server.Services.Contracts
         [OperationContract]
         [FaultContract(typeof(VerificationFault))]
         void CancelVerification(string requestId);
+
+        [OperationContract]
+        [FaultContract(typeof(AuthenticationFault))]
+        VerificationRequest RequestPasswordChange(
+            string sessionId, string currentPassword, string newPassword);
+
+        [OperationContract]
+        [FaultContract(typeof(AuthenticationFault))]
+        [FaultContract(typeof(VerificationFault))]
+        void ConfirmPasswordChange(
+            string sessionId, string requestId, string code);
+
+        [OperationContract]
+        [FaultContract(typeof(AuthenticationFault))]
+        [FaultContract(typeof(VerificationFault))]
+        VerificationRequest ResendPasswordChangeVerification(
+            string sessionId, string requestId);
+
+        [OperationContract]
+        [FaultContract(typeof(AuthenticationFault))]
+        [FaultContract(typeof(VerificationFault))]
+        void CancelPasswordChangeVerification(
+            string sessionId, string requestId);
     }
 }
