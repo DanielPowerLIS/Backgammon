@@ -43,55 +43,32 @@ namespace Backgammon.Server.Services.Manager
             {
                 VerificationRequest currentRequest = GetSavedRequest(requestId);
                 ValidateCurrentRequest(accountState, currentRequest);
+                ValidateRequestPurpose(currentRequest, VerificationPurpose.SignIn);
                 ValidateCode(currentRequest, code);
 
-                int accountId = currentRequest.AccountId;
+                CompleteVerification(currentRequest, accountState);
 
-                bool requestRemoved = RemoveRequest(requestId);
-
-                if (!requestRemoved)
-                {
-                    ApplicationLogger.LogWarning(
-                        "Verification could not be completed because the request is no longer available.");
-
-                    throw CreateVerificationFault(ErrorCodes.RequestNotFound);
-                }
-
-                accountState.CurrentRequestId = null;
-
-                return accountId;
+                return currentRequest.AccountId;
             }
         }
 
         public VerificationRequest GetRequestForResend(string requestId)
         {
-            VerificationRequest request = GetSavedRequest(requestId);
-            VerificationAccountState accountState = GetAccountState(request.AccountId);
-            VerificationRequest requestCopy;
-
-            lock (accountState.Gate)
-            {
-                VerificationRequest currentRequest = GetSavedRequest(requestId);
-                ValidateCurrentRequest(accountState, currentRequest);
-                requestCopy = CopyRequest(currentRequest);
-            }
-
-            return requestCopy;
+            return GetRequestForOperation(
+                requestId, VerificationPurpose.SignIn, string.Empty);
         }
 
-        public VerificationAccountState GetAccountStateForRequest(string requestId)
+        public VerificationRequest GetPasswordChangeRequestForResend(
+            string requestId, string sessionId)
         {
-            VerificationRequest request = GetSavedRequest(requestId);
-            VerificationAccountState accountState = GetAccountState(request.AccountId);
-
-            return accountState;
+            return GetRequestForOperation(
+                requestId, VerificationPurpose.PasswordChange, sessionId);
         }
 
         public VerificationRequest PrepareReplacement(string requestId, string code)
         {
             VerificationRequest currentRequest = GetSavedRequest(requestId);
             VerificationAccountState accountState = GetAccountState(currentRequest.AccountId);
-            VerificationRequest replacementRequest;
 
             lock (accountState.Gate)
             {
@@ -99,39 +76,52 @@ namespace Backgammon.Server.Services.Manager
                 ValidateCurrentRequest(accountState, currentRequest);
                 ValidateResendInterval(accountState);
 
-                replacementRequest = BuildRequest(currentRequest.AccountId, code);
+                VerificationRequest replacementRequest = BuildRequest(
+                    currentRequest.AccountId, code);
+
+                CopyRequestContext(currentRequest, replacementRequest);
                 SaveRequest(replacementRequest);
+
+                accountState.ReplacementRequestId = replacementRequest.RequestId;
+
+                VerificationRequest requestCopy = CopyRequest(replacementRequest);
+
+                return requestCopy;
             }
-
-            VerificationRequest requestCopy = CopyRequest(replacementRequest);
-
-            return requestCopy;
         }
 
-        public VerificationRequest ActivateReplacement(string previousRequestId, string replacementRequestId)
+        public VerificationRequest ActivateReplacement(
+            string previousRequestId, string replacementRequestId)
         {
             VerificationRequest previousRequest = GetSavedRequest(previousRequestId);
             VerificationAccountState accountState = GetAccountState(previousRequest.AccountId);
-            VerificationRequest requestCopy;
 
             lock (accountState.Gate)
             {
                 previousRequest = GetSavedRequest(previousRequestId);
                 ValidateCurrentRequest(accountState, previousRequest);
+
                 VerificationRequest replacementRequest = GetSavedRequest(replacementRequestId);
 
-                if (replacementRequest.AccountId != previousRequest.AccountId)
+                if (replacementRequest.AccountId != previousRequest.AccountId ||
+                    accountState.ReplacementRequestId != replacementRequestId)
                 {
                     throw CreateVerificationFault(ErrorCodes.RequestNotFound);
                 }
 
-                RemoveRequest(previousRequestId);
-                accountState.CurrentRequestId = replacementRequestId;
-                accountState.LastEmailSentUtc = DateTime.UtcNow;
-                requestCopy = CopyRequest(replacementRequest);
-            }
+                ValidateRequestAccess(
+                    replacementRequest, previousRequest.Purpose, previousRequest.SessionId);
 
-            return requestCopy;
+                RemoveRequest(previousRequestId);
+
+                accountState.CurrentRequestId = replacementRequestId;
+                accountState.ReplacementRequestId = string.Empty;
+                accountState.LastEmailSentUtc = DateTime.UtcNow;
+
+                VerificationRequest requestCopy = CopyRequest(replacementRequest);
+
+                return requestCopy;
+            }
         }
 
         public void DiscardRequest(string requestId)
@@ -142,19 +132,103 @@ namespace Backgammon.Server.Services.Manager
             lock (accountState.Gate)
             {
                 RemoveRequest(requestId);
+
+                if (accountState.ReplacementRequestId == requestId)
+                {
+                    accountState.ReplacementRequestId = string.Empty;
+                }
             }
         }
 
         public void CancelRequest(string requestId)
+        {
+            CancelRequest(requestId, VerificationPurpose.SignIn, string.Empty);
+        }
+
+        public void CancelPasswordChangeRequest(string requestId, string sessionId)
+        {
+            CancelRequest(requestId, VerificationPurpose.PasswordChange, sessionId);
+        }
+
+        public VerificationRequest CreateRequest(int accountId, string code)
+        {
+            if (accountId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(accountId));
+            }
+
+            VerificationAccountState accountState = GetAccountState(accountId);
+            VerificationRequest requestCopy;
+
+            lock (accountState.Gate)
+            {
+                VerificationRequest request = BuildRequest(accountId, code);
+                SaveRequest(request);
+                accountState.CurrentRequestId = request.RequestId;
+                accountState.LastEmailSentUtc = DateTime.UtcNow;
+                requestCopy = CopyRequest(request);
+            }
+
+            return requestCopy;
+        }
+
+        public VerificationRequest CreatePasswordChangeRequest(
+            VerificationRequest passwordChangeRequest, string verificationCode)
+        {
+            ValidatePasswordChangeContext(passwordChangeRequest);
+
+            VerificationAccountState accountState = GetAccountState(passwordChangeRequest.AccountId);
+
+            lock (accountState.Gate)
+            {
+                VerificationRequest pendingRequest = BuildRequest(
+                    passwordChangeRequest.AccountId, verificationCode);
+
+                CopyRequestContext(passwordChangeRequest, pendingRequest);
+                pendingRequest.Purpose = VerificationPurpose.PasswordChange;
+
+                SaveRequest(pendingRequest);
+                accountState.CurrentRequestId = pendingRequest.RequestId;
+                accountState.LastEmailSentUtc = DateTime.UtcNow;
+
+                return CopyRequest(pendingRequest);
+            }
+        }
+
+        public VerificationRequest VerifyPasswordChangeRequest(
+            string requestId, string code, string sessionId)
         {
             VerificationRequest request = GetSavedRequest(requestId);
             VerificationAccountState accountState = GetAccountState(request.AccountId);
 
             lock (accountState.Gate)
             {
-                request = GetSavedRequest(requestId);
-                ValidateCurrentRequest(accountState, request);
-                RemoveRequest(requestId);
+                VerificationRequest currentRequest = GetSavedRequest(requestId);
+                ValidateCurrentRequest(accountState, currentRequest);
+                ValidateRequestPurpose(currentRequest, VerificationPurpose.PasswordChange);
+                ValidateRequestSession(currentRequest, sessionId);
+                ValidateCode(currentRequest, code);
+
+                VerificationRequest verifiedRequest = CopyRequest(currentRequest);
+                CompleteVerification(currentRequest, accountState);
+
+                return verifiedRequest;
+            }
+        }
+
+        private void CancelRequest(
+            string requestId, VerificationPurpose expectedPurpose, string sessionId)
+        {
+            VerificationRequest request = GetSavedRequest(requestId);
+            VerificationAccountState accountState = GetAccountState(request.AccountId);
+
+            lock (accountState.Gate)
+            {
+                VerificationRequest currentRequest = GetSavedRequest(requestId);
+                ValidateCurrentRequest(accountState, currentRequest);
+                ValidateRequestAccess(currentRequest, expectedPurpose, sessionId);
+
+                RemoveRequest(currentRequest.RequestId);
                 accountState.CurrentRequestId = null;
             }
         }
@@ -226,28 +300,6 @@ namespace Backgammon.Server.Services.Manager
             return requestRemoved;
         }
 
-        public VerificationRequest CreateRequest(int accountId, string code)
-        {
-            if (accountId <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(accountId));
-            }
-
-            VerificationAccountState accountState = GetAccountState(accountId);
-            VerificationRequest requestCopy;
-
-            lock (accountState.Gate)
-            {
-                VerificationRequest request = BuildRequest(accountId, code);
-                SaveRequest(request);
-                accountState.CurrentRequestId = request.RequestId;
-                accountState.LastEmailSentUtc = DateTime.UtcNow;
-                requestCopy = CopyRequest(request);
-            }
-
-            return requestCopy;
-        }
-
         private static VerificationAccountState GetAccountState(int accountId)
         {
             VerificationAccountState accountState = AccountStates.GetOrAdd(
@@ -273,8 +325,9 @@ namespace Backgammon.Server.Services.Manager
         {
             DateTime currentTimeUtc = DateTime.UtcNow;
             TimeSpan elapsedTime = currentTimeUtc - accountState.LastEmailSentUtc;
+            bool hasPendingReplacement = !string.IsNullOrEmpty(accountState.ReplacementRequestId);
 
-            if (elapsedTime < ResendInterval)
+            if (hasPendingReplacement || elapsedTime < ResendInterval)
             {
                 throw CreateVerificationFault(ErrorCodes.ResendTooSoon);
             }
@@ -282,11 +335,13 @@ namespace Backgammon.Server.Services.Manager
 
         private VerificationRequest CopyRequest(VerificationRequest request)
         {
-            VerificationRequest requestCopy = new VerificationRequest
+            var requestCopy = new VerificationRequest
             {
                 RequestId = request.RequestId,
                 AccountId = request.AccountId
             };
+
+            CopyRequestContext(request, requestCopy);
 
             return requestCopy;
         }
@@ -363,6 +418,94 @@ namespace Backgammon.Server.Services.Manager
             var faultException = new FaultException<VerificationFault>(verificationFault);
 
             return faultException;
+        }
+
+        private void CopyRequestContext( VerificationRequest sourceRequest, VerificationRequest targetRequest)
+        {
+            targetRequest.Purpose = sourceRequest.Purpose;
+            targetRequest.SessionId = sourceRequest.SessionId;
+            targetRequest.ExpectedPasswordHash = sourceRequest.ExpectedPasswordHash;
+            targetRequest.NewPasswordHash = sourceRequest.NewPasswordHash;
+        }
+
+        private void ValidatePasswordChangeContext(VerificationRequest passwordChangeRequest)
+        {
+            if (passwordChangeRequest == null ||
+                passwordChangeRequest.AccountId <= 0 ||
+                string.IsNullOrWhiteSpace(passwordChangeRequest.SessionId) ||
+                string.IsNullOrWhiteSpace(passwordChangeRequest.ExpectedPasswordHash) ||
+                string.IsNullOrWhiteSpace(passwordChangeRequest.NewPasswordHash))
+            {
+                throw new ArgumentException(
+                    "The password change context is incomplete.",
+                    nameof(passwordChangeRequest));
+            }
+        }
+
+        private void ValidateRequestPurpose(VerificationRequest request, VerificationPurpose expectedPurpose)
+        {
+            if (request.Purpose != expectedPurpose)
+            {
+                ApplicationLogger.LogWarning(
+                    "The verification request purpose does not match the operation.");
+
+                throw CreateVerificationFault(ErrorCodes.InvalidRequest);
+            }
+        }
+
+        private void ValidateRequestSession(VerificationRequest request, string sessionId)
+        {
+            if (string.IsNullOrWhiteSpace(sessionId) ||
+                !string.Equals(request.SessionId, sessionId, StringComparison.Ordinal))
+            {
+                ApplicationLogger.LogWarning(
+                    "The verification request does not belong to the supplied session.");
+
+                throw CreateVerificationFault(ErrorCodes.AccessDenied);
+            }
+        }
+
+        private void CompleteVerification(
+            VerificationRequest verifiedRequest, VerificationAccountState accountState)
+        {
+            bool requestRemoved = RemoveRequest(verifiedRequest.RequestId);
+
+            if (!requestRemoved)
+            {
+                ApplicationLogger.LogWarning(
+                    "Verification could not be completed because the request is no longer available.");
+
+                throw CreateVerificationFault(ErrorCodes.RequestNotFound);
+            }
+
+            accountState.CurrentRequestId = null;
+        }
+
+        private void ValidateRequestAccess(
+            VerificationRequest request, VerificationPurpose expectedPurpose, string sessionId)
+        {
+            ValidateRequestPurpose(request, expectedPurpose);
+
+            if (expectedPurpose == VerificationPurpose.PasswordChange)
+            {
+                ValidateRequestSession(request, sessionId);
+            }
+        }
+
+        private VerificationRequest GetRequestForOperation(
+            string requestId, VerificationPurpose expectedPurpose, string sessionId)
+        {
+            VerificationRequest request = GetSavedRequest(requestId);
+            VerificationAccountState accountState = GetAccountState(request.AccountId);
+
+            lock (accountState.Gate)
+            {
+                VerificationRequest currentRequest = GetSavedRequest(requestId);
+                ValidateCurrentRequest(accountState, currentRequest);
+                ValidateRequestAccess(currentRequest, expectedPurpose, sessionId);
+
+                return CopyRequest(currentRequest);
+            }
         }
     }
 }

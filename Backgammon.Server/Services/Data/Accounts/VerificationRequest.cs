@@ -11,14 +11,31 @@ namespace Backgammon.Server.Services.Data.Accounts
         [DataMember]
         public string RequestId { get; set; }
 
-        public DateTime ExpiresAtUtc { get; set; }
+        internal DateTime ExpiresAtUtc { get; set; }
 
-        public byte[] CodeHash { get; set; }
+        internal Entrance Queue { get; }
 
-        public int RemainingAttempts { get; set; }
+        internal VerificationPurpose Purpose { get; set; }
 
-        public int AccountId { get; set; }
+        internal byte[] CodeHash { get; set; }
 
-        internal Entrance Queue { get; } = new Entrance();
+        internal int RemainingAttempts { get; set; }
+
+        internal int AccountId { get; set; }
+
+        internal string SessionId { get; set; }
+
+        internal string ExpectedPasswordHash { get; set; }
+
+        internal string NewPasswordHash { get; set; }
+
+        public VerificationRequest()
+        {
+            Queue = new Entrance();
+            Purpose = VerificationPurpose.SignIn;
+            SessionId = string.Empty;
+            ExpectedPasswordHash = string.Empty;
+            NewPasswordHash = string.Empty;
+        }
     }
 }

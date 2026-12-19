@@ -16,5 +16,9 @@ namespace Backgammon.Server.Persistence.Repositories.InterfacesRepositories
         Task CreateAccountAsync(Account playerAccount);
 
         Task<Account> GetAccountByIdAsync(int accountId);
+
+        Task<Account> GetAccountByProfileIdAsync(int profileId);
+
+        Task<bool> UpdatePasswordAsync(int accountId, string expectedPasswordHash, string newPasswordHash);
     }
 }
