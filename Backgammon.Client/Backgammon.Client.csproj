@@ -162,12 +162,14 @@
     <Compile Include="Controllers\Lobby\LobbyContext.cs" />
     <Compile Include="Controllers\Lobby\LobbyController.cs" />
     <Compile Include="Controllers\Match\MatchController.cs" />
+    <Compile Include="Controllers\PasswordChange\PasswordChangeController.cs" />
     <Compile Include="Controllers\Preinitiation\PreinitiationController.cs" />
     <Compile Include="Controllers\Profile\ProfileController.cs" />
     <Compile Include="Controllers\Registration\RegistrationController.cs" />
     <Compile Include="Controllers\Session\LogOutController.cs" />
     <Compile Include="Controllers\Session\PlayerSessionContext.cs" />
     <Compile Include="Controllers\Verification\VerificationController.cs" />
+    <Compile Include="Controllers\Verification\VerificationPurpose.cs" />
     <Compile Include="Properties\Resources.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -492,13 +494,13 @@
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
     <None Include="Connected Services\AuthenticationReference\AuthenticationService.wsdl" />
-    <None Include="Connected Services\AuthenticationReference\AuthenticationService3.xsd">
+    <None Include="Connected Services\AuthenticationReference\AuthenticationService.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\AuthenticationReference\AuthenticationService31.xsd">
+    <None Include="Connected Services\AuthenticationReference\AuthenticationService1.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\AuthenticationReference\AuthenticationService32.xsd">
+    <None Include="Connected Services\AuthenticationReference\AuthenticationService2.xsd">
       <SubType>Designer</SubType>
     </None>
     <None Include="Connected Services\AuthenticationReference\Backgammon.Client.AuthenticationReference.PlayerSession.datasource">

@@ -875,4 +875,19 @@ c) Mover cuatro fichas 6 casillas cada una.
   <data name="Button_Invite" xml:space="preserve">
     <value>Invitar</value>
   </data>
+  <data name="TextBlock_PasswordChangeSuccessTitle" xml:space="preserve">
+    <value>Contraseña actualizada</value>
+  </data>
+  <data name="TextBlock_PasswordChangeSuccessMessage" xml:space="preserve">
+    <value>Tu contraseña se actualizó correctamente.</value>
+  </data>
+  <data name="TextBlock_PasswordChangeVerificationExpiredMessage" xml:space="preserve">
+    <value>El código ha vencido. Vuelve a Cambiar contraseña para solicitar otro.</value>
+  </data>
+  <data name="TextBlock_PasswordChangeVerificationAttemptsExhaustedMessage" xml:space="preserve">
+    <value>Se agotaron los intentos. Vuelve a Cambiar contraseña para solicitar otro código.</value>
+  </data>
+  <data name="TextBlock_PasswordChangeVerificationRequestNotFoundMessage" xml:space="preserve">
+    <value>La solicitud ya no está disponible. Vuelve a Cambiar contraseña para iniciar otra.</value>
+  </data>
 </root>

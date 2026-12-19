@@ -95,5 +95,96 @@ namespace Backgammon.Client.Communication
                 }
             }
         }
+
+        public async Task<VerificationRequest> RequestPasswordChangeAsync(
+            string sessionId, string currentPassword, string newPassword)
+        {
+            var serviceClient = new AuthenticationServiceClient(EndpointConfigurationName);
+
+            ICommunicationObject communicationChannel = serviceClient;
+
+            try
+            {
+                VerificationRequest verificationRequest = await serviceClient.RequestPasswordChangeAsync(
+                    sessionId, currentPassword, newPassword);
+
+                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+
+                return verificationRequest;
+            }
+            finally
+            {
+                if (communicationChannel.State != CommunicationState.Closed)
+                {
+                    communicationChannel.Abort();
+                }
+            }
+        }
+
+        public async Task ConfirmPasswordChangeAsync(string sessionId, string requestId, string code)
+        {
+            var serviceClient = new AuthenticationServiceClient(EndpointConfigurationName);
+
+            ICommunicationObject communicationChannel = serviceClient;
+
+            try
+            {
+                await serviceClient.ConfirmPasswordChangeAsync(sessionId, requestId, code);
+
+                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+            }
+            finally
+            {
+                if (communicationChannel.State != CommunicationState.Closed)
+                {
+                    communicationChannel.Abort();
+                }
+            }
+        }
+
+        public async Task<VerificationRequest> ResendPasswordChangeVerificationAsync(string sessionId, string requestId)
+        {
+            var serviceClient = new AuthenticationServiceClient(EndpointConfigurationName);
+
+            ICommunicationObject communicationChannel = serviceClient;
+
+            try
+            {
+                VerificationRequest verificationRequest =
+                    await serviceClient.ResendPasswordChangeVerificationAsync(sessionId, requestId);
+
+                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+
+                return verificationRequest;
+            }
+            finally
+            {
+                if (communicationChannel.State != CommunicationState.Closed)
+                {
+                    communicationChannel.Abort();
+                }
+            }
+        }
+
+        public async Task CancelPasswordChangeVerificationAsync(string sessionId, string requestId)
+        {
+            var serviceClient = new AuthenticationServiceClient(EndpointConfigurationName);
+
+            ICommunicationObject communicationChannel = serviceClient;
+
+            try
+            {
+                await serviceClient.CancelPasswordChangeVerificationAsync(sessionId, requestId);
+
+                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+            }
+            finally
+            {
+                if (communicationChannel.State != CommunicationState.Closed)
+                {
+                    communicationChannel.Abort();
+                }
+            }
+        }
     }
 }

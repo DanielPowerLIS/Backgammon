@@ -9,6 +9,7 @@ using Backgammon.Client.Controllers.Authentication;
 using Backgammon.Client.Settings.Logging;
 using Backgammon.Client.Views.Dialog;
 using Backgammon.Client.Controllers.Data;
+using Backgammon.Client.Controllers.Verification;
 
 namespace Backgammon.Client.Views.Pages
 {
@@ -159,7 +160,7 @@ namespace Backgammon.Client.Views.Pages
         {
             string requestId = _authenticationController.RequestId;
 
-            var verificationPage = new VerificationCode(requestId);
+            var verificationPage = new VerificationCode(requestId, VerificationPurpose.SignIn);
 
             IsEnabled = true;
             
