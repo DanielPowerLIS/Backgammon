@@ -1906,6 +1906,33 @@ namespace Backgammon.Client.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Se agotaron los intentos. Vuelve al registro para solicitar otro código..
+        /// </summary>
+        public static string TextBlock_RegistrationVerificationAttemptsExhaustedMessage {
+            get {
+                return ResourceManager.GetString("TextBlock_RegistrationVerificationAttemptsExhaustedMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to El código ha vencido. Vuelve al registro para solicitar otro..
+        /// </summary>
+        public static string TextBlock_RegistrationVerificationExpiredMessage {
+            get {
+                return ResourceManager.GetString("TextBlock_RegistrationVerificationExpiredMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La solicitud de registro ya no está disponible. Vuelve al registro para iniciar otra..
+        /// </summary>
+        public static string TextBlock_RegistrationVerificationRequestNotFoundMessage {
+            get {
+                return ResourceManager.GetString("TextBlock_RegistrationVerificationRequestNotFoundMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to ¿Seguro que quieres eliminar a {0} de tus amigos?.
         /// </summary>
         public static string TextBlock_RemoveFriendConfirmationMessage {

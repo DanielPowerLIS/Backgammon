@@ -905,4 +905,13 @@ c) Mover cuatro fichas 6 casillas cada una.
   <data name="TextBlock_PasswordChangeAccountRequiredMessage" xml:space="preserve">
     <value>Inicia sesión con una cuenta registrada para cambiar la contraseña.</value>
   </data>
+  <data name="TextBlock_RegistrationVerificationExpiredMessage" xml:space="preserve">
+    <value>El código ha vencido. Vuelve al registro para solicitar otro.</value>
+  </data>
+  <data name="TextBlock_RegistrationVerificationAttemptsExhaustedMessage" xml:space="preserve">
+    <value>Se agotaron los intentos. Vuelve al registro para solicitar otro código.</value>
+  </data>
+  <data name="TextBlock_RegistrationVerificationRequestNotFoundMessage" xml:space="preserve">
+    <value>La solicitud de registro ya no está disponible. Vuelve al registro para iniciar otra.</value>
+  </data>
 </root>

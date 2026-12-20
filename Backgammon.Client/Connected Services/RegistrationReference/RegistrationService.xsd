@@ -11,10 +11,22 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="Account" nillable="true" type="tns:Account" />
+  <xs:complexType name="VerificationRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="RequestId" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="VerificationRequest" nillable="true" type="tns:VerificationRequest" />
   <xs:complexType name="RegistrationFault">
     <xs:sequence>
       <xs:element minOccurs="0" name="ErrorCode" nillable="true" type="xs:string" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="RegistrationFault" nillable="true" type="tns:RegistrationFault" />
+  <xs:complexType name="VerificationFault">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ErrorCode" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="VerificationFault" nillable="true" type="tns:VerificationFault" />
 </xs:schema>

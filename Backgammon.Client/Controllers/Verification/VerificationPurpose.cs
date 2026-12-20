@@ -3,6 +3,7 @@
     public enum VerificationPurpose
     {
         SignIn,
-        PasswordChange
+        PasswordChange,
+        Registration
     }
 }

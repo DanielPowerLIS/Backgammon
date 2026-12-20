@@ -10,9 +10,9 @@
   </wsp:Policy>
   <wsdl:types>
     <xsd:schema targetNamespace="http://tempuri.org/Imports">
-      <xsd:import schemaLocation="http://26.186.19.19:9002/RegistrationService?xsd=xsd0" namespace="http://tempuri.org/" />
-      <xsd:import schemaLocation="http://26.186.19.19:9002/RegistrationService?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" />
-      <xsd:import schemaLocation="http://26.186.19.19:9002/RegistrationService?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+      <xsd:import schemaLocation="http://localhost:9002/RegistrationService?xsd=xsd0" namespace="http://tempuri.org/" />
+      <xsd:import schemaLocation="http://localhost:9002/RegistrationService?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" />
+      <xsd:import schemaLocation="http://localhost:9002/RegistrationService?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
     </xsd:schema>
   </wsdl:types>
   <wsdl:message name="IRegistrationService_RegisterAccount_InputMessage">
@@ -24,11 +24,65 @@
   <wsdl:message name="IRegistrationService_RegisterAccount_RegistrationFaultFault_FaultMessage">
     <wsdl:part xmlns:q1="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q1:RegistrationFault" />
   </wsdl:message>
+  <wsdl:message name="IRegistrationService_RegisterAccount_VerificationFaultFault_FaultMessage">
+    <wsdl:part xmlns:q2="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q2:VerificationFault" />
+  </wsdl:message>
+  <wsdl:message name="IRegistrationService_ConfirmRegistration_InputMessage">
+    <wsdl:part name="parameters" element="tns:ConfirmRegistration" />
+  </wsdl:message>
+  <wsdl:message name="IRegistrationService_ConfirmRegistration_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ConfirmRegistrationResponse" />
+  </wsdl:message>
+  <wsdl:message name="IRegistrationService_ConfirmRegistration_RegistrationFaultFault_FaultMessage">
+    <wsdl:part xmlns:q3="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q3:RegistrationFault" />
+  </wsdl:message>
+  <wsdl:message name="IRegistrationService_ConfirmRegistration_VerificationFaultFault_FaultMessage">
+    <wsdl:part xmlns:q4="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q4:VerificationFault" />
+  </wsdl:message>
+  <wsdl:message name="IRegistrationService_ResendRegistrationVerification_InputMessage">
+    <wsdl:part name="parameters" element="tns:ResendRegistrationVerification" />
+  </wsdl:message>
+  <wsdl:message name="IRegistrationService_ResendRegistrationVerification_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ResendRegistrationVerificationResponse" />
+  </wsdl:message>
+  <wsdl:message name="IRegistrationService_ResendRegistrationVerification_RegistrationFaultFault_FaultMessage">
+    <wsdl:part xmlns:q5="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q5:RegistrationFault" />
+  </wsdl:message>
+  <wsdl:message name="IRegistrationService_ResendRegistrationVerification_VerificationFaultFault_FaultMessage">
+    <wsdl:part xmlns:q6="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q6:VerificationFault" />
+  </wsdl:message>
+  <wsdl:message name="IRegistrationService_CancelRegistrationVerification_InputMessage">
+    <wsdl:part name="parameters" element="tns:CancelRegistrationVerification" />
+  </wsdl:message>
+  <wsdl:message name="IRegistrationService_CancelRegistrationVerification_OutputMessage">
+    <wsdl:part name="parameters" element="tns:CancelRegistrationVerificationResponse" />
+  </wsdl:message>
+  <wsdl:message name="IRegistrationService_CancelRegistrationVerification_VerificationFaultFault_FaultMessage">
+    <wsdl:part xmlns:q7="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q7:VerificationFault" />
+  </wsdl:message>
   <wsdl:portType name="IRegistrationService">
     <wsdl:operation name="RegisterAccount">
       <wsdl:input wsaw:Action="http://tempuri.org/IRegistrationService/RegisterAccount" message="tns:IRegistrationService_RegisterAccount_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/IRegistrationService/RegisterAccountResponse" message="tns:IRegistrationService_RegisterAccount_OutputMessage" />
       <wsdl:fault wsaw:Action="http://tempuri.org/IRegistrationService/RegisterAccountRegistrationFaultFault" name="RegistrationFaultFault" message="tns:IRegistrationService_RegisterAccount_RegistrationFaultFault_FaultMessage" />
+      <wsdl:fault wsaw:Action="http://tempuri.org/IRegistrationService/RegisterAccountVerificationFaultFault" name="VerificationFaultFault" message="tns:IRegistrationService_RegisterAccount_VerificationFaultFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="ConfirmRegistration">
+      <wsdl:input wsaw:Action="http://tempuri.org/IRegistrationService/ConfirmRegistration" message="tns:IRegistrationService_ConfirmRegistration_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IRegistrationService/ConfirmRegistrationResponse" message="tns:IRegistrationService_ConfirmRegistration_OutputMessage" />
+      <wsdl:fault wsaw:Action="http://tempuri.org/IRegistrationService/ConfirmRegistrationRegistrationFaultFault" name="RegistrationFaultFault" message="tns:IRegistrationService_ConfirmRegistration_RegistrationFaultFault_FaultMessage" />
+      <wsdl:fault wsaw:Action="http://tempuri.org/IRegistrationService/ConfirmRegistrationVerificationFaultFault" name="VerificationFaultFault" message="tns:IRegistrationService_ConfirmRegistration_VerificationFaultFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="ResendRegistrationVerification">
+      <wsdl:input wsaw:Action="http://tempuri.org/IRegistrationService/ResendRegistrationVerification" message="tns:IRegistrationService_ResendRegistrationVerification_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IRegistrationService/ResendRegistrationVerificationResponse" message="tns:IRegistrationService_ResendRegistrationVerification_OutputMessage" />
+      <wsdl:fault wsaw:Action="http://tempuri.org/IRegistrationService/ResendRegistrationVerificationRegistrationFaultFault" name="RegistrationFaultFault" message="tns:IRegistrationService_ResendRegistrationVerification_RegistrationFaultFault_FaultMessage" />
+      <wsdl:fault wsaw:Action="http://tempuri.org/IRegistrationService/ResendRegistrationVerificationVerificationFaultFault" name="VerificationFaultFault" message="tns:IRegistrationService_ResendRegistrationVerification_VerificationFaultFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="CancelRegistrationVerification">
+      <wsdl:input wsaw:Action="http://tempuri.org/IRegistrationService/CancelRegistrationVerification" message="tns:IRegistrationService_CancelRegistrationVerification_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IRegistrationService/CancelRegistrationVerificationResponse" message="tns:IRegistrationService_CancelRegistrationVerification_OutputMessage" />
+      <wsdl:fault wsaw:Action="http://tempuri.org/IRegistrationService/CancelRegistrationVerificationVerificationFaultFault" name="VerificationFaultFault" message="tns:IRegistrationService_CancelRegistrationVerification_VerificationFaultFault_FaultMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="NetTcpBinding_IRegistrationService" type="tns:IRegistrationService">
@@ -45,13 +99,58 @@
       <wsdl:fault name="RegistrationFaultFault">
         <soap12:fault use="literal" name="RegistrationFaultFault" namespace="" />
       </wsdl:fault>
+      <wsdl:fault name="VerificationFaultFault">
+        <soap12:fault use="literal" name="VerificationFaultFault" namespace="" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="ConfirmRegistration">
+      <soap12:operation soapAction="http://tempuri.org/IRegistrationService/ConfirmRegistration" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="RegistrationFaultFault">
+        <soap12:fault use="literal" name="RegistrationFaultFault" namespace="" />
+      </wsdl:fault>
+      <wsdl:fault name="VerificationFaultFault">
+        <soap12:fault use="literal" name="VerificationFaultFault" namespace="" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="ResendRegistrationVerification">
+      <soap12:operation soapAction="http://tempuri.org/IRegistrationService/ResendRegistrationVerification" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="RegistrationFaultFault">
+        <soap12:fault use="literal" name="RegistrationFaultFault" namespace="" />
+      </wsdl:fault>
+      <wsdl:fault name="VerificationFaultFault">
+        <soap12:fault use="literal" name="VerificationFaultFault" namespace="" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="CancelRegistrationVerification">
+      <soap12:operation soapAction="http://tempuri.org/IRegistrationService/CancelRegistrationVerification" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="VerificationFaultFault">
+        <soap12:fault use="literal" name="VerificationFaultFault" namespace="" />
+      </wsdl:fault>
     </wsdl:operation>
   </wsdl:binding>
   <wsdl:service name="RegistrationService">
     <wsdl:port name="NetTcpBinding_IRegistrationService" binding="tns:NetTcpBinding_IRegistrationService">
-      <soap12:address location="net.tcp://26.186.19.19:9001/RegistrationService" />
+      <soap12:address location="net.tcp://localhost:9001/RegistrationService" />
       <wsa10:EndpointReference>
-        <wsa10:Address>net.tcp://26.186.19.19:9001/RegistrationService</wsa10:Address>
+        <wsa10:Address>net.tcp://localhost:9001/RegistrationService</wsa10:Address>
       </wsa10:EndpointReference>
     </wsdl:port>
   </wsdl:service>

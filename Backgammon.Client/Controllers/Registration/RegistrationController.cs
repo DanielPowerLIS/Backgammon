@@ -26,21 +26,30 @@ namespace Backgammon.Client.Controllers.Registration
 
         private static readonly int MinimumPasswordLength = 8;
 
+        public string RequestId { get; private set; }
+
         public RegistrationController()
         {
             _registrationClient = new RegistrationClient();
+            RequestId = string.Empty;
         }
 
         public async Task<InputValidationResult> RegisterAccountAsync(Account accountInformation)
         {
-            InputValidationResult validationResult = ValidateLocalFields(accountInformation);
+            RequestId = string.Empty;
+
+            InputValidationResult validationResult = ValidateLocalFields(
+                accountInformation);
 
             if (!validationResult.IsValid)
             {
                 return validationResult;
             }
 
-            await _registrationClient.RegisterAccountAsync(accountInformation);
+            VerificationRequest verificationRequest =
+                await _registrationClient.RegisterAccountAsync(accountInformation);
+
+            RequestId = verificationRequest.RequestId;
 
             return validationResult;
         }
