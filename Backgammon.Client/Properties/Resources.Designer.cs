@@ -1690,6 +1690,15 @@ namespace Backgammon.Client.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Inicia sesión con una cuenta registrada para cambiar la contraseña..
+        /// </summary>
+        public static string TextBlock_PasswordChangeAccountRequiredMessage {
+            get {
+                return ResourceManager.GetString("TextBlock_PasswordChangeAccountRequiredMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Tu contraseña se actualizó correctamente..
         /// </summary>
         public static string TextBlock_PasswordChangeSuccessMessage {
@@ -1704,6 +1713,15 @@ namespace Backgammon.Client.Properties {
         public static string TextBlock_PasswordChangeSuccessTitle {
             get {
                 return ResourceManager.GetString("TextBlock_PasswordChangeSuccessTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No fue posible solicitar el cambio de contraseña. Inténtalo nuevamente más tarde..
+        /// </summary>
+        public static string TextBlock_PasswordChangeUnavailableMessage {
+            get {
+                return ResourceManager.GetString("TextBlock_PasswordChangeUnavailableMessage", resourceCulture);
             }
         }
         
@@ -1731,6 +1749,24 @@ namespace Backgammon.Client.Properties {
         public static string TextBlock_PasswordChangeVerificationRequestNotFoundMessage {
             get {
                 return ResourceManager.GetString("TextBlock_PasswordChangeVerificationRequestNotFoundMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La contraseña nueva y su confirmación no coinciden..
+        /// </summary>
+        public static string TextBlock_PasswordMismatchMessage {
+            get {
+                return ResourceManager.GetString("TextBlock_PasswordMismatchMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La contraseña nueva debe ser diferente de la actual..
+        /// </summary>
+        public static string TextBlock_PasswordUnchangedMessage {
+            get {
+                return ResourceManager.GetString("TextBlock_PasswordUnchangedMessage", resourceCulture);
             }
         }
         
@@ -2147,6 +2183,15 @@ namespace Backgammon.Client.Properties {
         public static string TextBlock_VerificationResendTooSoonMessage {
             get {
                 return ResourceManager.GetString("TextBlock_VerificationResendTooSoonMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tu sesión ya no está disponible. Inicia sesión nuevamente para continuar..
+        /// </summary>
+        public static string TextBlock_VerificationSessionUnavailableMessage {
+            get {
+                return ResourceManager.GetString("TextBlock_VerificationSessionUnavailableMessage", resourceCulture);
             }
         }
         

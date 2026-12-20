@@ -78,7 +78,8 @@
                         Content="{x:Static properties:Resources.TextBlock_Button_ChangePassword}"
                         Style="{StaticResource SettingsButtonStyle}"
                         MinWidth="180"
-                        MinHeight="40" />
+                        MinHeight="40"
+                        Click="OnChangePasswordClick" />
                 </StackPanel>
             </Border>
 

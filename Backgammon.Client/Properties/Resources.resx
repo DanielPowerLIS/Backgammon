@@ -890,4 +890,19 @@ c) Mover cuatro fichas 6 casillas cada una.
   <data name="TextBlock_PasswordChangeVerificationRequestNotFoundMessage" xml:space="preserve">
     <value>La solicitud ya no está disponible. Vuelve a Cambiar contraseña para iniciar otra.</value>
   </data>
+  <data name="TextBlock_VerificationSessionUnavailableMessage" xml:space="preserve">
+    <value>Tu sesión ya no está disponible. Inicia sesión nuevamente para continuar.</value>
+  </data>
+  <data name="TextBlock_PasswordMismatchMessage" xml:space="preserve">
+    <value>La contraseña nueva y su confirmación no coinciden.</value>
+  </data>
+  <data name="TextBlock_PasswordUnchangedMessage" xml:space="preserve">
+    <value>La contraseña nueva debe ser diferente de la actual.</value>
+  </data>
+  <data name="TextBlock_PasswordChangeUnavailableMessage" xml:space="preserve">
+    <value>No fue posible solicitar el cambio de contraseña. Inténtalo nuevamente más tarde.</value>
+  </data>
+  <data name="TextBlock_PasswordChangeAccountRequiredMessage" xml:space="preserve">
+    <value>Inicia sesión con una cuenta registrada para cambiar la contraseña.</value>
+  </data>
 </root>

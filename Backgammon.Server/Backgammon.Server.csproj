@@ -179,6 +179,7 @@
     <Compile Include="Persistence\Repositories\ProfileRepository.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Services\Data\Accounts\RegistrationContext.cs" />
     <Compile Include="Services\Data\Accounts\VerificationPurpose.cs" />
     <Compile Include="Services\Implementations\AuthenticationService.cs" />
     <Compile Include="Services\Implementations\ChatService.cs" />
