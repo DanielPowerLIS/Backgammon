@@ -9,6 +9,21 @@ namespace Backgammon.Server.Services.Contracts
     {
         [OperationContract]
         [FaultContract(typeof(RegistrationFault))]
-        void RegisterAccount(Account accountInformation);
+        [FaultContract(typeof(VerificationFault))]
+        VerificationRequest RegisterAccount(Account accountInformation);
+
+        [OperationContract]
+        [FaultContract(typeof(RegistrationFault))]
+        [FaultContract(typeof(VerificationFault))]
+        void ConfirmRegistration(string requestId, string code);
+
+        [OperationContract]
+        [FaultContract(typeof(RegistrationFault))]
+        [FaultContract(typeof(VerificationFault))]
+        VerificationRequest ResendRegistrationVerification(string requestId);
+
+        [OperationContract]
+        [FaultContract(typeof(VerificationFault))]
+        void CancelRegistrationVerification(string requestId);
     }
 }

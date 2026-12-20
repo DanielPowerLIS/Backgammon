@@ -5,7 +5,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using System.Windows.Navigation;
 
+using Backgammon.Client.Controllers.Session;
 using Backgammon.Client.AuthenticationReference;
 using Backgammon.Client.Controllers.Data;
 using Backgammon.Client.Controllers.Verification;
@@ -21,6 +23,8 @@ namespace Backgammon.Client.Views.Pages
         private readonly VerificationController _verificationController;
         private readonly DispatcherTimer _resendTimer;
 
+        private bool _isSessionUnavailable;
+
         private readonly VerificationPurpose _verificationPurpose;
 
         private static readonly int ResendIntervalSeconds = 30;
@@ -34,6 +38,7 @@ namespace Backgammon.Client.Views.Pages
             InitializeComponent();
 
             _requestId = requestId;
+            _isSessionUnavailable = false;
             _verificationPurpose = verificationPurpose;
             _verificationController = new VerificationController(verificationPurpose);
             _resendTimer = new DispatcherTimer
@@ -78,6 +83,11 @@ namespace Backgammon.Client.Views.Pages
 
         private void StartResendCooldown()
         {
+            if (!IsLoaded || _isSessionUnavailable)
+            {
+                return;
+            }
+
             _resendSecondsRemaining = ResendIntervalSeconds;
             buttonResend.IsEnabled = false;
             UpdateResendButtonText();
@@ -210,22 +220,35 @@ namespace Backgammon.Client.Views.Pages
 
         private async void OnResendClick(object sender, RoutedEventArgs e)
         {
+            IsEnabled = false;
             buttonResend.IsEnabled = false;
 
             try
             {
-                VerificationRequest request =
-                    await _verificationController.ResendVerificationAsync(_requestId);
+                await ResendWithFeedbackAsync();
+            }
+            finally
+            {
+                IsEnabled = true;
 
-                _requestId = request.RequestId;
-                ClearCodeInputs();
-                StartResendCooldown();
-                FocusCodeInput(0);
+                if (IsLoaded && !_isSessionUnavailable)
+                {
+                    FocusCodeInput(0);
+                }
+            }
+        }
+
+        private async Task ResendWithFeedbackAsync()
+        {
+            try
+            {
+                VerificationRequest request = await _verificationController.ResendVerificationAsync(_requestId);
+
+                ApplyVerificationResend(request);
             }
             catch (FaultException<VerificationFault> verificationException)
             {
-                ApplicationLogger.LogWarning(
-                    "Verification resend was rejected. Code: {0}",
+                ApplicationLogger.LogWarning("Verification resend was rejected. Code: {0}",
                     verificationException.Detail.ErrorCode);
 
                 ShowVerificationError(verificationException.Detail.ErrorCode);
@@ -233,34 +256,59 @@ namespace Backgammon.Client.Views.Pages
             }
             catch (FaultException<AuthenticationFault> authenticationException)
             {
-                ApplicationLogger.LogWarning(
-                    "Verification email could not be sent. Code: {0}",
+                ApplicationLogger.LogWarning("Authentication rejected verification resend. Code: {0}",
                     authenticationException.Detail.ErrorCode);
 
-                ShowVerificationError(authenticationException.Detail.ErrorCode);
-                buttonResend.IsEnabled = true;
-                buttonResend.Content = Properties.Resources.Button_Resend;
+                ShowAuthenticationError(authenticationException.Detail.ErrorCode);
+                ResetResendButton();
+            }
+            catch (NullReferenceException sessionException)
+            {
+                ApplicationLogger.LogWarning("Verification resend has no active session. Reason: {0}",
+                    sessionException.Message);
+
+                HandleUnavailableSession();
+                NavigateBack();
             }
             catch (CommunicationException communicationException)
             {
-                ApplicationLogger.LogError(
-                    communicationException,
-                    "A communication failure prevented the verification email from being resent.");
+                ApplicationLogger.LogError(communicationException,
+                    "A communication failure prevented verification code resend.");
 
                 ShowVerificationUnavailableMessage();
-                buttonResend.IsEnabled = true;
-                buttonResend.Content = Properties.Resources.Button_Resend;
+                ResetResendButton();
             }
             catch (TimeoutException timeoutException)
             {
-                ApplicationLogger.LogError(
-                    timeoutException,
+                ApplicationLogger.LogError(timeoutException,
                     "The verification resend request exceeded the time limit.");
 
                 ShowVerificationUnavailableMessage();
-                buttonResend.IsEnabled = true;
-                buttonResend.Content = Properties.Resources.Button_Resend;
+                ResetResendButton();
             }
+        }
+
+        private void ApplyVerificationResend(VerificationRequest verificationRequest)
+        {
+            if (!IsLoaded || _isSessionUnavailable)
+            {
+                return;
+            }
+
+            _requestId = verificationRequest.RequestId;
+            ClearCodeInputs();
+            StartResendCooldown();
+        }
+
+        private void ResetResendButton()
+        {
+            if (!IsLoaded || _isSessionUnavailable)
+            {
+                return;
+            }
+
+            buttonResend.IsEnabled = true;
+            buttonResend.Content = Properties.Resources.Button_Resend;
         }
 
         private void ClearCodeInputs()
@@ -304,12 +352,19 @@ namespace Backgammon.Client.Views.Pages
                 ApplicationLogger.LogWarning(
                     "Authentication rejected verification cancellation. Code: {0}",
                     authenticationException.Detail.ErrorCode);
+
+                if (authenticationException.Detail.ErrorCode == "SessionExpired")
+                {
+                    HandleUnavailableSession();
+                }
             }
             catch (NullReferenceException sessionException)
             {
                 ApplicationLogger.LogWarning(
                     "Verification cancellation could not access the session. Reason: {0}",
                     sessionException.Message);
+
+                HandleUnavailableSession();
             }
             catch (CommunicationException communicationException)
             {
@@ -325,7 +380,17 @@ namespace Backgammon.Client.Views.Pages
 
         private void NavigateBack()
         {
-            if (_verificationPurpose == VerificationPurpose.PasswordChange)
+            if (!IsLoaded)
+            {
+                return;
+            }
+
+            if (_isSessionUnavailable)
+            {
+                NavigationService.Navigated += OnSessionUnavailableNavigationCompleted;
+                NavigationService.Navigate(new Login());
+            }
+            else if (_verificationPurpose == VerificationPurpose.PasswordChange)
             {
                 NavigationService.Navigate(new ChangePassword());
             }
@@ -388,7 +453,16 @@ namespace Backgammon.Client.Views.Pages
                 ApplicationLogger.LogWarning("Authentication was rejected. Code: {0}",
                     authenticationException.Detail.ErrorCode);
 
-                ShowVerificationError(authenticationException.Detail.ErrorCode);
+                ShowAuthenticationError(authenticationException.Detail.ErrorCode);
+            }
+            catch (NullReferenceException sessionException)
+            {
+                ApplicationLogger.LogWarning(
+                    "Verification could not access the player session. Reason: {0}",
+                    sessionException.Message);
+
+                HandleUnavailableSession();
+                NavigateBack();
             }
             catch (CommunicationException communicationException)
             {
@@ -418,6 +492,11 @@ namespace Backgammon.Client.Views.Pages
 
         private void ShowVerificationUnavailableMessage()
         {
+            if (!IsLoaded || _isSessionUnavailable)
+            {
+                return;
+            }
+
             var dialog = new AccountDialog(
                 Properties.Resources.TextBlock_VerificationErrorTitle,
                 Properties.Resources.TextBlock_VerificationUnavailableMessage);
@@ -503,6 +582,11 @@ namespace Backgammon.Client.Views.Pages
 
         private void ShowVerificationError(string errorCode)
         {
+            if (!IsLoaded || _isSessionUnavailable)
+            {
+                return;
+            }
+
             string message = GetVerificationErrorMessage(errorCode);
 
             var dialog = new AccountDialog(
@@ -511,6 +595,56 @@ namespace Backgammon.Client.Views.Pages
 
             Window owner = Window.GetWindow(this);
             dialog.ShowOver(owner);
+        }
+
+        private void HandleUnavailableSession()
+        {
+            if (!IsLoaded || _isSessionUnavailable)
+            {
+                return;
+            }
+
+            _isSessionUnavailable = true;
+            _resendTimer.Stop();
+            PlayerSessionContext.ClearSession();
+
+            var dialog = new AccountDialog(
+                Properties.Resources.Title_SessionError,
+                Properties.Resources.TextBlock_VerificationSessionUnavailableMessage);
+
+            Window owner = Window.GetWindow(this);
+            dialog.ShowOver(owner);
+        }
+
+        private void ShowAuthenticationError(string errorCode)
+        {
+            if (!IsLoaded)
+            {
+                return;
+            }
+
+            if (errorCode == "SessionExpired")
+            {
+                HandleUnavailableSession();
+                NavigateBack();
+            }
+            else
+            {
+                ShowVerificationError(errorCode);
+            }
+        }
+
+        private void OnSessionUnavailableNavigationCompleted(object sender, NavigationEventArgs navigationArguments)
+        {
+            var navigationFrame = (Frame)sender;
+            NavigationService pageNavigation = navigationFrame.NavigationService;
+
+            pageNavigation.Navigated -= OnSessionUnavailableNavigationCompleted;
+
+            while (pageNavigation.CanGoBack)
+            {
+                pageNavigation.RemoveBackEntry();
+            }
         }
     }
 }

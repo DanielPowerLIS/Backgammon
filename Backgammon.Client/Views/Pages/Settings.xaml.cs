@@ -25,6 +25,11 @@ namespace Backgammon.Client.Views.Pages
             NavigationService.Navigate(new Language());
         }
 
+        private void OnChangePasswordClick(object sender, RoutedEventArgs e)
+        {
+            NavigationService.Navigate(new ChangePassword());
+        }
+
         private void OnPageLoaded(object sender, RoutedEventArgs e)
         {
             if (DesignerProperties.GetIsInDesignMode(this))

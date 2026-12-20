@@ -27,6 +27,9 @@ namespace Backgammon.Server.Services.Manager
         private static readonly ConcurrentDictionary<int, VerificationAccountState> AccountStates =
             new ConcurrentDictionary<int, VerificationAccountState>();
 
+        private static readonly ConcurrentDictionary<string, VerificationAccountState> RegistrationStates =
+             new ConcurrentDictionary<string, VerificationAccountState>(StringComparer.OrdinalIgnoreCase);
+
         private readonly HashService _hashService;
 
         public VerificationManager()
@@ -37,7 +40,7 @@ namespace Backgammon.Server.Services.Manager
         public int VerifyRequest(string requestId, string code)
         {
             VerificationRequest request = GetSavedRequest(requestId);
-            VerificationAccountState accountState = GetAccountState(request.AccountId);
+            VerificationAccountState accountState = GetRequestState(request);
 
             lock (accountState.Gate)
             {
@@ -69,10 +72,18 @@ namespace Backgammon.Server.Services.Manager
             return verificationRequest;
         }
 
+        public VerificationRequest GetRegistrationRequestForResend(string requestId)
+        {
+            VerificationRequest verificationRequest = GetRequestForOperation(
+                requestId, VerificationPurpose.Registration, string.Empty);
+
+            return verificationRequest;
+        }
+
         public VerificationRequest PrepareReplacement(string requestId, string code)
         {
             VerificationRequest currentRequest = GetSavedRequest(requestId);
-            VerificationAccountState accountState = GetAccountState(currentRequest.AccountId);
+            VerificationAccountState accountState = GetRequestState(currentRequest);
 
             lock (accountState.Gate)
             {
@@ -98,7 +109,7 @@ namespace Backgammon.Server.Services.Manager
             string previousRequestId, string replacementRequestId)
         {
             VerificationRequest previousRequest = GetSavedRequest(previousRequestId);
-            VerificationAccountState accountState = GetAccountState(previousRequest.AccountId);
+            VerificationAccountState accountState = GetRequestState(previousRequest);
 
             lock (accountState.Gate)
             {
@@ -130,16 +141,32 @@ namespace Backgammon.Server.Services.Manager
 
         public void DiscardRequest(string requestId)
         {
-            VerificationRequest request = GetSavedRequest(requestId);
-            VerificationAccountState accountState = GetAccountState(request.AccountId);
+            if (string.IsNullOrWhiteSpace(requestId))
+            {
+                return;
+            }
 
-            lock (accountState.Gate)
+            VerificationRequest request;
+
+            if (!PendingRequests.TryGetValue(requestId, out request))
+            {
+                return;
+            }
+
+            VerificationAccountState requestState = GetRequestState(request);
+
+            lock (requestState.Gate)
             {
                 RemoveRequest(requestId);
 
-                if (accountState.ReplacementRequestId == requestId)
+                if (requestState.CurrentRequestId == requestId)
                 {
-                    accountState.ReplacementRequestId = string.Empty;
+                    requestState.CurrentRequestId = string.Empty;
+                }
+
+                if (requestState.ReplacementRequestId == requestId)
+                {
+                    requestState.ReplacementRequestId = string.Empty;
                 }
             }
         }
@@ -152,6 +179,11 @@ namespace Backgammon.Server.Services.Manager
         public void CancelPasswordChangeRequest(string requestId, string sessionId)
         {
             CancelRequest(requestId, VerificationPurpose.PasswordChange, sessionId);
+        }
+
+        public void CancelRegistrationRequest(string requestId)
+        {
+            CancelRequest(requestId, VerificationPurpose.Registration, string.Empty);
         }
 
         public VerificationRequest CreateRequest(int accountId, string code)
@@ -204,11 +236,47 @@ namespace Backgammon.Server.Services.Manager
             }
         }
 
+        public VerificationRequest CreateRegistrationRequest(
+            RegistrationContext registrationContext, string verificationCode)
+        {
+            ValidateRegistrationContext(registrationContext);
+
+            if (string.IsNullOrWhiteSpace(verificationCode))
+            {
+                throw new ArgumentException(
+                    "The verification code is required.", nameof(verificationCode));
+            }
+
+            VerificationRequest pendingRequest = BuildRequest(0, verificationCode);
+
+            pendingRequest.Purpose = VerificationPurpose.Registration;
+            pendingRequest.RegistrationContext = CopyRegistrationContext(
+                registrationContext);
+
+            VerificationAccountState registrationState = GetRequestState(pendingRequest);
+            VerificationRequest requestCopy;
+
+            lock (registrationState.Gate)
+            {
+                ValidateResendInterval(registrationState);
+
+                SaveRequest(pendingRequest);
+                RemovePreviousRequest(registrationState);
+
+                registrationState.CurrentRequestId = pendingRequest.RequestId;
+                registrationState.LastEmailSentUtc = DateTime.UtcNow;
+
+                requestCopy = CopyRequest(pendingRequest);
+            }
+
+            return requestCopy;
+        }
+
         public VerificationRequest VerifyPasswordChangeRequest(
             string requestId, string code, string sessionId)
         {
             VerificationRequest request = GetSavedRequest(requestId);
-            VerificationAccountState accountState = GetAccountState(request.AccountId);
+            VerificationAccountState accountState = GetRequestState(request);
 
             lock (accountState.Gate)
             {
@@ -225,11 +293,34 @@ namespace Backgammon.Server.Services.Manager
             }
         }
 
+        public RegistrationContext VerifyRegistrationRequest(string requestId, string code)
+        {
+            VerificationRequest request = GetSavedRequest(requestId);
+            VerificationAccountState registrationState = GetRequestState(request);
+            RegistrationContext verifiedContext;
+
+            lock (registrationState.Gate)
+            {
+                VerificationRequest currentRequest = GetSavedRequest(requestId);
+
+                ValidateCurrentRequest(registrationState, currentRequest);
+                ValidateRequestPurpose(currentRequest, VerificationPurpose.Registration);
+                ValidateCode(currentRequest, code);
+
+                verifiedContext = CopyRegistrationContext(
+                    currentRequest.RegistrationContext);
+
+                CompleteVerification(currentRequest, registrationState);
+            }
+
+            return verifiedContext;
+        }
+
         private void CancelRequest(
             string requestId, VerificationPurpose expectedPurpose, string sessionId)
         {
             VerificationRequest request = GetSavedRequest(requestId);
-            VerificationAccountState accountState = GetAccountState(request.AccountId);
+            VerificationAccountState accountState = GetRequestState(request);
 
             lock (accountState.Gate)
             {
@@ -247,7 +338,7 @@ namespace Backgammon.Server.Services.Manager
             if (request.ExpiresAtUtc <= DateTime.UtcNow)
             {
                 RemoveRequest(request.RequestId);
-                VerificationAccountState accountState = GetAccountState(request.AccountId);
+                VerificationAccountState accountState = GetRequestState(request);
 
                 if (accountState.CurrentRequestId == request.RequestId)
                 {
@@ -284,7 +375,7 @@ namespace Backgammon.Server.Services.Manager
             if (request.RemainingAttempts <= 0)
             {
                 RemoveRequest(request.RequestId);
-                VerificationAccountState accountState = GetAccountState(request.AccountId);
+                VerificationAccountState accountState = GetRequestState(request);
 
                 if (accountState.CurrentRequestId == request.RequestId)
                 {
@@ -316,6 +407,36 @@ namespace Backgammon.Server.Services.Manager
                 new VerificationAccountState());
 
             return accountState;
+        }
+
+        private VerificationAccountState GetRequestState(VerificationRequest request)
+        {
+            VerificationAccountState requestState;
+
+            if (request.Purpose == VerificationPurpose.Registration)
+            {
+                RegistrationContext registrationContext = request.RegistrationContext;
+
+                if (registrationContext == null ||
+                    string.IsNullOrWhiteSpace(registrationContext.Email))
+                {
+                    ApplicationLogger.LogWarning(
+                        "The registration verification request has no email context.");
+
+                    throw CreateVerificationFault(ErrorCodes.InvalidRequest);
+                }
+
+                string emailAddress = registrationContext.Email.Trim();
+
+                requestState = RegistrationStates.GetOrAdd(
+                    emailAddress, new VerificationAccountState());
+            }
+            else
+            {
+                requestState = GetAccountState(request.AccountId);
+            }
+
+            return requestState;
         }
 
         private void ValidateCurrentRequest(
@@ -429,12 +550,36 @@ namespace Backgammon.Server.Services.Manager
             return faultException;
         }
 
-        private void CopyRequestContext( VerificationRequest sourceRequest, VerificationRequest targetRequest)
+        private void CopyRequestContext(
+           VerificationRequest sourceRequest, VerificationRequest targetRequest)
         {
             targetRequest.Purpose = sourceRequest.Purpose;
             targetRequest.SessionId = sourceRequest.SessionId;
             targetRequest.ExpectedPasswordHash = sourceRequest.ExpectedPasswordHash;
             targetRequest.NewPasswordHash = sourceRequest.NewPasswordHash;
+
+            targetRequest.RegistrationContext = CopyRegistrationContext(
+                sourceRequest.RegistrationContext);
+        }
+
+        private RegistrationContext CopyRegistrationContext(RegistrationContext sourceContext)
+        {
+            RegistrationContext contextCopy = null;
+
+            if (sourceContext != null)
+            {
+                contextCopy = new RegistrationContext
+                {
+                    Email = sourceContext.Email,
+                    Username = sourceContext.Username,
+                    Name = sourceContext.Name,
+                    PaternalSurname = sourceContext.PaternalSurname,
+                    MaternalSurname = sourceContext.MaternalSurname,
+                    PasswordHash = sourceContext.PasswordHash
+                };
+            }
+
+            return contextCopy;
         }
 
         private void ValidatePasswordChangeContext(VerificationRequest passwordChangeRequest)
@@ -448,6 +593,22 @@ namespace Backgammon.Server.Services.Manager
                 throw new ArgumentException(
                     "The password change context is incomplete.",
                     nameof(passwordChangeRequest));
+            }
+        }
+
+        private void ValidateRegistrationContext(RegistrationContext registrationContext)
+        {
+            if (registrationContext == null ||
+                string.IsNullOrWhiteSpace(registrationContext.Email) ||
+                string.IsNullOrWhiteSpace(registrationContext.Username) ||
+                string.IsNullOrWhiteSpace(registrationContext.Name) ||
+                string.IsNullOrWhiteSpace(registrationContext.PaternalSurname) ||
+                string.IsNullOrWhiteSpace(registrationContext.MaternalSurname) ||
+                string.IsNullOrWhiteSpace(registrationContext.PasswordHash))
+            {
+                throw new ArgumentException(
+                    "The registration context is incomplete.",
+                    nameof(registrationContext));
             }
         }
 
@@ -505,7 +666,7 @@ namespace Backgammon.Server.Services.Manager
             string requestId, VerificationPurpose expectedPurpose, string sessionId)
         {
             VerificationRequest request = GetSavedRequest(requestId);
-            VerificationAccountState accountState = GetAccountState(request.AccountId);
+            VerificationAccountState accountState = GetRequestState(request);
 
             lock (accountState.Gate)
             {

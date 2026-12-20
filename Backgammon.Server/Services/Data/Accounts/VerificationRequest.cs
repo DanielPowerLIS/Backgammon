@@ -29,6 +29,8 @@ namespace Backgammon.Server.Services.Data.Accounts
 
         internal string NewPasswordHash { get; set; }
 
+        internal RegistrationContext RegistrationContext { get; set; }
+
         public VerificationRequest()
         {
             Queue = new Entrance();

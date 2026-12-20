@@ -890,4 +890,19 @@ c) Move four checkers 6 points each.
   <data name="TextBlock_PasswordChangeVerificationRequestNotFoundMessage" xml:space="preserve">
     <value>The request is no longer available. Return to Change password to start another one.</value>
   </data>
+  <data name="TextBlock_VerificationSessionUnavailableMessage" xml:space="preserve">
+    <value>Your session is no longer available. Sign in again to continue.</value>
+  </data>
+  <data name="TextBlock_PasswordMismatchMessage" xml:space="preserve">
+    <value>The new password and its confirmation do not match.</value>
+  </data>
+  <data name="TextBlock_PasswordUnchangedMessage" xml:space="preserve">
+    <value>The new password must be different from the current password.</value>
+  </data>
+  <data name="TextBlock_PasswordChangeUnavailableMessage" xml:space="preserve">
+    <value>The password change could not be requested. Please try again later.</value>
+  </data>
+  <data name="TextBlock_PasswordChangeAccountRequiredMessage" xml:space="preserve">
+    <value>Sign in with a registered account to change your password.</value>
+  </data>
 </root>
