@@ -655,6 +655,9 @@
     <None Include="Connected Services\ProfileReference\ProfileService32.xsd">
       <SubType>Designer</SubType>
     </None>
+    <None Include="Connected Services\RegistrationReference\Backgammon.Client.RegistrationReference.VerificationRequest.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
     <None Include="Connected Services\RegistrationReference\RegistrationService.wsdl" />
     <None Include="Connected Services\ChatReference\Reference.svcmap">
       <Generator>WCF Proxy Generator</Generator>
@@ -746,13 +749,13 @@
     <Content Include="log4net.config">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <None Include="Connected Services\RegistrationReference\RegistrationService3.xsd">
+    <None Include="Connected Services\RegistrationReference\RegistrationService.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\RegistrationReference\RegistrationService31.xsd">
+    <None Include="Connected Services\RegistrationReference\RegistrationService1.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\RegistrationReference\RegistrationService32.xsd">
+    <None Include="Connected Services\RegistrationReference\RegistrationService2.xsd">
       <SubType>Designer</SubType>
     </None>
     <None Include="packages.config" />

@@ -103,6 +103,8 @@ namespace Backgammon.Client.Views.Pages
             var verificationPage = new VerificationCode(
                 _passwordChangeController.RequestId, VerificationPurpose.PasswordChange);
 
+            IsEnabled = true;
+
             NavigationService.Navigate(verificationPage);
         }
 

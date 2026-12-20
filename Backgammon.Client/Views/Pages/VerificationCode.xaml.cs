@@ -14,6 +14,9 @@ using Backgammon.Client.Controllers.Verification;
 using Backgammon.Client.Settings.Logging;
 using Backgammon.Client.Views.Dialog;
 
+using RegistrationFault = Backgammon.Client.RegistrationReference.RegistrationFault;
+using RegistrationVerificationFault = Backgammon.Client.RegistrationReference.VerificationFault;
+
 namespace Backgammon.Client.Views.Pages
 {
     public partial class VerificationCode : Page
@@ -242,16 +245,19 @@ namespace Backgammon.Client.Views.Pages
         {
             try
             {
-                VerificationRequest request = await _verificationController.ResendVerificationAsync(_requestId);
+                string requestId =
+                    await _verificationController.ResendVerificationAsync(_requestId);
 
-                ApplyVerificationResend(request);
+                ApplyVerificationResend(requestId);
             }
             catch (FaultException<VerificationFault> verificationException)
             {
-                ApplicationLogger.LogWarning("Verification resend was rejected. Code: {0}",
-                    verificationException.Detail.ErrorCode);
-
-                ShowVerificationError(verificationException.Detail.ErrorCode);
+                HandleVerificationFault(verificationException.Detail.ErrorCode);
+                StartResendCooldown();
+            }
+            catch (FaultException<RegistrationVerificationFault> verificationException)
+            {
+                HandleVerificationFault(verificationException.Detail.ErrorCode);
                 StartResendCooldown();
             }
             catch (FaultException<AuthenticationFault> authenticationException)
@@ -260,6 +266,14 @@ namespace Backgammon.Client.Views.Pages
                     authenticationException.Detail.ErrorCode);
 
                 ShowAuthenticationError(authenticationException.Detail.ErrorCode);
+                ResetResendButton();
+            }
+            catch (FaultException<RegistrationFault> registrationException)
+            {
+                ApplicationLogger.LogWarning("Registration verification resend was rejected. Code: {0}",
+                    registrationException.Detail.ErrorCode);
+
+                ShowRegistrationError(registrationException.Detail.ErrorCode);
                 ResetResendButton();
             }
             catch (NullReferenceException sessionException)
@@ -272,30 +286,22 @@ namespace Backgammon.Client.Views.Pages
             }
             catch (CommunicationException communicationException)
             {
-                ApplicationLogger.LogError(communicationException,
-                    "A communication failure prevented verification code resend.");
-
-                ShowVerificationUnavailableMessage();
-                ResetResendButton();
+                HandleResendFailure(communicationException);
             }
             catch (TimeoutException timeoutException)
             {
-                ApplicationLogger.LogError(timeoutException,
-                    "The verification resend request exceeded the time limit.");
-
-                ShowVerificationUnavailableMessage();
-                ResetResendButton();
+                HandleResendFailure(timeoutException);
             }
         }
 
-        private void ApplyVerificationResend(VerificationRequest verificationRequest)
+        private void ApplyVerificationResend(string requestId)
         {
             if (!IsLoaded || _isSessionUnavailable)
             {
                 return;
             }
 
-            _requestId = verificationRequest.RequestId;
+            _requestId = requestId;
             ClearCodeInputs();
             StartResendCooldown();
         }
@@ -347,6 +353,12 @@ namespace Backgammon.Client.Views.Pages
                     "Verification cancellation was rejected. Code: {0}",
                     verificationException.Detail.ErrorCode);
             }
+            catch (FaultException<RegistrationVerificationFault> verificationException)
+            {
+                ApplicationLogger.LogWarning(
+                    "Registration verification cancellation was rejected. Code: {0}",
+                    verificationException.Detail.ErrorCode);
+            }
             catch (FaultException<AuthenticationFault> authenticationException)
             {
                 ApplicationLogger.LogWarning(
@@ -385,10 +397,16 @@ namespace Backgammon.Client.Views.Pages
                 return;
             }
 
+            IsEnabled = true;
+
             if (_isSessionUnavailable)
             {
                 NavigationService.Navigated += OnSessionUnavailableNavigationCompleted;
                 NavigationService.Navigate(new Login());
+            }
+            else if (_verificationPurpose == VerificationPurpose.Registration)
+            {
+                NavigationService.Navigate(new AccountRegistration());
             }
             else if (_verificationPurpose == VerificationPurpose.PasswordChange)
             {
@@ -443,10 +461,11 @@ namespace Backgammon.Client.Views.Pages
             }
             catch (FaultException<VerificationFault> verificationException)
             {
-                ApplicationLogger.LogWarning("Verification was rejected. Code: {0}",
-                    verificationException.Detail.ErrorCode);
-
-                ShowVerificationError(verificationException.Detail.ErrorCode);
+                HandleVerificationFault(verificationException.Detail.ErrorCode);
+            }
+            catch (FaultException<RegistrationVerificationFault> verificationException)
+            {
+                HandleVerificationFault(verificationException.Detail.ErrorCode);
             }
             catch (FaultException<AuthenticationFault> authenticationException)
             {
@@ -454,6 +473,13 @@ namespace Backgammon.Client.Views.Pages
                     authenticationException.Detail.ErrorCode);
 
                 ShowAuthenticationError(authenticationException.Detail.ErrorCode);
+            }
+            catch (FaultException<RegistrationFault> registrationException)
+            {
+                ApplicationLogger.LogWarning("Registration was rejected. Code: {0}",
+                    registrationException.Detail.ErrorCode);
+
+                ShowRegistrationError(registrationException.Detail.ErrorCode);
             }
             catch (NullReferenceException sessionException)
             {
@@ -507,14 +533,20 @@ namespace Backgammon.Client.Views.Pages
 
         private void ShowSuccessfulVerification()
         {
-            string title = Properties.Resources.TextBlock_LoginSuccessTitle;
-            string message = Properties.Resources.TextBlock_LoginSuccessMessage;
-
-            if (_verificationPurpose == VerificationPurpose.PasswordChange)
+            if (!IsLoaded || _isSessionUnavailable)
             {
-                title = Properties.Resources.TextBlock_PasswordChangeSuccessTitle;
-                message = Properties.Resources.TextBlock_PasswordChangeSuccessMessage;
+                return;
             }
+
+            string title = GetVerificationMessage(
+                Properties.Resources.TextBlock_LoginSuccessTitle,
+                Properties.Resources.TextBlock_PasswordChangeSuccessTitle,
+                Properties.Resources.TextBlock_RegistrationSuccessTitle);
+
+            string message = GetVerificationMessage(
+                Properties.Resources.TextBlock_LoginSuccessMessage,
+                Properties.Resources.TextBlock_PasswordChangeSuccessMessage,
+                Properties.Resources.TextBlock_RegistrationSuccessMessage);
 
             _resendTimer.Stop();
 
@@ -524,7 +556,11 @@ namespace Backgammon.Client.Views.Pages
 
             IsEnabled = true;
 
-            if (_verificationPurpose == VerificationPurpose.PasswordChange)
+            if (_verificationPurpose == VerificationPurpose.Registration)
+            {
+                NavigationService.Navigate(new Login());
+            }
+            else if (_verificationPurpose == VerificationPurpose.PasswordChange)
             {
                 NavigationService.Navigate(new Settings());
             }
@@ -534,11 +570,16 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private string GetVerificationMessage(string signInMessage, string passwordChangeMessage)
+        private string GetVerificationMessage(
+            string signInMessage, string passwordChangeMessage, string registrationMessage)
         {
             string message = signInMessage;
 
-            if (_verificationPurpose == VerificationPurpose.PasswordChange)
+            if (_verificationPurpose == VerificationPurpose.Registration)
+            {
+                message = registrationMessage;
+            }
+            else if (_verificationPurpose == VerificationPurpose.PasswordChange)
             {
                 message = passwordChangeMessage;
             }
@@ -558,19 +599,22 @@ namespace Backgammon.Client.Views.Pages
                 case "RequestExpired":
                     message = GetVerificationMessage(
                         Properties.Resources.TextBlock_VerificationExpiredMessage,
-                        Properties.Resources.TextBlock_PasswordChangeVerificationExpiredMessage);
+                        Properties.Resources.TextBlock_PasswordChangeVerificationExpiredMessage,
+                        Properties.Resources.TextBlock_RegistrationVerificationExpiredMessage);
                     break;
                 case "AttemptsExhausted":
                     message = GetVerificationMessage(
                         Properties.Resources.TextBlock_VerificationAttemptsExhaustedMessage,
-                        Properties.Resources.TextBlock_PasswordChangeVerificationAttemptsExhaustedMessage);
+                        Properties.Resources.TextBlock_PasswordChangeVerificationAttemptsExhaustedMessage,
+                        Properties.Resources.TextBlock_RegistrationVerificationAttemptsExhaustedMessage);
                     break;
                 case "RequestNotFound":
                 case "InvalidRequest":
                 case "AccessDenied":
                     message = GetVerificationMessage(
                         Properties.Resources.TextBlock_VerificationRequestNotFoundMessage,
-                        Properties.Resources.TextBlock_PasswordChangeVerificationRequestNotFoundMessage);
+                        Properties.Resources.TextBlock_PasswordChangeVerificationRequestNotFoundMessage,
+                        Properties.Resources.TextBlock_RegistrationVerificationRequestNotFoundMessage);
                     break;
                 case "ResendTooSoon":
                     message = Properties.Resources.TextBlock_VerificationResendTooSoonMessage;
@@ -645,6 +689,54 @@ namespace Backgammon.Client.Views.Pages
             {
                 pageNavigation.RemoveBackEntry();
             }
+        }
+
+        private void HandleVerificationFault(string errorCode)
+        {
+            ApplicationLogger.LogWarning(
+                "Verification was rejected. Code: {0}", errorCode);
+
+            ShowVerificationError(errorCode);
+        }
+
+        private void ShowRegistrationError(string errorCode)
+        {
+            if (!IsLoaded || _isSessionUnavailable)
+            {
+                return;
+            }
+
+            string title = Properties.Resources.TextBlock_VerificationErrorTitle;
+            string message = Properties.Resources.TextBlock_VerificationUnavailableMessage;
+
+            switch (errorCode)
+            {
+                case "EmailAlreadyRegistered":
+                    title = Properties.Resources.TextBlock_EmailAlreadyUsedTitle;
+                    message = Properties.Resources.TextBlock_EmailAlreadyUsedMessage;
+                    break;
+                case "UsernameAlreadyTaken":
+                    title = Properties.Resources.TextBlock_UsernameAlreadyUsedTitle;
+                    message = Properties.Resources.TextBlock_UsernameAlreadyUsedMessage;
+                    break;
+                case "InvalidInput":
+                    title = Properties.Resources.TextBlock_RegistrationInvalidInputTitle;
+                    message = Properties.Resources.TextBlock_RegistrationInvalidInputMessage;
+                    break;
+            }
+
+            var dialog = new AccountDialog(title, message);
+            Window owner = Window.GetWindow(this);
+            dialog.ShowOver(owner);
+        }
+
+        private void HandleResendFailure(Exception resendException)
+        {
+            ApplicationLogger.LogError(resendException,
+                "The verification code resend could not be completed.");
+
+            ShowVerificationUnavailableMessage();
+            ResetResendButton();
         }
     }
 }

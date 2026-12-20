@@ -10,6 +10,7 @@ using Backgammon.Client.RegistrationReference;
 using Backgammon.Client.Settings.Logging;
 using Backgammon.Client.Views.Dialog;
 using Backgammon.Client.Controllers.Data;
+using Backgammon.Client.Controllers.Verification;
 
 using RegistrationAccount = Backgammon.Client.RegistrationReference.Account;
 
@@ -127,6 +128,13 @@ namespace Backgammon.Client.Views.Pages
                 IsEnabled = true;
                 ShowRegistrationFault(registrationException);
             }
+            catch (FaultException<VerificationFault> verificationException)
+            {
+                ApplicationLogger.LogWarning("Registration verification was rejected. Code: {0}",
+                    verificationException.Detail.ErrorCode);
+
+                ShowRegistrationVerificationError(verificationException.Detail.ErrorCode);
+            }
             catch (CommunicationException communicationException)
             {
                 ApplicationLogger.LogError(communicationException,
@@ -143,6 +151,26 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
+        private void ShowRegistrationVerificationError(string errorCode)
+        {
+            if (!IsLoaded)
+            {
+                return;
+            }
+
+            string message = Properties.Resources.TextBlock_VerificationUnavailableMessage;
+
+            if (errorCode == "ResendTooSoon")
+            {
+                message = Properties.Resources.TextBlock_VerificationResendTooSoonMessage;
+            }
+
+            IsEnabled = true;
+
+            ShowRegistrationError(
+                Properties.Resources.TextBlock_VerificationErrorTitle, message);
+        }
+
         private async Task SubmitRegistrationAsync()
         {
             RegistrationAccount accountInformation = BuildAccountInformation();
@@ -150,13 +178,25 @@ namespace Backgammon.Client.Views.Pages
             InputValidationResult validationResult =
                 await _registrationController.RegisterAccountAsync(accountInformation);
 
+            if (!IsLoaded)
+            {
+                return;
+            }
+
             if (!validationResult.IsValid)
             {
                 ShowLocalValidationError(validationResult);
                 return;
             }
 
-            ShowRegistrationSuccess();
+            passwordBoxPassword.Clear();
+
+            var verificationPage = new VerificationCode(
+                _registrationController.RequestId, VerificationPurpose.Registration);
+
+            IsEnabled = true;
+
+            NavigationService.Navigate(verificationPage);
         }
 
         private void ShowLocalValidationError(InputValidationResult validationResult)
@@ -226,15 +266,6 @@ namespace Backgammon.Client.Views.Pages
                 Properties.Resources.TextBlock_RegistrationConnectionErrorMessage);
         }
 
-        private void ShowRegistrationSuccess()
-        {
-            AccountDialog accountDialog = new AccountDialog(
-                Properties.Resources.TextBlock_RegistrationSuccessTitle,
-                Properties.Resources.TextBlock_RegistrationSuccessMessage);
-
-            accountDialog.ShowOver(Window.GetWindow(this));
-        }
-
         private void ShowRegistrationFault(FaultException<RegistrationFault> registrationException)
         {
             string errorCode = registrationException.Detail.ErrorCode;
@@ -252,7 +283,9 @@ namespace Backgammon.Client.Views.Pages
                 return;
             }
 
-            ShowSaveError();
+            ShowRegistrationError(
+                Properties.Resources.TextBlock_VerificationErrorTitle,
+                Properties.Resources.TextBlock_VerificationUnavailableMessage);
         }
 
         private bool ShowAvailabilityError(string errorCode)
@@ -278,13 +311,6 @@ namespace Backgammon.Client.Views.Pages
             }
 
             return false;
-        }
-
-        private void ShowSaveError()
-        {
-            ShowRegistrationError(
-                Properties.Resources.TextBlock_RegistrationSaveErrorTitle,
-                Properties.Resources.TextBlock_RegistrationSaveErrorMessage);
         }
 
         private void OnPasswordChanged(object sender, RoutedEventArgs e)

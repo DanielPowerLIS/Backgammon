@@ -905,4 +905,13 @@ c) Move four checkers 6 points each.
   <data name="TextBlock_PasswordChangeAccountRequiredMessage" xml:space="preserve">
     <value>Sign in with a registered account to change your password.</value>
   </data>
+  <data name="TextBlock_RegistrationVerificationExpiredMessage" xml:space="preserve">
+    <value>The code has expired. Return to registration to request another one.</value>
+  </data>
+  <data name="TextBlock_RegistrationVerificationAttemptsExhaustedMessage" xml:space="preserve">
+    <value>No attempts remain. Return to registration to request another code.</value>
+  </data>
+  <data name="TextBlock_RegistrationVerificationRequestNotFoundMessage" xml:space="preserve">
+    <value>The registration request is no longer available. Return to registration to start another request.</value>
+  </data>
 </root>

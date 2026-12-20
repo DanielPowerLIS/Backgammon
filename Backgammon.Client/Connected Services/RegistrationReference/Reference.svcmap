@@ -23,9 +23,9 @@
   </MetadataSources>
   <Metadata>
     <MetadataFile FileName="RegistrationService.wsdl" MetadataType="Wsdl" ID="62ed5a80-7f68-45b3-872b-08b0d850d7ee" SourceId="1" SourceUrl="http://localhost:9002/RegistrationService?wsdl" />
-    <MetadataFile FileName="RegistrationService3.xsd" MetadataType="Schema" ID="46b3627b-f72a-4eef-9eb3-302b4b9d20fa" SourceId="1" SourceUrl="http://26.186.19.19:9002/RegistrationService?xsd=xsd2" />
-    <MetadataFile FileName="RegistrationService31.xsd" MetadataType="Schema" ID="b955bb33-3627-4240-b771-a0b7606ce129" SourceId="1" SourceUrl="http://26.186.19.19:9002/RegistrationService?xsd=xsd0" />
-    <MetadataFile FileName="RegistrationService32.xsd" MetadataType="Schema" ID="3bcc31c8-b83d-4c93-b39b-a4d5fa09dac5" SourceId="1" SourceUrl="http://26.186.19.19:9002/RegistrationService?xsd=xsd1" />
+    <MetadataFile FileName="RegistrationService.xsd" MetadataType="Schema" ID="b5e0efdb-c303-4c36-879c-e8debf161ca5" SourceId="1" SourceUrl="http://localhost:9002/RegistrationService?xsd=xsd2" />
+    <MetadataFile FileName="RegistrationService1.xsd" MetadataType="Schema" ID="a97d9747-efdf-4dba-aa99-58a61d0d37e3" SourceId="1" SourceUrl="http://localhost:9002/RegistrationService?xsd=xsd0" />
+    <MetadataFile FileName="RegistrationService2.xsd" MetadataType="Schema" ID="0ecdd5ac-7e6d-49f3-87b0-5462c9904ebf" SourceId="1" SourceUrl="http://localhost:9002/RegistrationService?xsd=xsd1" />
   </Metadata>
   <Extensions>
     <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />
