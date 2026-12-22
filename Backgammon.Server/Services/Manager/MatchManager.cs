@@ -139,6 +139,39 @@ namespace Backgammon.Server.Services.Manager
             return matchCopy;
         }
 
+        public static MatchSession FindActiveMatch(int playerId)
+        {
+            MatchSession activeMatchCopy = null;
+
+            foreach (ActiveMatch activeMatch in ActiveMatches.Values)
+            {
+                lock (activeMatch.Queue)
+                {
+                    MatchSession matchSession = activeMatch.Session;
+                    bool belongsToMatch = matchSession.PlayerHostId == playerId ||
+                        matchSession.PlayerGuestId == playerId;
+
+                    if (belongsToMatch)
+                    {
+                        activeMatch.Clock.UpdateState();
+                        CompleteExpiredMatch(activeMatch);
+
+                        if (activeMatch.State.Phase != MatchPhase.Finished)
+                        {
+                            activeMatchCopy = CopyMatch(matchSession);
+                        }
+                    }
+                }
+
+                if (activeMatchCopy != null)
+                {
+                    break;
+                }
+            }
+
+            return activeMatchCopy;
+        }
+
         public static MatchState GetMatchState(int PlayerId, string roomId, string matchId)
         {
             if (string.IsNullOrWhiteSpace(roomId) || string.IsNullOrWhiteSpace(matchId))

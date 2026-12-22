@@ -123,6 +123,9 @@
   <data name="Button_Play" xml:space="preserve">
     <value>Jugar</value>
   </data>
+  <data name="Button_ContinueMatch" xml:space="preserve">
+    <value>Continuar partida</value>
+  </data>
   <data name="Button_SignIn" xml:space="preserve">
     <value>Iniciar sesión</value>
   </data>

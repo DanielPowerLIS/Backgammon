@@ -168,6 +168,13 @@ namespace Backgammon.Client.MatchReference {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IMatchService/JoinMatch", ReplyAction="http://tempuri.org/IMatchService/JoinMatchResponse")]
         System.Threading.Tasks.Task<Backgammon.Client.MatchReference.MatchSession> JoinMatchAsync(string sessionId, string roomId, string matchId);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IMatchService/FindActiveMatch", ReplyAction="http://tempuri.org/IMatchService/FindActiveMatchResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.MatchReference.MatchFault), Action="http://tempuri.org/IMatchService/FindActiveMatchMatchFaultFault", Name="MatchFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Match")]
+        Backgammon.Client.MatchReference.MatchSession FindActiveMatch(string sessionId);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IMatchService/FindActiveMatch", ReplyAction="http://tempuri.org/IMatchService/FindActiveMatchResponse")]
+        System.Threading.Tasks.Task<Backgammon.Client.MatchReference.MatchSession> FindActiveMatchAsync(string sessionId);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -211,6 +218,14 @@ namespace Backgammon.Client.MatchReference {
         
         public System.Threading.Tasks.Task<Backgammon.Client.MatchReference.MatchSession> JoinMatchAsync(string sessionId, string roomId, string matchId) {
             return base.Channel.JoinMatchAsync(sessionId, roomId, matchId);
+        }
+        
+        public Backgammon.Client.MatchReference.MatchSession FindActiveMatch(string sessionId) {
+            return base.Channel.FindActiveMatch(sessionId);
+        }
+        
+        public System.Threading.Tasks.Task<Backgammon.Client.MatchReference.MatchSession> FindActiveMatchAsync(string sessionId) {
+            return base.Channel.FindActiveMatchAsync(sessionId);
         }
     }
 }

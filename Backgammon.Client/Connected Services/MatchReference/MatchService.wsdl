@@ -10,9 +10,9 @@
   </wsp:Policy>
   <wsdl:types>
     <xsd:schema targetNamespace="http://tempuri.org/Imports">
-      <xsd:import schemaLocation="http://26.186.19.19:9002/MatchService?xsd=xsd0" namespace="http://tempuri.org/" />
-      <xsd:import schemaLocation="http://26.186.19.19:9002/MatchService?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Match" />
-      <xsd:import schemaLocation="http://26.186.19.19:9002/MatchService?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+      <xsd:import schemaLocation="http://localhost:9002/MatchService?xsd=xsd0" namespace="http://tempuri.org/" />
+      <xsd:import schemaLocation="http://localhost:9002/MatchService?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Match" />
+      <xsd:import schemaLocation="http://localhost:9002/MatchService?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
     </xsd:schema>
   </wsdl:types>
   <wsdl:message name="IMatchService_StartMatch_InputMessage">
@@ -33,6 +33,15 @@
   <wsdl:message name="IMatchService_JoinMatch_MatchFaultFault_FaultMessage">
     <wsdl:part xmlns:q2="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Match" name="detail" element="q2:MatchFault" />
   </wsdl:message>
+  <wsdl:message name="IMatchService_FindActiveMatch_InputMessage">
+    <wsdl:part name="parameters" element="tns:FindActiveMatch" />
+  </wsdl:message>
+  <wsdl:message name="IMatchService_FindActiveMatch_OutputMessage">
+    <wsdl:part name="parameters" element="tns:FindActiveMatchResponse" />
+  </wsdl:message>
+  <wsdl:message name="IMatchService_FindActiveMatch_MatchFaultFault_FaultMessage">
+    <wsdl:part xmlns:q3="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Match" name="detail" element="q3:MatchFault" />
+  </wsdl:message>
   <wsdl:portType name="IMatchService">
     <wsdl:operation name="StartMatch">
       <wsdl:input wsaw:Action="http://tempuri.org/IMatchService/StartMatch" message="tns:IMatchService_StartMatch_InputMessage" />
@@ -43,6 +52,11 @@
       <wsdl:input wsaw:Action="http://tempuri.org/IMatchService/JoinMatch" message="tns:IMatchService_JoinMatch_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/IMatchService/JoinMatchResponse" message="tns:IMatchService_JoinMatch_OutputMessage" />
       <wsdl:fault wsaw:Action="http://tempuri.org/IMatchService/JoinMatchMatchFaultFault" name="MatchFaultFault" message="tns:IMatchService_JoinMatch_MatchFaultFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="FindActiveMatch">
+      <wsdl:input wsaw:Action="http://tempuri.org/IMatchService/FindActiveMatch" message="tns:IMatchService_FindActiveMatch_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IMatchService/FindActiveMatchResponse" message="tns:IMatchService_FindActiveMatch_OutputMessage" />
+      <wsdl:fault wsaw:Action="http://tempuri.org/IMatchService/FindActiveMatchMatchFaultFault" name="MatchFaultFault" message="tns:IMatchService_FindActiveMatch_MatchFaultFault_FaultMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="NetTcpBinding_IMatchService" type="tns:IMatchService">
@@ -72,12 +86,24 @@
         <soap12:fault use="literal" name="MatchFaultFault" namespace="" />
       </wsdl:fault>
     </wsdl:operation>
+    <wsdl:operation name="FindActiveMatch">
+      <soap12:operation soapAction="http://tempuri.org/IMatchService/FindActiveMatch" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="MatchFaultFault">
+        <soap12:fault use="literal" name="MatchFaultFault" namespace="" />
+      </wsdl:fault>
+    </wsdl:operation>
   </wsdl:binding>
   <wsdl:service name="MatchService">
     <wsdl:port name="NetTcpBinding_IMatchService" binding="tns:NetTcpBinding_IMatchService">
-      <soap12:address location="net.tcp://26.186.19.19:9001/MatchService" />
+      <soap12:address location="net.tcp://localhost:9001/MatchService" />
       <wsa10:EndpointReference>
-        <wsa10:Address>net.tcp://26.186.19.19:9001/MatchService</wsa10:Address>
+        <wsa10:Address>net.tcp://localhost:9001/MatchService</wsa10:Address>
       </wsa10:EndpointReference>
     </wsdl:port>
   </wsdl:service>

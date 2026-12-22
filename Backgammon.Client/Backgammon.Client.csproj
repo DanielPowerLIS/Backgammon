@@ -609,14 +609,14 @@
     <None Include="Connected Services\MatchReference\Backgammon.Client.MatchReference.MatchSession.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Connected Services\MatchReference\MatchService1.wsdl" />
-    <None Include="Connected Services\MatchReference\MatchService3.xsd">
+    <None Include="Connected Services\MatchReference\MatchService.wsdl" />
+    <None Include="Connected Services\MatchReference\MatchService.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\MatchReference\MatchService31.xsd">
+    <None Include="Connected Services\MatchReference\MatchService1.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\MatchReference\MatchService32.xsd">
+    <None Include="Connected Services\MatchReference\MatchService2.xsd">
       <SubType>Designer</SubType>
     </None>
     <None Include="Connected Services\PreinitiationReference\Backgammon.Client.PreinitiationReference.Lobby.datasource">
@@ -745,7 +745,7 @@
     <None Include="Connected Services\ChatReference\ChatService1.disco" />
     <None Include="Connected Services\GameReference\GameService1.disco" />
     <None Include="Connected Services\GuestAccessReference\GuestAccessService1.disco" />
-    <None Include="Connected Services\MatchReference\MatchService1.disco" />
+    <None Include="Connected Services\MatchReference\MatchService.disco" />
     <Content Include="log4net.config">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
