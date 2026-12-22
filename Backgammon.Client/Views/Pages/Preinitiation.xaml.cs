@@ -11,13 +11,13 @@ using Backgammon.Client.Controllers.Data;
 using Backgammon.Client.PreinitiationReference;
 using Backgammon.Client.Settings.Logging;
 using Backgammon.Client.Views.Models;
+using Backgammon.Client.Controllers;
 
 namespace Backgammon.Client.Views.Pages
 {
     public partial class Preinitiation : Page
     {
         private readonly PreinitiationController _preinitiationController;
-        private static readonly string PlayerKickedErrorCode = "PlayerKicked";
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(Preinitiation));
 
@@ -112,7 +112,7 @@ namespace Backgammon.Client.Views.Pages
                     "Lobby join request was rejected with code {0}.",
                     errorCode);
 
-                if (errorCode == PlayerKickedErrorCode)
+                if (errorCode == ErrorCodes.PlayerKicked)
                 {
                     ShowKickedJoinMessage();
                 }

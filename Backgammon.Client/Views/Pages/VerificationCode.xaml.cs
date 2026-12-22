@@ -13,6 +13,7 @@ using Backgammon.Client.Controllers.Data;
 using Backgammon.Client.Controllers.Verification;
 using Backgammon.Client.Settings.Logging;
 using Backgammon.Client.Views.Dialog;
+using Backgammon.Client.Controllers;
 
 using RegistrationFault = Backgammon.Client.RegistrationReference.RegistrationFault;
 using RegistrationVerificationFault = Backgammon.Client.RegistrationReference.VerificationFault;
@@ -365,7 +366,7 @@ namespace Backgammon.Client.Views.Pages
                     "Authentication rejected verification cancellation. Code: {0}",
                     authenticationException.Detail.ErrorCode);
 
-                if (authenticationException.Detail.ErrorCode == "SessionExpired")
+                if (authenticationException.Detail.ErrorCode == ErrorCodes.SessionExpired)
                 {
                     HandleUnavailableSession();
                 }
@@ -593,30 +594,30 @@ namespace Backgammon.Client.Views.Pages
 
             switch (errorCode)
             {
-                case "InvalidCode":
+                case ErrorCodes.InvalidCode:
                     message = Properties.Resources.TextBlock_VerificationInvalidCodeMessage;
                     break;
-                case "RequestExpired":
+                case ErrorCodes.RequestExpired:
                     message = GetVerificationMessage(
                         Properties.Resources.TextBlock_VerificationExpiredMessage,
                         Properties.Resources.TextBlock_PasswordChangeVerificationExpiredMessage,
                         Properties.Resources.TextBlock_RegistrationVerificationExpiredMessage);
                     break;
-                case "AttemptsExhausted":
+                case ErrorCodes.AttemptsExhausted:
                     message = GetVerificationMessage(
                         Properties.Resources.TextBlock_VerificationAttemptsExhaustedMessage,
                         Properties.Resources.TextBlock_PasswordChangeVerificationAttemptsExhaustedMessage,
                         Properties.Resources.TextBlock_RegistrationVerificationAttemptsExhaustedMessage);
                     break;
-                case "RequestNotFound":
-                case "InvalidRequest":
-                case "AccessDenied":
+                case ErrorCodes.RequestNotFound:
+                case ErrorCodes.InvalidRequest:
+                case ErrorCodes.AccessDenied:
                     message = GetVerificationMessage(
                         Properties.Resources.TextBlock_VerificationRequestNotFoundMessage,
                         Properties.Resources.TextBlock_PasswordChangeVerificationRequestNotFoundMessage,
                         Properties.Resources.TextBlock_RegistrationVerificationRequestNotFoundMessage);
                     break;
-                case "ResendTooSoon":
+                case ErrorCodes.ResendTooSoon:
                     message = Properties.Resources.TextBlock_VerificationResendTooSoonMessage;
                     break;
             }
@@ -667,7 +668,7 @@ namespace Backgammon.Client.Views.Pages
                 return;
             }
 
-            if (errorCode == "SessionExpired")
+            if (errorCode == ErrorCodes.SessionExpired)
             {
                 HandleUnavailableSession();
                 NavigateBack();
@@ -711,15 +712,15 @@ namespace Backgammon.Client.Views.Pages
 
             switch (errorCode)
             {
-                case "EmailAlreadyRegistered":
+                case ErrorCodes.EmailAlreadyRegistered:
                     title = Properties.Resources.TextBlock_EmailAlreadyUsedTitle;
                     message = Properties.Resources.TextBlock_EmailAlreadyUsedMessage;
                     break;
-                case "UsernameAlreadyTaken":
+                case ErrorCodes.UsernameAlreadyTaken:
                     title = Properties.Resources.TextBlock_UsernameAlreadyUsedTitle;
                     message = Properties.Resources.TextBlock_UsernameAlreadyUsedMessage;
                     break;
-                case "InvalidInput":
+                case ErrorCodes.InvalidInput:
                     title = Properties.Resources.TextBlock_RegistrationInvalidInputTitle;
                     message = Properties.Resources.TextBlock_RegistrationInvalidInputMessage;
                     break;

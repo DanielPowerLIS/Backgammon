@@ -70,7 +70,7 @@ namespace Backgammon.Client.Controllers.Authentication
             var validationResult = new InputValidationResult
             {
                 IsValid = false,
-                ErrorCode = "RequiredFields",
+                ErrorCode = ErrorCodes.RequiredFields,
                 FieldName = fieldName
             };
 

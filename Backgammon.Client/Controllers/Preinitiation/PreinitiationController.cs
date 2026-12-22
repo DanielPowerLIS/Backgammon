@@ -20,8 +20,6 @@ namespace Backgammon.Client.Controllers.Preinitiation
 
         private static readonly string AllowedRoomCodeCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
-        private static readonly string InvalidRoomCodeErrorCode = "InvalidRoomCode";
-
         public PreinitiationController()
         {
             _preinitiationCallback = new PreinitiationCallback();
@@ -92,7 +90,7 @@ namespace Backgammon.Client.Controllers.Preinitiation
 
             if (!isValid)
             {
-                validationResult.ErrorCode = InvalidRoomCodeErrorCode;
+                validationResult.ErrorCode = ErrorCodes.InvalidRoomCode;
                 validationResult.FieldName = nameof(CurrentLobby.RoomId);
             }
 
