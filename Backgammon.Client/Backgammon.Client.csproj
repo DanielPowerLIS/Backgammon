@@ -153,6 +153,7 @@
     <Compile Include="Controllers\Callbacks\PreinitiationCallback.cs" />
     <Compile Include="Controllers\Callbacks\ChatCallback.cs" />
     <Compile Include="Controllers\Chat\ChatController.cs" />
+    <Compile Include="Controllers\ErrorCodes.cs" />
     <Compile Include="Controllers\Friends\FriendController.cs" />
     <Compile Include="Controllers\Game\GameController.cs" />
     <Compile Include="Controllers\GuestAccess\GuestAccessController.cs" />

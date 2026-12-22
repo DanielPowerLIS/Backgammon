@@ -16,6 +16,7 @@ using Backgammon.Client.Views.Game.Controls;
 using Backgammon.Client.Controllers.Session;
 using Backgammon.Client.Views.Models;
 using Backgammon.Client.Views.Pages;
+using Backgammon.Client.Controllers;
 
 using GameMatchFault = Backgammon.Client.GameReference.MatchFault;
 using LobbyPage = Backgammon.Client.Views.Pages.Lobby;
@@ -1309,7 +1310,7 @@ namespace Backgammon.Client.Views.Game
                 dialog.Owner = Window.GetWindow(this);
                 dialog.ShowDialog();
 
-                if (errorCode == "SessionExpired")
+                if (errorCode == ErrorCodes.SessionExpired)
                 {
                     PlayerSessionContext.ClearSession();
                     NavigationService.Navigate(new Home());
