@@ -2419,5 +2419,22 @@ namespace Backgammon.Client.Properties {
                 return ResourceManager.GetString("Title_SocialLinkRemoval", resourceCulture);
             }
         }
+        public static string Message_Reconnecting {
+            get {
+                return ResourceManager.GetString("Message_Reconnecting", resourceCulture);
+            }
+        }
+
+        public static string Message_ReconnectRetry {
+            get {
+                return ResourceManager.GetString("Message_ReconnectRetry", resourceCulture);
+            }
+        }
+
+        public static string Message_MatchUnavailableAfterDisconnect {
+            get {
+                return ResourceManager.GetString("Message_MatchUnavailableAfterDisconnect", resourceCulture);
+            }
+        }
     }
 }

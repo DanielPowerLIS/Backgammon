@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ServiceModel;
 using System.Threading.Tasks;
+using System.Threading;
 
 using Backgammon.Client.Communication;
 using Backgammon.Client.Controllers.Callbacks;
@@ -14,7 +15,8 @@ namespace Backgammon.Client.Controllers.Game
 {
     internal class GameController
     {
-        private readonly GameClient _gameClient;
+        private GameClient _gameClient;
+        private readonly SemaphoreSlim _channelGate = new SemaphoreSlim(1, 1);
         private readonly GameCallback _gameCallback;
 
         private readonly string _roomId;
@@ -91,121 +93,188 @@ namespace Backgammon.Client.Controllers.Game
 
         public async Task LoadMatchStateAsync()
         {
-            string sessionId = PlayerSessionContext.GetSession().SessionId;
+            await _channelGate.WaitAsync();
+            try
+            {
+                string sessionId = PlayerSessionContext.GetSession().SessionId;
 
-            MatchState matchState = await _gameClient.GetMatchStateAsync(sessionId, _roomId, _matchId);
+                MatchState matchState = await _gameClient.GetMatchStateAsync(sessionId, _roomId, _matchId);
 
-            ApplyMatchState(matchState);
+                ApplyMatchState(matchState);
+            }
+            finally
+            {
+                _channelGate.Release();
+            }
         }
 
         public async Task LoadMatchPreparationAsync()
         {
-            string sessionId = PlayerSessionContext.GetSession().SessionId;
+            await _channelGate.WaitAsync();
+            try
+            {
+                string sessionId = PlayerSessionContext.GetSession().SessionId;
 
-            MatchPreparation preparation = await _gameClient.GetMatchPreparationAsync(sessionId, _roomId, _matchId);
+                MatchPreparation preparation = await _gameClient.GetMatchPreparationAsync(sessionId, _roomId, _matchId);
 
-            ApplyMatchPreparation(preparation);
+                ApplyMatchPreparation(preparation);
+            }
+            finally
+            {
+                _channelGate.Release();
+            }
         }
 
         public async Task RegisterPlayerReadyAsync()
         {
-            string sessionId = PlayerSessionContext.GetSession().SessionId;
+            await _channelGate.WaitAsync();
+            try
+            {
+                string sessionId = PlayerSessionContext.GetSession().SessionId;
 
-            MatchPreparation preparation = await _gameClient.RegisterPlayerReadyAsync(sessionId, _roomId, _matchId);
+                MatchPreparation preparation = await _gameClient.RegisterPlayerReadyAsync(sessionId, _roomId, _matchId);
 
-            ApplyMatchPreparation(preparation);
+                ApplyMatchPreparation(preparation);
+            }
+            finally
+            {
+                _channelGate.Release();
+            }
         }
 
         public async Task RollOpeningDieAsync(int roundNumber)
         {
-            string sessionId = PlayerSessionContext.GetSession().SessionId;
-
-            var playerRoll = new PlayerOpeningRoll
+            await _channelGate.WaitAsync();
+            try
             {
-                RoomId = _roomId,
-                MatchId = _matchId,
-                RoundNumber = roundNumber
-            };
+                string sessionId = PlayerSessionContext.GetSession().SessionId;
 
-            MatchPreparation preparation = await _gameClient.RollOpeningDieAsync(sessionId, playerRoll);
+                var playerRoll = new PlayerOpeningRoll
+                {
+                    RoomId = _roomId,
+                    MatchId = _matchId,
+                    RoundNumber = roundNumber
+                };
 
-            ApplyMatchPreparation(preparation);
+                MatchPreparation preparation = await _gameClient.RollOpeningDieAsync(sessionId, playerRoll);
+
+                ApplyMatchPreparation(preparation);
+            }
+            finally
+            {
+                _channelGate.Release();
+            }
         }
 
         public async Task RollDiceAsync()
         {
-            string sessionId = PlayerSessionContext.GetSession().SessionId;
-
-            MatchState currentState = CurrentState;
-
-            var playerRoll = new PlayerTurn
+            await _channelGate.WaitAsync();
+            try
             {
-                RoomId = _roomId,
-                MatchId = _matchId,
-                ExpectedVersion = currentState.Version
-            };
+                string sessionId = PlayerSessionContext.GetSession().SessionId;
 
-            MatchState matchState = await _gameClient.RollDiceAsync(sessionId, playerRoll);
+                MatchState currentState = CurrentState;
 
-            ApplyMatchState(matchState);
+                var playerRoll = new PlayerTurn
+                {
+                    RoomId = _roomId,
+                    MatchId = _matchId,
+                    ExpectedVersion = currentState.Version
+                };
+
+                MatchState matchState = await _gameClient.RollDiceAsync(sessionId, playerRoll);
+
+                ApplyMatchState(matchState);
+            }
+            finally
+            {
+                _channelGate.Release();
+            }
         }
 
         public async Task MoveCheckerAsync(CheckerMove selectedMove, long expectedVersion)
         {
-            if (selectedMove == null)
+            await _channelGate.WaitAsync();
+            try
             {
-                throw new ArgumentNullException(nameof(selectedMove));
+                if (selectedMove == null)
+                {
+                    throw new ArgumentNullException(nameof(selectedMove));
+                }
+
+                string sessionId = PlayerSessionContext.GetSession().SessionId;
+
+                var playerMove = new PlayerCheckerMove
+                {
+                    RoomId = _roomId,
+                    MatchId = _matchId,
+                    ExpectedVersion = expectedVersion,
+                    Move = selectedMove
+                };
+
+                MatchState matchState = await _gameClient.MoveCheckerAsync(sessionId, playerMove);
+
+                ApplyMatchState(matchState);
             }
-
-            string sessionId = PlayerSessionContext.GetSession().SessionId;
-
-            var playerMove = new PlayerCheckerMove
+            finally
             {
-                RoomId = _roomId,
-                MatchId = _matchId,
-                ExpectedVersion = expectedVersion,
-                Move = selectedMove
-            };
-
-            MatchState matchState = await _gameClient.MoveCheckerAsync(sessionId, playerMove);
-
-            ApplyMatchState(matchState);
+                _channelGate.Release();
+            }
         }
 
         public async Task UndoCheckerMoveAsync(long expectedVersion)
         {
-            string sessionId = PlayerSessionContext.GetSession().SessionId;
-
-            var playerTurn = new PlayerTurn
+            await _channelGate.WaitAsync();
+            try
             {
-                RoomId = _roomId,
-                MatchId = _matchId,
-                ExpectedVersion = expectedVersion
-            };
+                string sessionId = PlayerSessionContext.GetSession().SessionId;
 
-            MatchState matchState = await _gameClient.UndoCheckerMoveAsync(sessionId, playerTurn);
+                var playerTurn = new PlayerTurn
+                {
+                    RoomId = _roomId,
+                    MatchId = _matchId,
+                    ExpectedVersion = expectedVersion
+                };
 
-            ApplyMatchState(matchState);
+                MatchState matchState = await _gameClient.UndoCheckerMoveAsync(sessionId, playerTurn);
+
+                ApplyMatchState(matchState);
+            }
+            finally
+            {
+                _channelGate.Release();
+            }
         }
 
         public async Task ConfirmTurnAsync(long expectedVersion)
         {
-            string sessionId = PlayerSessionContext.GetSession().SessionId;
-
-            var playerTurn = new PlayerTurn
+            await _channelGate.WaitAsync();
+            try
             {
-                RoomId = _roomId,
-                MatchId = _matchId,
-                ExpectedVersion = expectedVersion
-            };
+                string sessionId = PlayerSessionContext.GetSession().SessionId;
 
-            MatchState matchState = await _gameClient.ConfirmTurnAsync(sessionId, playerTurn);
+                var playerTurn = new PlayerTurn
+                {
+                    RoomId = _roomId,
+                    MatchId = _matchId,
+                    ExpectedVersion = expectedVersion
+                };
 
-            ApplyMatchState(matchState);
+                MatchState matchState = await _gameClient.ConfirmTurnAsync(sessionId, playerTurn);
+
+                ApplyMatchState(matchState);
+            }
+            finally
+            {
+                _channelGate.Release();
+            }
         }
 
         public void CloseConnection()
         {
+            _channelGate.Wait();
+            try
+            {
             lock (_queue)
             {
                 if (_isClosed)
@@ -219,6 +288,91 @@ namespace Backgammon.Client.Controllers.Game
             _gameCallback.MatchStateUpdated -= ApplyMatchState;
             _gameCallback.MatchPreparationUpdated -= ApplyMatchPreparation;
             _gameClient.Close();
+            }
+            finally
+            {
+                _channelGate.Release();
+            }
+        }
+
+        public async Task<bool> CheckConnectionAsync()
+        {
+            bool acquired = await _channelGate.WaitAsync(0);
+            if (!acquired)
+            {
+                return false;
+            }
+
+            try
+            {
+                string sessionId = PlayerSessionContext.GetSession().SessionId;
+                MatchState state = await _gameClient.GetMatchStateAsync(sessionId, _roomId, _matchId);
+                ApplyMatchState(state);
+                return true;
+            }
+            finally
+            {
+                _channelGate.Release();
+            }
+        }
+
+        public async Task ReconnectAsync()
+        {
+            await _channelGate.WaitAsync();
+            try
+            {
+                lock (_queue)
+                {
+                    if (_isClosed)
+                    {
+                        throw new InvalidOperationException("The game connection is closed.");
+                    }
+                }
+
+                var replacement = new GameClient(new InstanceContext(_gameCallback));
+                bool installed = false;
+
+                try
+                {
+                    string sessionId = PlayerSessionContext.GetSession().SessionId;
+                    MatchState state = await replacement.GetMatchStateAsync(sessionId, _roomId, _matchId);
+                    MatchPreparation preparation = null;
+
+                    if (state.Phase != MatchPhase.Finished)
+                    {
+                        await replacement.RegisterPlayerReadyAsync(sessionId, _roomId, _matchId);
+                        state = await replacement.GetMatchStateAsync(sessionId, _roomId, _matchId);
+
+                        if (state.Phase != MatchPhase.Finished)
+                        {
+                            preparation = await replacement.GetMatchPreparationAsync(sessionId, _roomId, _matchId);
+                        }
+                    }
+
+                    GameClient previous = _gameClient;
+                    _gameClient = replacement;
+                    installed = true;
+
+                    ApplyMatchState(state);
+                    if (preparation != null)
+                    {
+                        ApplyMatchPreparation(preparation);
+                    }
+
+                    previous.Abort();
+                }
+                finally
+                {
+                    if (!installed)
+                    {
+                        replacement.Abort();
+                    }
+                }
+            }
+            finally
+            {
+                _channelGate.Release();
+            }
         }
 
         private void ApplyMatchState(MatchState matchState)

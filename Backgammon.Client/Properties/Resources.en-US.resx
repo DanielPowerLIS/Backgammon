@@ -914,4 +914,13 @@ c) Move four checkers 6 points each.
   <data name="TextBlock_RegistrationVerificationRequestNotFoundMessage" xml:space="preserve">
     <value>The registration request is no longer available. Return to registration to start another request.</value>
   </data>
+  <data name="Message_Reconnecting" xml:space="preserve">
+    <value>Connection lost. Trying to recover the match...</value>
+  </data>
+  <data name="Message_ReconnectRetry" xml:space="preserve">
+    <value>The connection could not be restored. Would you like to retry?</value>
+  </data>
+  <data name="Message_MatchUnavailableAfterDisconnect" xml:space="preserve">
+    <value>The session or match is no longer available.</value>
+  </data>
 </root>
