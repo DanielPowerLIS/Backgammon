@@ -4,6 +4,7 @@ using MailKit.Net.Smtp;
 using MailKit.Security;
 using MimeKit;
 using MimeKit.Text;
+using MailKit;
 
 namespace Backgammon.Server.SupportServices.Services
 {
