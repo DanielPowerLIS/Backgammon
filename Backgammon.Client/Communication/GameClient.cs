@@ -160,6 +160,14 @@ namespace Backgammon.Client.Communication
             }
         }
 
+        public void Abort()
+        {
+            if (_serviceClient.State != CommunicationState.Closed)
+            {
+                _serviceClient.Abort();
+            }
+        }
+
         private void AbortFaultedChannel()
         {
             if (_serviceClient.State == CommunicationState.Faulted)

@@ -4,6 +4,7 @@ using System;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using System.Windows.Threading;
 
 using Backgammon.Client.Controllers.Game;
 using Backgammon.Client.Views.Game.Models;
@@ -13,6 +14,8 @@ using Backgammon.Client.Views.Dialog;
 using Backgammon.Client.Settings.Logging;
 using Backgammon.Client.Views.Game.Controls;
 using Backgammon.Client.Controllers.Session;
+using Backgammon.Client.Views.Models;
+using Backgammon.Client.Views.Pages;
 
 using GameMatchFault = Backgammon.Client.GameReference.MatchFault;
 using LobbyPage = Backgammon.Client.Views.Pages.Lobby;
@@ -46,6 +49,10 @@ namespace Backgammon.Client.Views.Game
         private bool _isMovingChecker;
 
         private bool _isResultShown;
+        private readonly DispatcherTimer _connectionTimer = new DispatcherTimer();
+        private bool _isCheckingConnection;
+        private bool _isReconnecting;
+        private AccountDialog _reconnectingDialog;
 
         private MatchState _renderedState;
 
@@ -66,6 +73,8 @@ namespace Backgammon.Client.Views.Game
             }
 
             InitializeComponent();
+            _connectionTimer.Interval = TimeSpan.FromSeconds(5);
+            _connectionTimer.Tick += OnConnectionTimerTick;
 
             _lobbyPage = lobbyPage;
 
@@ -121,14 +130,14 @@ namespace Backgammon.Client.Views.Game
                 ApplicationLogger.LogError(communicationException,
                     "The match state could not be loaded.");
 
-                ShowGameLoadError(gameController);
+                await RecoverConnectionAsync(gameController);
             }
             catch (TimeoutException timeoutException)
             {
                 ApplicationLogger.LogError(timeoutException,
                     "Loading the match state exceeded the time limit.");
 
-                ShowGameLoadError(gameController);
+                await RecoverConnectionAsync(gameController);
             }
         }
 
@@ -163,10 +172,13 @@ namespace Backgammon.Client.Views.Game
 
             _isPlayerReady = true;
             RefreshPreparation();
+            _connectionTimer.Start();
         }
 
         private async void OnPageUnloaded(object sender, RoutedEventArgs routedEventArgs)
         {
+            _connectionTimer.Stop();
+            CloseReconnectingDialog();
             _isPlayerReady = false;
 
             matchClockControlGame.StopDisplay();
@@ -405,7 +417,7 @@ namespace Backgammon.Client.Views.Game
             GameController gameController = _gameController;
             DiceRollDialog diceDialog = _openingRollDialog;
 
-            if (gameController == null || diceDialog == null)
+            if (gameController == null || diceDialog == null || _isReconnecting)
             {
                 return;
             }
@@ -428,12 +440,14 @@ namespace Backgammon.Client.Views.Game
             catch (CommunicationException communicationException)
             {
                 ApplicationLogger.LogError(communicationException, "The opening roll could not be completed.");
-                ShowOpeningRollError(diceDialog);
+                CloseOpeningRollDialog();
+                await RecoverConnectionAsync(gameController);
             }
             catch (TimeoutException timeoutException)
             {
                 ApplicationLogger.LogError(timeoutException, "The opening roll exceeded the time limit.");
-                ShowOpeningRollError(diceDialog);
+                CloseOpeningRollDialog();
+                await RecoverConnectionAsync(gameController);
             }
         }
 
@@ -478,7 +492,7 @@ namespace Backgammon.Client.Views.Game
             }
 
             turnDiceControlGame.ApplyMatchState(matchState, isLocalTurn, playerColor);
-            turnDiceControlGame.IsEnabled = !_isMovingChecker;
+            turnDiceControlGame.IsEnabled = !_isMovingChecker && !_isReconnecting;
 
             textBlockTurnStatus.Visibility = Visibility.Collapsed;
 
@@ -500,7 +514,7 @@ namespace Backgammon.Client.Views.Game
         {
             GameController gameController = _gameController;
 
-            if (!IsLoaded || !_isStateLoaded || gameController == null)
+            if (!IsLoaded || !_isStateLoaded || gameController == null || _isReconnecting)
             {
                 return;
             }
@@ -521,13 +535,13 @@ namespace Backgammon.Client.Views.Game
             {
                 ApplicationLogger.LogError(communicationException, "The turn roll could not be completed.");
 
-                ShowTurnRollError(gameController);
+                await RecoverConnectionAsync(gameController);
             }
             catch (TimeoutException timeoutException)
             {
                 ApplicationLogger.LogError(timeoutException, "The turn roll exceeded the time limit.");
 
-                ShowTurnRollError(gameController);
+                await RecoverConnectionAsync(gameController);
             }
             finally
             {
@@ -619,7 +633,8 @@ namespace Backgammon.Client.Views.Game
         {
             bool canSelectMovement = false;
 
-            if (IsLoaded && _isStateLoaded && !_isMovingChecker && _renderedState != null)
+            if (IsLoaded && _isStateLoaded && !_isMovingChecker && !_isReconnecting &&
+                _renderedState != null)
             {
                 int playerId = PlayerSessionContext.GetSession().PlayerId;
 
@@ -711,8 +726,8 @@ namespace Backgammon.Client.Views.Game
         {
             _isMovingChecker = isMoving;
 
-            boardControlGame.IsEnabled = !isMoving;
-            turnDiceControlGame.IsEnabled = !isMoving;
+            boardControlGame.IsEnabled = !isMoving && !_isReconnecting;
+            turnDiceControlGame.IsEnabled = !isMoving && !_isReconnecting;
 
             _selectedSourcePointNumber = NoPointSelected;
 
@@ -778,14 +793,14 @@ namespace Backgammon.Client.Views.Game
                 ApplicationLogger.LogError(communicationException,
                     "The checker movement could not be completed.");
 
-                ShowCheckerMoveError(gameController);
+                await RecoverConnectionAsync(gameController);
             }
             catch (TimeoutException timeoutException)
             {
                 ApplicationLogger.LogError(timeoutException,
                     "The checker movement exceeded the time limit.");
 
-                ShowCheckerMoveError(gameController);
+                await RecoverConnectionAsync(gameController);
             }
         }
 
@@ -884,14 +899,14 @@ namespace Backgammon.Client.Views.Game
                 ApplicationLogger.LogError(communicationException,
                     "The checker movement undo could not be completed.");
 
-                ShowUndoMoveError(gameController);
+                await RecoverConnectionAsync(gameController);
             }
             catch (TimeoutException timeoutException)
             {
                 ApplicationLogger.LogError(timeoutException,
                     "The checker movement undo exceeded the time limit.");
 
-                ShowUndoMoveError(gameController);
+                await RecoverConnectionAsync(gameController);
             }
         }
 
@@ -939,14 +954,14 @@ namespace Backgammon.Client.Views.Game
                 ApplicationLogger.LogError(communicationException,
                     "The turn confirmation could not be completed.");
 
-                ShowConfirmTurnError(gameController);
+                await RecoverConnectionAsync(gameController);
             }
             catch (TimeoutException timeoutException)
             {
                 ApplicationLogger.LogError(timeoutException,
                     "The turn confirmation exceeded the time limit.");
 
-                ShowConfirmTurnError(gameController);
+                await RecoverConnectionAsync(gameController);
             }
         }
 
@@ -1026,6 +1041,7 @@ namespace Backgammon.Client.Views.Game
             var dialog = new AccountDialog(heading, message);
 
             _isResultShown = true;
+            _connectionTimer.Stop();
 
             CloseOpeningRollDialog();
 
@@ -1080,6 +1096,229 @@ namespace Backgammon.Client.Views.Game
             }
 
             NavigationService.Navigate(_lobbyPage);
+        }
+
+        private async void OnConnectionTimerTick(object sender, EventArgs eventArgs)
+        {
+            GameController controller = _gameController;
+            if (!IsLoaded || _isCheckingConnection || _isReconnecting || controller == null)
+            {
+                return;
+            }
+
+            _isCheckingConnection = true;
+            try
+            {
+                await controller.CheckConnectionAsync();
+            }
+            catch (FaultException<GameMatchFault> exception)
+            {
+                ApplicationLogger.LogWarning("The match is unavailable. Code: {0}", exception.Detail.ErrorCode);
+                StopUnavailableMatch(exception.Detail.ErrorCode);
+            }
+            catch (CommunicationException exception)
+            {
+                ApplicationLogger.LogWarning("The match connection check failed: {0}", exception.Message);
+                await RecoverConnectionAsync(controller);
+            }
+            catch (TimeoutException exception)
+            {
+                ApplicationLogger.LogWarning("The match connection check timed out: {0}", exception.Message);
+                await RecoverConnectionAsync(controller);
+            }
+            finally
+            {
+                _isCheckingConnection = false;
+            }
+        }
+
+        private async Task RecoverConnectionAsync(GameController controller)
+        {
+            if (_isReconnecting || !IsLoaded || !ReferenceEquals(_gameController, controller))
+            {
+                return;
+            }
+
+            _isReconnecting = true;
+            _connectionTimer.Stop();
+            boardControlGame.IsEnabled = false;
+            turnDiceControlGame.IsEnabled = false;
+            buttonUndoMove.IsEnabled = false;
+            buttonConfirmTurn.IsEnabled = false;
+            CloseOpeningRollDialog();
+            ShowReconnectingDialog();
+
+            bool askToRetry = true;
+
+            while (IsLoaded && ReferenceEquals(_gameController, controller))
+            {
+                for (int attempt = 1; attempt <= 3; attempt++)
+                {
+                    try
+                    {
+                        await controller.ReconnectAsync();
+                        if (!IsLoaded || !ReferenceEquals(_gameController, controller))
+                        {
+                            CloseReconnectingDialog();
+                            return;
+                        }
+
+                        _isReconnecting = false;
+                        CloseReconnectingDialog();
+                        _isStateLoaded = true;
+                        bool matchIsActive = controller.CurrentState.Phase != MatchPhase.Finished;
+                        if (matchIsActive)
+                        {
+                            _isPreparationLoaded = true;
+                            _isPlayerReady = true;
+                        }
+
+                        boardControlGame.IsEnabled = true;
+                        RefreshBoard();
+                        if (!IsLoaded)
+                        {
+                            return;
+                        }
+
+                        if (matchIsActive)
+                        {
+                            RefreshPreparation();
+                        }
+
+                        if (_renderedState != null)
+                        {
+                            UpdateTurnDice(_renderedState);
+                            UpdateTurnButtons();
+                        }
+
+                        if (matchIsActive)
+                        {
+                            _connectionTimer.Start();
+                        }
+                        return;
+                    }
+                    catch (FaultException<GameMatchFault> exception)
+                    {
+                        ApplicationLogger.LogWarning("Reconnection was rejected. Code: {0}",
+                            exception.Detail.ErrorCode);
+                        CloseReconnectingDialog();
+                        StopUnavailableMatch(exception.Detail.ErrorCode);
+                        return;
+                    }
+                    catch (CommunicationException exception)
+                    {
+                        ApplicationLogger.LogWarning("Reconnection attempt {0} failed: {1}",
+                            attempt, exception.Message);
+                    }
+                    catch (TimeoutException exception)
+                    {
+                        ApplicationLogger.LogWarning("Reconnection attempt {0} timed out: {1}",
+                            attempt, exception.Message);
+                    }
+
+                    if (!IsLoaded || !ReferenceEquals(_gameController, controller))
+                    {
+                        CloseReconnectingDialog();
+                        return;
+                    }
+
+                    if (attempt < 3)
+                    {
+                        await Task.Delay(TimeSpan.FromSeconds(attempt * 2));
+                    }
+                }
+
+                if (askToRetry)
+                {
+                    CloseReconnectingDialog();
+                    var retryDialog = new ConfirmationDialog(
+                        Properties.Resources.Title_ConnectionError,
+                        Properties.Resources.Message_ReconnectRetry);
+
+                    bool retry = retryDialog.ShowOver(Window.GetWindow(this));
+                    if (!retry)
+                    {
+                        askToRetry = false;
+                    }
+                }
+
+                if (askToRetry)
+                {
+                    ShowReconnectingDialog();
+                }
+                else
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(10));
+                }
+            }
+
+            CloseReconnectingDialog();
+        }
+
+        private void ShowReconnectingDialog()
+        {
+            if (_reconnectingDialog != null)
+            {
+                return;
+            }
+
+            var dialog = new AccountDialog(
+                Properties.Resources.Title_ConnectionError,
+                Properties.Resources.Message_Reconnecting);
+
+            dialog.Owner = Window.GetWindow(this);
+            dialog.Closed += OnReconnectingDialogClosed;
+            _reconnectingDialog = dialog;
+            dialog.Show();
+        }
+
+        private void OnReconnectingDialogClosed(object sender, EventArgs eventArgs)
+        {
+            if (ReferenceEquals(_reconnectingDialog, sender))
+            {
+                _reconnectingDialog = null;
+            }
+        }
+
+        private void CloseReconnectingDialog()
+        {
+            AccountDialog dialog = _reconnectingDialog;
+            _reconnectingDialog = null;
+            if (dialog != null)
+            {
+                dialog.Closed -= OnReconnectingDialogClosed;
+                dialog.Close();
+            }
+        }
+
+        private void StopUnavailableMatch(string errorCode)
+        {
+            _connectionTimer.Stop();
+            _isReconnecting = true;
+            boardControlGame.IsEnabled = false;
+            turnDiceControlGame.IsEnabled = false;
+            buttonUndoMove.IsEnabled = false;
+            buttonConfirmTurn.IsEnabled = false;
+
+            if (IsLoaded)
+            {
+                var dialog = new AlertDialog(
+                    Properties.Resources.Title_ConnectionError,
+                    Properties.Resources.Message_MatchUnavailableAfterDisconnect,
+                    AlertType.Error);
+                dialog.Owner = Window.GetWindow(this);
+                dialog.ShowDialog();
+
+                if (errorCode == "SessionExpired")
+                {
+                    PlayerSessionContext.ClearSession();
+                    NavigationService.Navigate(new Home());
+                }
+                else
+                {
+                    NavigationService.Navigate(new MainMenu());
+                }
+            }
         }
     }
 }

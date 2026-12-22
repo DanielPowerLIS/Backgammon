@@ -914,4 +914,13 @@ c) Mover cuatro fichas 6 casillas cada una.
   <data name="TextBlock_RegistrationVerificationRequestNotFoundMessage" xml:space="preserve">
     <value>La solicitud de registro ya no está disponible. Vuelve al registro para iniciar otra.</value>
   </data>
+  <data name="Message_Reconnecting" xml:space="preserve">
+    <value>Se perdió la conexión. Intentando recuperar la partida...</value>
+  </data>
+  <data name="Message_ReconnectRetry" xml:space="preserve">
+    <value>No se pudo recuperar la conexión. ¿Deseas reintentar?</value>
+  </data>
+  <data name="Message_MatchUnavailableAfterDisconnect" xml:space="preserve">
+    <value>La sesión o la partida ya no está disponible.</value>
+  </data>
 </root>
