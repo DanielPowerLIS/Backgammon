@@ -1,8 +1,9 @@
 ﻿
 
-using Backgammon.Client.MatchReference;
 using System.ServiceModel;
 using System.Threading.Tasks;
+
+using Backgammon.Client.MatchReference;
 
 namespace Backgammon.Client.Communication
 {

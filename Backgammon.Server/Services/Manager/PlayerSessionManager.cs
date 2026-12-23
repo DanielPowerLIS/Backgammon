@@ -1,12 +1,13 @@
-using Backgammon.Server.SupportServices;
-using Backgammon.Server.SupportServices.Logging;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.ServiceModel;
 using System.Threading;
+
 using Backgammon.Server.Services.Data.Accounts;
+using Backgammon.Server.SupportServices;
+using Backgammon.Server.SupportServices.Logging;
 
 namespace Backgammon.Server.Services.Manager
 {

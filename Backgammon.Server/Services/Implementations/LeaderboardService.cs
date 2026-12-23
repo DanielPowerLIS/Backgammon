@@ -1,17 +1,17 @@
-using System.Collections.Generic;
-using System.Linq;
 using System;
+using System.Collections.Generic;
 using System.Data.Entity.Core;
 using System.Data.SqlClient;
+using System.Linq;
 using System.ServiceModel;
 
 using Backgammon.Server.Persistence.Data;
-using Backgammon.Server.Persistence.Repositories.InterfacesRepositories;
 using Backgammon.Server.Persistence.Repositories;
+using Backgammon.Server.Persistence.Repositories.InterfacesRepositories;
 using Backgammon.Server.Services.Contracts;
-using Backgammon.Server.SupportServices.Logging;
-using Backgammon.Server.SupportServices;
 using Backgammon.Server.Services.Data.Accounts;
+using Backgammon.Server.SupportServices;
+using Backgammon.Server.SupportServices.Logging;
 
 namespace Backgammon.Server.Services.Implementations
 {

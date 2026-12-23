@@ -4,16 +4,16 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Threading;
 using System.Windows.Navigation;
+using System.Windows.Threading;
 
-using Backgammon.Client.Controllers.Session;
 using Backgammon.Client.AuthenticationReference;
+using Backgammon.Client.Controllers;
 using Backgammon.Client.Controllers.Data;
+using Backgammon.Client.Controllers.Session;
 using Backgammon.Client.Controllers.Verification;
 using Backgammon.Client.Settings.Logging;
 using Backgammon.Client.Views.Dialog;
-using Backgammon.Client.Controllers;
 
 using RegistrationFault = Backgammon.Client.RegistrationReference.RegistrationFault;
 using RegistrationVerificationFault = Backgammon.Client.RegistrationReference.VerificationFault;

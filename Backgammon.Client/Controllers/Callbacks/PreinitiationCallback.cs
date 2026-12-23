@@ -1,5 +1,6 @@
 ﻿using Backgammon.Client.Controllers.Lobby;
 using Backgammon.Client.PreinitiationReference;
+
 using CurrentLobby = Backgammon.Client.PreinitiationReference.Lobby;
 
 namespace Backgammon.Client.Controllers.Callbacks

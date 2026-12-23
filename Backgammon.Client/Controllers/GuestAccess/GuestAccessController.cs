@@ -2,6 +2,7 @@
 
 using Backgammon.Client.Communication;
 using Backgammon.Client.Controllers.Session;
+
 using GuestPlayerSession = Backgammon.Client.GuestAccessReference.PlayerSession;
 using PlayerSession = Backgammon.Client.AuthenticationReference.PlayerSession;
 

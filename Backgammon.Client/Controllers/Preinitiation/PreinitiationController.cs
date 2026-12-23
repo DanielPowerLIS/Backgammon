@@ -1,12 +1,13 @@
-﻿using System.ServiceModel;
+﻿using System.Linq;
+using System.ServiceModel;
 using System.Threading.Tasks;
-using System.Linq;
 
-using Backgammon.Client.Controllers.Data;
 using Backgammon.Client.Communication;
 using Backgammon.Client.Controllers.Callbacks;
+using Backgammon.Client.Controllers.Data;
 using Backgammon.Client.Controllers.Lobby;
 using Backgammon.Client.Controllers.Session;
+
 using CurrentLobby = Backgammon.Client.PreinitiationReference.Lobby;
 
 namespace Backgammon.Client.Controllers.Preinitiation

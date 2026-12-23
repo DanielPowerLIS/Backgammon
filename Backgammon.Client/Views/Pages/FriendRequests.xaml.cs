@@ -1,13 +1,14 @@
-﻿using Backgammon.Client.Controllers.Friends;
-using Backgammon.Client.FriendReference;
-using Backgammon.Client.Settings.Logging;
-using Backgammon.Client.Views.Dialog;
-using Backgammon.Client.Views.Models;
-using System;
+﻿using System;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+
+using Backgammon.Client.Controllers.Friends;
+using Backgammon.Client.FriendReference;
+using Backgammon.Client.Settings.Logging;
+using Backgammon.Client.Views.Dialog;
+using Backgammon.Client.Views.Models;
 
 namespace Backgammon.Client.Views.Pages
 {

@@ -1,17 +1,17 @@
-﻿using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Navigation;
-using System;
+﻿using System;
 using System.ServiceModel;
 using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Navigation;
 
-using Backgammon.Client.Controllers.Preinitiation;
-using Backgammon.Client.Views.Dialog;
+using Backgammon.Client.Controllers;
 using Backgammon.Client.Controllers.Data;
+using Backgammon.Client.Controllers.Preinitiation;
 using Backgammon.Client.PreinitiationReference;
 using Backgammon.Client.Settings.Logging;
+using Backgammon.Client.Views.Dialog;
 using Backgammon.Client.Views.Models;
-using Backgammon.Client.Controllers;
 
 namespace Backgammon.Client.Views.Pages
 {

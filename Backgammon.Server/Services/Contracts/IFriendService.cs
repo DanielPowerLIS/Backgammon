@@ -4,6 +4,7 @@ using System.Linq;
 using System.ServiceModel;
 using System.Text;
 using System.Threading.Tasks;
+
 using Backgammon.Server.Services.Data.Friends;
 
 namespace Backgammon.Server.Services.Contracts

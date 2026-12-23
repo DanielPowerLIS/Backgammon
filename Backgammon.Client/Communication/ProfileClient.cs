@@ -1,5 +1,6 @@
 ﻿using System.ServiceModel;
 using System.Threading.Tasks;
+
 using Backgammon.Client.ProfileReference;
 
 namespace Backgammon.Client.Communication

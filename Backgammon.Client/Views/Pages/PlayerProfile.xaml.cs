@@ -1,12 +1,4 @@
-﻿using Backgammon.Client.AuthenticationReference;
-using Backgammon.Client.Controllers.Profile;
-using Backgammon.Client.Controllers.Session;
-using Backgammon.Client.ProfileReference;
-using Backgammon.Client.Settings.Logging;
-using Backgammon.Client.Views.Dialog;
-using Backgammon.Client.Views.Models;
-
-using System;
+﻿using System;
 using System.IO;
 using System.ServiceModel;
 using System.Threading.Tasks;
@@ -15,6 +7,15 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
+
+using Backgammon.Client.AuthenticationReference;
+using Backgammon.Client.Controllers.Profile;
+using Backgammon.Client.Controllers.Session;
+using Backgammon.Client.ProfileReference;
+using Backgammon.Client.Settings.Logging;
+using Backgammon.Client.Views.Dialog;
+using Backgammon.Client.Views.Models;
+
 using PlayerProfileData = Backgammon.Client.ProfileReference.PlayerProfile;
 using ProfileFault = Backgammon.Client.ProfileReference.PlayerProfileFault;
 

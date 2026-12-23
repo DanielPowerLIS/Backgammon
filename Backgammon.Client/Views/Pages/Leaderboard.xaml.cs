@@ -13,8 +13,8 @@ using Backgammon.Client.Controllers.Session;
 using Backgammon.Client.LeaderboardReference;
 using Backgammon.Client.ProfileReference;
 using Backgammon.Client.Settings.Logging;
-using Backgammon.Client.Views.Models;
 using Backgammon.Client.Views.Dialog;
+using Backgammon.Client.Views.Models;
 
 namespace Backgammon.Client.Views.Pages
 {
