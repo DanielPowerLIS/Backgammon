@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Data.Entity.Validation;
 using System.Security.Cryptography;
 using System.ServiceModel;
 
@@ -420,10 +421,17 @@ namespace Backgammon.Server.Services.Implementations
                 ApplicationLogger.LogInformation(
                     "Match countdown processing was skipped because the match is no longer available.");
             }
-            catch (Exception countdownException)
+            catch (ArgumentException argumentException)
             {
-                ApplicationLogger.LogError(countdownException,
-                    "An unexpected failure prevented the countdown from completing.");
+                ApplicationLogger.LogError(
+                    argumentException,
+                    "Countdown processing failed because the match context is incomplete or invalid.");
+            }
+            catch (UnauthorizedAccessException accessException)
+            {
+                ApplicationLogger.LogError(
+                    accessException,
+                    "Countdown notifications failed because the player does not belong to the active match.");
             }
             finally
             {
@@ -437,34 +445,69 @@ namespace Backgammon.Server.Services.Implementations
 
             try
             {
-                MatchState matchState = MatchManager.CompleteTimeout(activeMatch);
-
-                var player = new MatchPlayer(
-                    activeMatch.Session.PlayerHostId,
-                    activeMatch.Session.RoomId,
-                    activeMatch.Session.MatchId);
-
-                if (matchState.Phase == MatchPhase.Finished)
-                {
-                    activeMatch.StopTurnTimer();
-                }
-                else
-                {
-                    MatchManager.StartTurnTimer(player, OnTurnTimeElapsed);
-                }
-
-                UpdatePlayers(player, matchState);
+                ProcessTurnTimeout(activeMatch);
             }
             catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogInformation(
                     "Turn timeout processing was skipped because the match is no longer available.");
             }
-            catch (Exception timerException)
+            catch (ArgumentException argumentException)
             {
-                ApplicationLogger.LogError(timerException,
-                    "An unexpected failure prevented turn timeout processing.");
+                ApplicationLogger.LogError(argumentException,
+                    "Turn timeout processing failed because the match context or timer delay is invalid.");
             }
+            catch (UnauthorizedAccessException accessException)
+            {
+                ApplicationLogger.LogError(accessException,
+                    "Turn timeout processing failed because a player is not part of the active match.");
+            }
+            catch (ObjectDisposedException disposedException)
+            {
+                ApplicationLogger.LogError(disposedException,
+                    "Turn timeout processing failed because a required resource was already disposed.");
+            }
+            catch (InvalidOperationException operationException)
+            {
+                ApplicationLogger.LogError(operationException,
+                    "Turn timeout processing failed because the match or persistence state is invalid.");
+            }
+            catch (OverflowException overflowException)
+            {
+                ApplicationLogger.LogError(overflowException,
+                    "A numeric overflow prevented turn timeout processing.");
+            }
+            catch (DbEntityValidationException validationException)
+            {
+                ApplicationLogger.LogError(validationException,
+                    "Entity validation prevented the expired match result from being saved.");
+            }
+            catch (NotSupportedException supportException)
+            {
+                ApplicationLogger.LogError(supportException,
+                    "An unsupported persistence operation prevented the match result from being saved.");
+            }
+        }
+
+        private void ProcessTurnTimeout(ActiveMatch activeMatch)
+        {
+            MatchState matchState = MatchManager.CompleteTimeout(activeMatch);
+
+            var player = new MatchPlayer(
+                activeMatch.Session.PlayerHostId,
+                activeMatch.Session.RoomId,
+                activeMatch.Session.MatchId);
+
+            if (matchState.Phase == MatchPhase.Finished)
+            {
+                activeMatch.StopTurnTimer();
+            }
+            else
+            {
+                MatchManager.StartTurnTimer(player, OnTurnTimeElapsed);
+            }
+
+            UpdatePlayers(player, matchState);
         }
 
         private MatchPreparation RollPlayerOpeningDie(PlayerSession playerSession, PlayerOpeningRoll playerRoll)
