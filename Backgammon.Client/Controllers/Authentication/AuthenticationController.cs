@@ -1,8 +1,8 @@
 ﻿using System.Threading.Tasks;
 
-using Backgammon.Client.Controllers.Data;
 using Backgammon.Client.AuthenticationReference;
 using Backgammon.Client.Communication;
+using Backgammon.Client.Controllers.Data;
 
 namespace Backgammon.Client.Controllers.Authentication
 {

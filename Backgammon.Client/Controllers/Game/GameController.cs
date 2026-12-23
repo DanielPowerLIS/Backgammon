@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ServiceModel;
-using System.Threading.Tasks;
 using System.Threading;
+using System.Threading.Tasks;
 
 using Backgammon.Client.Communication;
 using Backgammon.Client.Controllers.Callbacks;

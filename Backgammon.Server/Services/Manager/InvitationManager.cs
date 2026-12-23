@@ -5,9 +5,9 @@ using System.ServiceModel;
 using System.Threading;
 
 using Backgammon.Server.Services.Contracts;
+using Backgammon.Server.Services.Data.Invitations;
 using Backgammon.Server.SupportServices;
 using Backgammon.Server.SupportServices.Logging;
-using Backgammon.Server.Services.Data.Invitations;
 
 namespace Backgammon.Server.Services.Manager
 {

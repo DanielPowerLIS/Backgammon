@@ -1,16 +1,18 @@
-﻿using Backgammon.Client.Controllers;
+﻿using System;
+using System.Collections.Generic;
+using System.ServiceModel;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+
+using Backgammon.Client.Controllers;
 using Backgammon.Client.Controllers.Data;
 using Backgammon.Client.Controllers.Registration;
 using Backgammon.Client.Controllers.Verification;
 using Backgammon.Client.RegistrationReference;
 using Backgammon.Client.Settings.Logging;
 using Backgammon.Client.Views.Dialog;
-using System;
-using System.Collections.Generic;
-using System.ServiceModel;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Controls;
+
 using RegistrationAccount = Backgammon.Client.RegistrationReference.Account;
 
 namespace Backgammon.Client.Views.Pages

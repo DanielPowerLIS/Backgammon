@@ -4,12 +4,13 @@ using System.Threading.Tasks;
 
 using Backgammon.Client.ChatReference;
 using Backgammon.Client.Communication;
+using Backgammon.Client.Controllers.Callbacks;
 using Backgammon.Client.Controllers.Lobby;
 using Backgammon.Client.Controllers.Session;
 using Backgammon.Client.Settings.Logging;
+
 using CurrentLobby = Backgammon.Client.PreinitiationReference.Lobby;
 using CurrentPlayerSession = Backgammon.Client.AuthenticationReference.PlayerSession;
-using Backgammon.Client.Controllers.Callbacks;
 
 namespace Backgammon.Client.Controllers.Chat
 {

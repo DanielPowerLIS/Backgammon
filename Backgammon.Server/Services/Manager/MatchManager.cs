@@ -3,12 +3,12 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
 
-using Backgammon.Server.Services.Contracts;
-using Backgammon.Server.SupportServices;
-using Backgammon.Server.SupportServices.Logging;
 using Backgammon.Server.Domain;
+using Backgammon.Server.Services.Contracts;
 using Backgammon.Server.Services.Data.Lobby;
 using Backgammon.Server.Services.Data.Match;
+using Backgammon.Server.SupportServices;
+using Backgammon.Server.SupportServices.Logging;
 
 namespace Backgammon.Server.Services.Manager
 {

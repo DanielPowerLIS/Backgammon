@@ -6,13 +6,13 @@ using System.Windows.Controls;
 using System.Windows.Navigation;
 
 using Backgammon.Client.AuthenticationReference;
+using Backgammon.Client.Controllers;
 using Backgammon.Client.Controllers.Data;
 using Backgammon.Client.Controllers.PasswordChange;
 using Backgammon.Client.Controllers.Session;
 using Backgammon.Client.Controllers.Verification;
 using Backgammon.Client.Settings.Logging;
 using Backgammon.Client.Views.Dialog;
-using Backgammon.Client.Controllers;
 
 namespace Backgammon.Client.Views.Pages
 {

@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 
 using Backgammon.Client.Communication;
 using Backgammon.Client.Controllers.Session;
+
 using CurrentLobby = Backgammon.Client.PreinitiationReference.Lobby;
 
 namespace Backgammon.Client.Controllers.Lobby

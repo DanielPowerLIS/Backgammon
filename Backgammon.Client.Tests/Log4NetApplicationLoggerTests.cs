@@ -1,10 +1,11 @@
 ﻿using System;
 using System.Linq;
 
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using log4net;
 using log4net.Appender;
 using log4net.Core;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
 using Backgammon.Client.Settings.Logging;
 
 namespace Backgammon.Client.Tests

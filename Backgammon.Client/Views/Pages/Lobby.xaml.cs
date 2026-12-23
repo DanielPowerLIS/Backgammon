@@ -1,6 +1,15 @@
-﻿using Backgammon.Client.Controllers.Lobby;
+﻿using System;
+using System.IO;
+using System.ServiceModel;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+
 using Backgammon.Client.Controllers.Friends;
 using Backgammon.Client.Controllers.Invitations;
+using Backgammon.Client.Controllers.Lobby;
 using Backgammon.Client.Controllers.Match;
 using Backgammon.Client.Controllers.Preinitiation;
 using Backgammon.Client.Controllers.Session;
@@ -12,14 +21,6 @@ using Backgammon.Client.Settings.Logging;
 using Backgammon.Client.Views.Dialog;
 using Backgammon.Client.Views.Game;
 using Backgammon.Client.Views.Models;
-using System;
-using System.IO;
-using System.ServiceModel;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
 
 namespace Backgammon.Client.Views.Pages
 {
