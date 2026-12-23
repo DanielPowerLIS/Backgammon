@@ -82,12 +82,8 @@ namespace Backgammon.Client.Views.Pages
 
                 ShowProfileLoadError();
             }
-            catch (FaultException<ProfileFault> profileFault)
+            catch (FaultException<ProfileFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "The profile request was rejected with code {0}.",
-                    profileFault.Detail.ErrorCode);
-
                 ShowProfileLoadError();
             }
             catch (CommunicationException communicationException)
@@ -166,12 +162,8 @@ namespace Backgammon.Client.Views.Pages
 
                 ShowProfileUpdateError();
             }
-            catch (FaultException<ProfileFault> profileFault)
+            catch (FaultException<ProfileFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "The profile update was rejected with code {0}.",
-                    profileFault.Detail.ErrorCode);
-
                 ShowProfileUpdateError();
             }
             catch (CommunicationException communicationException)
@@ -356,8 +348,8 @@ namespace Backgammon.Client.Views.Pages
                 catch (NotSupportedException decodingException)
                 {
                     ApplicationLogger.LogWarning(
-                        "The avatar image bytes could not be decoded. Using default avatar. Details: {0}",
-                        decodingException.Message);
+                        decodingException,
+                        "The profile avatar could not be decoded on the client; the default avatar will be used.");
 
                     SetDefaultAvatarAppearance();
                 }
@@ -407,7 +399,8 @@ namespace Backgammon.Client.Views.Pages
             }
             catch (ArgumentException argumentException)
             {
-                ApplicationLogger.LogError(argumentException,
+                ApplicationLogger.LogWarning(
+                    argumentException,
                     "The social media action could not be completed because the network is unsupported.");
 
                 ShowSocialLinkError();
@@ -453,12 +446,8 @@ namespace Backgammon.Client.Views.Pages
 
                 ShowSocialLinkError();
             }
-            catch (FaultException<ProfileFault> profileFault)
+            catch (FaultException<ProfileFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "The social media link request was rejected with code {0}.",
-                    profileFault.Detail.ErrorCode);
-
                 ShowSocialLinkError();
             }
             catch (CommunicationException communicationException)
@@ -562,12 +551,8 @@ namespace Backgammon.Client.Views.Pages
 
                 ShowSocialLinkError();
             }
-            catch (FaultException<ProfileFault> profileFault)
+            catch (FaultException<ProfileFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "The social media link removal was rejected with code {0}.",
-                    profileFault.Detail.ErrorCode);
-
                 ShowSocialLinkError();
             }
             catch (CommunicationException communicationException)

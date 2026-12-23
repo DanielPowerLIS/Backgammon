@@ -70,11 +70,8 @@ namespace Backgammon.Client.Views.Pages
                 Friend[] friends = await _friendController.GetFriendsAsync();
                 listViewFriends.ItemsSource = friends;
             }
-            catch (FaultException<FriendFault> friendException)
+            catch (FaultException<FriendFault>)
             {
-                ApplicationLogger.LogError(friendException, "The server could not load the friends list. Code: {0}",
-                    friendException.Detail.ErrorCode);
-
                 ShowFriendsError();
             }
             catch (CommunicationException communicationException)
@@ -134,12 +131,8 @@ namespace Backgammon.Client.Views.Pages
                 await _friendController.RemoveFriendAsync(friendAccountId);
                 await LoadFriendsAsync();
             }
-            catch (FaultException<FriendFault> friendException)
+            catch (FaultException<FriendFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "Friend removal was rejected. Code: {0}",
-                    friendException.Detail.ErrorCode);
-
                 ShowFriendRemovalError();
             }
             catch (CommunicationException communicationException)

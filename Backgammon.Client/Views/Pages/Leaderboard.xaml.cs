@@ -79,12 +79,8 @@ namespace Backgammon.Client.Views.Pages
 
                 listBoxLeaderboard.ItemsSource = leaderboardEntries;
             }
-            catch (FaultException<LeaderboardFault> leaderboardException)
+            catch (FaultException<LeaderboardFault>)
             {
-                ApplicationLogger.LogError(leaderboardException,
-                    "The server could not load the leaderboard. Code: {0}",
-                    leaderboardException.Detail.ErrorCode);
-
                 ShowLeaderboardError();
             }
             catch (CommunicationException communicationException)
@@ -121,11 +117,9 @@ namespace Backgammon.Client.Views.Pages
                     }
                 }
             }
-            catch (FaultException<PlayerProfileFault> profileException)
+            catch (FaultException<PlayerProfileFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "Leaderboard avatars could not be loaded. Code: {0}",
-                    profileException.Detail.ErrorCode);
+                // The service records this rejection; local cleanup continues.
             }
             catch (CommunicationException communicationException)
             {
@@ -150,9 +144,7 @@ namespace Backgammon.Client.Views.Pages
             }
             catch (NotSupportedException decodingException)
             {
-                ApplicationLogger.LogError(
-                    decodingException,
-                    "A leaderboard avatar could not be decoded.");
+                ApplicationLogger.LogWarning(decodingException, "A leaderboard avatar could not be decoded.");
             }
         }
 

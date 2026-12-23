@@ -38,12 +38,8 @@ namespace Backgammon.Client.Views.Pages
                     NavigationService.Navigate(new Lobby(_preinitiationController));
                 }
             }
-            catch (FaultException<PreinitiationFault> lobbyFault)
+            catch (FaultException<PreinitiationFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "Lobby creation was rejected with code {0}.",
-                    lobbyFault.Detail.ErrorCode);
-
                 ShowLobbyCreationError();
             }
             catch (CommunicationException communicationException)
@@ -108,9 +104,7 @@ namespace Backgammon.Client.Views.Pages
             {
                 string errorCode = lobbyException.Detail.ErrorCode;
 
-                ApplicationLogger.LogWarning(
-                    "Lobby join request was rejected with code {0}.",
-                    errorCode);
+                
 
                 if (errorCode == ErrorCodes.PlayerKicked)
                 {

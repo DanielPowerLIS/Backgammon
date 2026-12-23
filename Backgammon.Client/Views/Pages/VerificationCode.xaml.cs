@@ -263,24 +263,19 @@ namespace Backgammon.Client.Views.Pages
             }
             catch (FaultException<AuthenticationFault> authenticationException)
             {
-                ApplicationLogger.LogWarning("Authentication rejected verification resend. Code: {0}",
-                    authenticationException.Detail.ErrorCode);
-
                 ShowAuthenticationError(authenticationException.Detail.ErrorCode);
                 ResetResendButton();
             }
             catch (FaultException<RegistrationFault> registrationException)
             {
-                ApplicationLogger.LogWarning("Registration verification resend was rejected. Code: {0}",
-                    registrationException.Detail.ErrorCode);
-
                 ShowRegistrationError(registrationException.Detail.ErrorCode);
                 ResetResendButton();
             }
             catch (NullReferenceException sessionException)
             {
-                ApplicationLogger.LogWarning("Verification resend has no active session. Reason: {0}",
-                    sessionException.Message);
+                ApplicationLogger.LogWarning(
+                    sessionException,
+                    "The client could not access the current session while resending the verification code.");
 
                 HandleUnavailableSession();
                 NavigateBack();
@@ -348,24 +343,16 @@ namespace Backgammon.Client.Views.Pages
             {
                 await _verificationController.CancelVerificationAsync(_requestId);
             }
-            catch (FaultException<VerificationFault> verificationException)
+            catch (FaultException<VerificationFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "Verification cancellation was rejected. Code: {0}",
-                    verificationException.Detail.ErrorCode);
+                // The service records this rejection; local cleanup continues.
             }
-            catch (FaultException<RegistrationVerificationFault> verificationException)
+            catch (FaultException<RegistrationVerificationFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "Registration verification cancellation was rejected. Code: {0}",
-                    verificationException.Detail.ErrorCode);
+                // The service records this rejection; local cleanup continues.
             }
             catch (FaultException<AuthenticationFault> authenticationException)
             {
-                ApplicationLogger.LogWarning(
-                    "Authentication rejected verification cancellation. Code: {0}",
-                    authenticationException.Detail.ErrorCode);
-
                 if (authenticationException.Detail.ErrorCode == ErrorCodes.SessionExpired)
                 {
                     HandleUnavailableSession();
@@ -374,8 +361,8 @@ namespace Backgammon.Client.Views.Pages
             catch (NullReferenceException sessionException)
             {
                 ApplicationLogger.LogWarning(
-                    "Verification cancellation could not access the session. Reason: {0}",
-                    sessionException.Message);
+                    sessionException,
+                    "The client could not access the current session while canceling verification.");
 
                 HandleUnavailableSession();
             }
@@ -470,23 +457,17 @@ namespace Backgammon.Client.Views.Pages
             }
             catch (FaultException<AuthenticationFault> authenticationException)
             {
-                ApplicationLogger.LogWarning("Authentication was rejected. Code: {0}",
-                    authenticationException.Detail.ErrorCode);
-
                 ShowAuthenticationError(authenticationException.Detail.ErrorCode);
             }
             catch (FaultException<RegistrationFault> registrationException)
             {
-                ApplicationLogger.LogWarning("Registration was rejected. Code: {0}",
-                    registrationException.Detail.ErrorCode);
-
                 ShowRegistrationError(registrationException.Detail.ErrorCode);
             }
             catch (NullReferenceException sessionException)
             {
                 ApplicationLogger.LogWarning(
-                    "Verification could not access the player session. Reason: {0}",
-                    sessionException.Message);
+                    sessionException,
+                    "The client could not access the current session while confirming verification.");
 
                 HandleUnavailableSession();
                 NavigateBack();
@@ -694,8 +675,7 @@ namespace Backgammon.Client.Views.Pages
 
         private void HandleVerificationFault(string errorCode)
         {
-            ApplicationLogger.LogWarning(
-                "Verification was rejected. Code: {0}", errorCode);
+            
 
             ShowVerificationError(errorCode);
         }

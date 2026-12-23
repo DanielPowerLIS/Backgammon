@@ -20,6 +20,7 @@ using Backgammon.Client.Views.Models;
 using Backgammon.Client.Views.Pages;
 
 using GameMatchFault = Backgammon.Client.GameReference.MatchFault;
+using LobbyFault = Backgammon.Client.LobbyReference.LobbyFault;
 using LobbyPage = Backgammon.Client.Views.Pages.Lobby;
 
 namespace Backgammon.Client.Views.Game
@@ -117,9 +118,6 @@ namespace Backgammon.Client.Views.Game
             }
             catch (FaultException<GameMatchFault> matchException)
             {
-                ApplicationLogger.LogWarning("Loading the match state was rejected. Code: {0}",
-                    matchException.Detail.ErrorCode);
-
                 if (_lobbyPage == null)
                 {
                     StopUnavailableMatch(matchException.Detail.ErrorCode);
@@ -131,15 +129,14 @@ namespace Backgammon.Client.Views.Game
             }
             catch (CommunicationException communicationException)
             {
-                ApplicationLogger.LogError(communicationException,
-                    "The match state could not be loaded.");
+                ApplicationLogger.LogWarning(communicationException, "The match state could not be loaded.");
 
                 await RecoverConnectionAsync(gameController);
             }
             catch (TimeoutException timeoutException)
             {
-                ApplicationLogger.LogError(timeoutException,
-                    "Loading the match state exceeded the time limit.");
+                ApplicationLogger.LogWarning(
+                    timeoutException, "Loading the match state exceeded the time limit.");
 
                 await RecoverConnectionAsync(gameController);
             }
@@ -220,13 +217,13 @@ namespace Backgammon.Client.Views.Game
             }
             catch (CommunicationException communicationException)
             {
-                ApplicationLogger.LogError(communicationException,
-                    "The game connection could not close normally.");
+                ApplicationLogger.LogWarning(
+                    communicationException, "The game connection could not close normally.");
             }
             catch (TimeoutException timeoutException)
             {
-                ApplicationLogger.LogError(timeoutException,
-                    "Closing the game connection exceeded the time limit.");
+                ApplicationLogger.LogWarning(
+                    timeoutException, "Closing the game connection exceeded the time limit.");
             }
         }
 
@@ -240,10 +237,10 @@ namespace Backgammon.Client.Views.Game
                 {
                     await Dispatcher.InvokeAsync(refreshAction);
                 }
-                catch (TaskCanceledException canceledException)
+                catch (TaskCanceledException)
                 {
-                    ApplicationLogger.LogDebug("The preparation display update was canceled. Reason: {0}",
-                        canceledException.Message);
+                    ApplicationLogger.LogInformation(
+                        "The preparation display update was canceled on the client.");
                 }
 
                 return;
@@ -281,10 +278,9 @@ namespace Backgammon.Client.Views.Game
                 {
                     await Dispatcher.InvokeAsync(refreshAction);
                 }
-                catch (TaskCanceledException canceledException)
+                catch (TaskCanceledException)
                 {
-                    ApplicationLogger.LogDebug("The board update was canceled. Reason: {0}",
-                        canceledException.Message);
+                    ApplicationLogger.LogInformation("The board display update was canceled on the client.");
                 }
 
                 return;
@@ -440,10 +436,8 @@ namespace Backgammon.Client.Views.Game
                     diceDialog.CompleteRoll();
                 }
             }
-            catch (FaultException<GameMatchFault> matchException)
+            catch (FaultException<GameMatchFault>)
             {
-                ApplicationLogger.LogWarning("The opening roll was rejected. Code: {0}",
-                    matchException.Detail.ErrorCode);
                 ShowOpeningRollError(diceDialog);
             }
             catch (CommunicationException communicationException)
@@ -534,10 +528,8 @@ namespace Backgammon.Client.Views.Game
             {
                 await gameController.RollDiceAsync();
             }
-            catch (FaultException<GameMatchFault> matchException)
+            catch (FaultException<GameMatchFault>)
             {
-                ApplicationLogger.LogWarning("The turn roll was rejected. Code: {0}", matchException.Detail.ErrorCode);
-
                 ShowTurnRollError(gameController);
             }
             catch (CommunicationException communicationException)
@@ -769,8 +761,8 @@ namespace Backgammon.Client.Views.Game
             }
             catch (ArgumentException selectionException)
             {
-                ApplicationLogger.LogWarning("The checker movement selection was invalid. Reason: {0}",
-                    selectionException.Message);
+                ApplicationLogger.LogWarning(
+                    selectionException, "The client rejected the selected checker movement.");
 
                 ShowCheckerMoveError(gameController);
             }
@@ -790,11 +782,8 @@ namespace Backgammon.Client.Views.Game
             {
                 await gameController.MoveCheckerAsync(selectedMove, expectedVersion);
             }
-            catch (FaultException<GameMatchFault> matchException)
+            catch (FaultException<GameMatchFault>)
             {
-                ApplicationLogger.LogWarning("The checker movement was rejected. Code: {0}",
-                    matchException.Detail.ErrorCode);
-
                 ShowCheckerMoveError(gameController);
             }
             catch (CommunicationException communicationException)
@@ -896,11 +885,8 @@ namespace Backgammon.Client.Views.Game
             {
                 await gameController.UndoCheckerMoveAsync(expectedVersion);
             }
-            catch (FaultException<GameMatchFault> matchException)
+            catch (FaultException<GameMatchFault>)
             {
-                ApplicationLogger.LogWarning("The checker movement undo was rejected. Code: {0}",
-                    matchException.Detail.ErrorCode);
-
                 ShowUndoMoveError(gameController);
             }
             catch (CommunicationException communicationException)
@@ -951,11 +937,8 @@ namespace Backgammon.Client.Views.Game
             {
                 await gameController.ConfirmTurnAsync(expectedVersion);
             }
-            catch (FaultException<GameMatchFault> matchException)
+            catch (FaultException<GameMatchFault>)
             {
-                ApplicationLogger.LogWarning("The turn confirmation was rejected. Code: {0}",
-                    matchException.Detail.ErrorCode);
-
                 ShowConfirmTurnError(gameController);
             }
             catch (CommunicationException communicationException)
@@ -1023,7 +1006,9 @@ namespace Backgammon.Client.Views.Game
 
             if (result == null)
             {
-                ApplicationLogger.LogWarning("The finished match has no result. Match: {0}", matchState.MatchId);
+                ApplicationLogger.LogWarning(
+                    "The client could not display the finished match because its result is missing. Match: {0}",
+                    matchState.MatchId);
 
                 return;
             }
@@ -1033,11 +1018,30 @@ namespace Backgammon.Client.Views.Game
 
             if (!hasWon && result.LoserPlayerId != playerId)
             {
-                ApplicationLogger.LogWarning("The match result does not include player {0}.", playerId);
+                ApplicationLogger.LogWarning(
+                    "The client could not display the match result because it does not include the current player.");
 
                 return;
             }
 
+            ShowMatchResultDialog(result, hasWon);
+
+            if (_lobbyPage != null)
+            {
+                ReturnToLobby();
+                return;
+            }
+
+            await LeaveRecoveredLobbyWithFeedbackAsync();
+
+            if (IsLoaded && NavigationService != null)
+            {
+                NavigationService.Navigate(new MainMenu());
+            }
+        }
+
+        private void ShowMatchResultDialog(MatchResult result, bool hasWon)
+        {
             string heading = Properties.Resources.TextBlock_MatchLostTitle;
 
             if (hasWon)
@@ -1055,17 +1059,18 @@ namespace Backgammon.Client.Views.Game
             CloseOpeningRollDialog();
 
             dialog.ShowOver(Window.GetWindow(this));
+        }
 
-            if (_lobbyPage != null)
-            {
-                ReturnToLobby();
-                return;
-            }
-
+        private async Task LeaveRecoveredLobbyWithFeedbackAsync()
+        {
             try
             {
                 var lobbyController = new LobbyController();
                 await lobbyController.LeaveRecoveredLobbyAsync(CurrentMatch.RoomId);
+            }
+            catch (FaultException<LobbyFault>)
+            {
+                // The lobby service records this rejection; navigation continues.
             }
             catch (CommunicationException communicationException)
             {
@@ -1076,11 +1081,6 @@ namespace Backgammon.Client.Views.Game
             {
                 ApplicationLogger.LogError(timeoutException,
                     "Closing the recovered lobby exceeded the time limit.");
-            }
-
-            if (IsLoaded && NavigationService != null)
-            {
-                NavigationService.Navigate(new MainMenu());
             }
         }
 
@@ -1147,17 +1147,18 @@ namespace Backgammon.Client.Views.Game
             }
             catch (FaultException<GameMatchFault> exception)
             {
-                ApplicationLogger.LogWarning("The match is unavailable. Code: {0}", exception.Detail.ErrorCode);
                 StopUnavailableMatch(exception.Detail.ErrorCode);
             }
             catch (CommunicationException exception)
             {
-                ApplicationLogger.LogWarning("The match connection check failed: {0}", exception.Message);
+                ApplicationLogger.LogWarning(
+                    exception, "The client match connection check failed because of a communication error.");
                 await RecoverConnectionAsync(controller);
             }
             catch (TimeoutException exception)
             {
-                ApplicationLogger.LogWarning("The match connection check timed out: {0}", exception.Message);
+                ApplicationLogger.LogWarning(
+                    exception, "The client match connection check exceeded the time limit.");
                 await RecoverConnectionAsync(controller);
             }
             finally
@@ -1233,21 +1234,22 @@ namespace Backgammon.Client.Views.Game
                     }
                     catch (FaultException<GameMatchFault> exception)
                     {
-                        ApplicationLogger.LogWarning("Reconnection was rejected. Code: {0}",
-                            exception.Detail.ErrorCode);
+                        
                         CloseReconnectingDialog();
                         StopUnavailableMatch(exception.Detail.ErrorCode);
                         return;
                     }
                     catch (CommunicationException exception)
                     {
-                        ApplicationLogger.LogWarning("Reconnection attempt {0} failed: {1}",
-                            attempt, exception.Message);
+                        ApplicationLogger.LogWarning(
+                            exception,
+                            "Client reconnection attempt {0} failed because of a communication error.",
+                            attempt);
                     }
                     catch (TimeoutException exception)
                     {
-                        ApplicationLogger.LogWarning("Reconnection attempt {0} timed out: {1}",
-                            attempt, exception.Message);
+                        ApplicationLogger.LogWarning(
+                            exception, "Client reconnection attempt {0} exceeded the time limit.", attempt);
                     }
 
                     if (!IsLoaded || !ReferenceEquals(_gameController, controller))

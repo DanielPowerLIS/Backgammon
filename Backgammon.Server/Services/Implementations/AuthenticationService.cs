@@ -331,6 +331,10 @@ namespace Backgammon.Server.Services.Implementations
                 string.IsNullOrWhiteSpace(playerCredentials.Identifier) ||
                 string.IsNullOrWhiteSpace(playerCredentials.Password))
             {
+                ApplicationLogger.LogWarning(
+                    "Sign-in was rejected because required credentials are missing. Code: {0}",
+                    ErrorCodes.InvalidInput);
+
                 throw CreateAuthenticationFault(ErrorCodes.InvalidInput);
             }
         }
@@ -433,6 +437,10 @@ namespace Backgammon.Server.Services.Implementations
             if (string.IsNullOrWhiteSpace(currentPassword) ||
                 string.IsNullOrWhiteSpace(newPassword))
             {
+                ApplicationLogger.LogWarning(
+                    "Password change was rejected because required password fields are missing. Code: {0}",
+                    ErrorCodes.InvalidInput);
+
                 throw CreateAuthenticationFault(ErrorCodes.InvalidInput);
             }
 
@@ -444,6 +452,10 @@ namespace Backgammon.Server.Services.Implementations
 
             if (!hasMinimumLength || !hasSpecialCharacter || !passwordsDiffer)
             {
+                ApplicationLogger.LogWarning(
+                    "Password change was rejected because the supplied passwords do not meet the change requirements. Code: {0}",
+                    ErrorCodes.InvalidInput);
+
                 throw CreateAuthenticationFault(ErrorCodes.InvalidInput);
             }
         }

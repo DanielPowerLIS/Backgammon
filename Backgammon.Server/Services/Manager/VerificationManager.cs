@@ -121,6 +121,10 @@ namespace Backgammon.Server.Services.Manager
                 if (replacementRequest.AccountId != previousRequest.AccountId ||
                     accountState.ReplacementRequestId != replacementRequestId)
                 {
+                    ApplicationLogger.LogWarning(
+                        "Verification replacement was rejected because it does not match the current request. Code: {0}",
+                        ErrorCodes.RequestNotFound);
+
                     throw CreateVerificationFault(ErrorCodes.RequestNotFound);
                 }
 
@@ -448,6 +452,10 @@ namespace Backgammon.Server.Services.Manager
         {
             if (accountState.CurrentRequestId != request.RequestId)
             {
+                ApplicationLogger.LogWarning(
+                    "The verification request was rejected because it is no longer the current request. Code: {0}",
+                    ErrorCodes.RequestNotFound);
+
                 throw CreateVerificationFault(ErrorCodes.RequestNotFound);
             }
 
@@ -462,6 +470,10 @@ namespace Backgammon.Server.Services.Manager
 
             if (hasPendingReplacement || elapsedTime < ResendInterval)
             {
+                ApplicationLogger.LogWarning(
+                    "Verification resend was rejected because the resend interval has not elapsed or a replacement is pending. Code: {0}",
+                    ErrorCodes.ResendTooSoon);
+
                 throw CreateVerificationFault(ErrorCodes.ResendTooSoon);
             }
         }

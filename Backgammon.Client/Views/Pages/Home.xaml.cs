@@ -55,11 +55,8 @@ namespace Backgammon.Client.Views.Pages
 
                 NavigationService.Navigate(new MainMenu());
             }
-            catch (FaultException<GuestAccessFault> guestException)
+            catch (FaultException<GuestAccessFault>)
             {
-                ApplicationLogger.LogError(guestException, "The server could not complete guest access. Code: {0}",
-                    guestException.Detail.ErrorCode);
-
                 ShowGuestAccessError();
             }
             catch (CommunicationException communicationException)

@@ -86,12 +86,10 @@ namespace Backgammon.Client
                     await CloseInvitationAsync(controller);
                 }
             }
-            catch (FaultException<InvitationFault> invitationException)
+            catch (FaultException<InvitationFault>)
             {
                 DisableInvitations(version);
-                ApplicationLogger.LogWarning(
-                    "Invitation registration was rejected. Code: {0}",
-                    invitationException.Detail.ErrorCode);
+                
 
                 await CloseInvitationAsync(controller);
             }
@@ -154,23 +152,19 @@ namespace Backgammon.Client
             {
                 await controller.CloseAsync();
             }
-            catch (FaultException<InvitationFault> invitationException)
+            catch (FaultException<InvitationFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "Invitation unregister was rejected. Code: {0}",
-                    invitationException.Detail.ErrorCode);
+                // This service rejection does not describe a local channel failure.
             }
             catch (CommunicationException communicationException)
             {
-                ApplicationLogger.LogError(
-                    communicationException,
-                    "The invitation channel could not be closed normally.");
+                ApplicationLogger.LogWarning(
+                    communicationException, "The invitation channel could not be closed normally.");
             }
             catch (TimeoutException timeoutException)
             {
-                ApplicationLogger.LogError(
-                    timeoutException,
-                    "Closing the invitation channel exceeded the time limit.");
+                ApplicationLogger.LogWarning(
+                    timeoutException, "Closing the invitation channel exceeded the time limit.");
             }
         }
 
@@ -316,18 +310,12 @@ namespace Backgammon.Client
             {
                 await AcceptAndJoinAsync(invitationId);
             }
-            catch (FaultException<InvitationFault> invitationException)
+            catch (FaultException<InvitationFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "Invitation acceptance was rejected. Code: {0}",
-                    invitationException.Detail.ErrorCode);
                 ShowInvitationError();
             }
-            catch (FaultException<PreinitiationFault> lobbyException)
+            catch (FaultException<PreinitiationFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "Joining the invited lobby was rejected. Code: {0}",
-                    lobbyException.Detail.ErrorCode);
                 ShowInvitationError();
             }
             catch (CommunicationException communicationException)
@@ -419,13 +407,13 @@ namespace Backgammon.Client
             }
             catch (CommunicationException communicationException)
             {
-                ApplicationLogger.LogError(communicationException,
-                    "The invited lobby connection could not close normally.");
+                ApplicationLogger.LogWarning(
+                    communicationException, "The invited lobby connection could not close normally.");
             }
             catch (TimeoutException timeoutException)
             {
-                ApplicationLogger.LogError(timeoutException,
-                    "Closing the invited lobby connection exceeded the time limit.");
+                ApplicationLogger.LogWarning(
+                    timeoutException, "Closing the invited lobby connection exceeded the time limit.");
             }
         }
 
@@ -443,11 +431,8 @@ namespace Backgammon.Client
             {
                 await controller.RejectInvitationAsync(invitationId);
             }
-            catch (FaultException<InvitationFault> invitationException)
+            catch (FaultException<InvitationFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "Invitation rejection was rejected. Code: {0}",
-                    invitationException.Detail.ErrorCode);
                 ShowInvitationError();
             }
             catch (CommunicationException communicationException)

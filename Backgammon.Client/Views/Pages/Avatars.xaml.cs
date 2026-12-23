@@ -40,9 +40,8 @@ namespace Backgammon.Client.Views.Pages
             }
             catch (NotSupportedException decodingException)
             {
-                ApplicationLogger.LogError(
-                    decodingException,
-                    $"Avatar {avatarId} could not be decoded.");
+                ApplicationLogger.LogWarning(
+                    decodingException, "Avatar {0} could not be decoded on the client.", avatarId);
             }
         }
 
@@ -78,12 +77,8 @@ namespace Backgammon.Client.Views.Pages
 
                 ShowAvatarLoadError();
             }
-            catch (FaultException<PlayerProfileFault> profileException)
+            catch (FaultException<PlayerProfileFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "Avatar retrieval was rejected. Code: {0}",
-                    profileException.Detail.ErrorCode);
-
                 ShowAvatarLoadError();
             }
             catch (CommunicationException communicationException)
@@ -138,11 +133,8 @@ namespace Backgammon.Client.Views.Pages
                     NavigationService.GoBack();
                 }
             }
-            catch (FaultException<PlayerProfileFault> profileException)
+            catch (FaultException<PlayerProfileFault>)
             {
-                ApplicationLogger.LogWarning("Avatar change was rejected. Code: {0}",
-                    profileException.Detail.ErrorCode);
-
                 ShowAvatarUpdateError();
             }
             catch (CommunicationException communicationException)

@@ -12,6 +12,11 @@ namespace Backgammon.Client.Settings.Logging
             string messageTemplate,
             params object[] argumentValues);
 
+        void LogWarning(
+            Exception warningException,
+            string messageTemplate,
+            params object[] argumentValues);
+
         void LogError(
             Exception errorException,
             string messageTemplate,
