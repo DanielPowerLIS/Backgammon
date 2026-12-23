@@ -328,11 +328,10 @@ namespace Backgammon.Server.Services.Implementations
 
                 return validEmailFormat;
             }
-            catch (FormatException formatException)
+            catch (FormatException)
             {
                 ApplicationLogger.LogWarning(
-                    "Email address validation failed due to an invalid format. Reason: {0}",
-                    formatException.Message);
+                    "Account registration email validation failed because the address format is invalid.");
 
                 return false;
             }
@@ -407,8 +406,9 @@ namespace Backgammon.Server.Services.Implementations
                     throw;
                 }
 
-                ApplicationLogger.LogError(updateException,
-                    "Account registration encountered an unresolved uniqueness conflict.");
+                ApplicationLogger.LogError(
+                    updateException,
+                    "Account creation was blocked by a database uniqueness conflict.");
 
                 ValidateAvailability(accountInformation.Email, accountInformation.Username);
 
@@ -423,8 +423,9 @@ namespace Backgammon.Server.Services.Implementations
                     throw;
                 }
 
-                ApplicationLogger.LogError(databaseException,
-                    "Account registration encountered an unresolved SQL uniqueness conflict.");
+                ApplicationLogger.LogError(
+                    databaseException,
+                    "Account creation was blocked by a SQL uniqueness conflict.");
 
                 ValidateAvailability(accountInformation.Email, accountInformation.Username);
 

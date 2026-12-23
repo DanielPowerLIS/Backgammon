@@ -56,10 +56,10 @@ namespace Backgammon.Server.Services.Manager
 
                     matchSession = PrepareMatchSession(activeMatch, lobby);
                 }
-                catch (KeyNotFoundException matchException)
+                catch (KeyNotFoundException)
                 {
-                    ApplicationLogger.LogDebug("No saved match was found for room {0}. " +
-                        "A new match will be created. Reason: {1}", roomId, matchException.Message);
+                    ApplicationLogger.LogInformation(
+                        "No reusable match was available; a new match will be created.");
 
                     matchSession = BuildMatchSession(lobby);
                     SaveMatch(matchSession);
@@ -693,10 +693,9 @@ namespace Backgammon.Server.Services.Manager
                     activeMatch.StopTurnTimer();
                 }
             }
-            catch (KeyNotFoundException matchException)
+            catch (KeyNotFoundException)
             {
-                ApplicationLogger.LogWarning("The match was unavailable during removal. Reason: {0}",
-                    matchException.Message);
+                ApplicationLogger.LogWarning("The match was unavailable during removal.");
             }
 
             return removedMatch;

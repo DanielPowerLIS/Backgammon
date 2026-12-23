@@ -58,11 +58,10 @@ namespace Backgammon.Server.Services.Manager
             {
                 storedSession = FindSavedSession(sessionId);
             }
-            catch (UnauthorizedAccessException sessionException)
+            catch (UnauthorizedAccessException)
             {
                 ApplicationLogger.LogWarning(
-                    "Session removal was skipped because the session no longer exists. Reason: {0}",
-                    sessionException.Message);
+                    "Session removal was skipped because the session is no longer available.");
 
                 return;
             }
@@ -111,11 +110,11 @@ namespace Backgammon.Server.Services.Manager
 
                 return profileId;
             }
-            catch (UnauthorizedAccessException sessionException)
+            catch (UnauthorizedAccessException)
             {
                 ApplicationLogger.LogWarning(
-                    "The profile operation was rejected because the session is invalid or expired. Reason: {0}",
-                    sessionException.Message);
+                    "Profile access was rejected because the session is unavailable or expired. Code: {0}",
+                    ErrorCodes.SessionExpired);
 
                 throw CreatePlayerSessionFault(ErrorCodes.SessionExpired);
             }
@@ -136,8 +135,6 @@ namespace Backgammon.Server.Services.Manager
             }
             catch (KeyNotFoundException sessionException)
             {
-                ApplicationLogger.LogWarning("The session is unavailable. Reason: {0}", sessionException.Message);
-
                 throw new UnauthorizedAccessException("The session is unavailable.", sessionException);
             }
         }

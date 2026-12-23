@@ -42,27 +42,25 @@ namespace Backgammon.Server.Services.Implementations
 
                 return matchSession;
             }
-            catch (UnauthorizedAccessException accessException)
+            catch (UnauthorizedAccessException)
             {
                 ApplicationLogger.LogWarning(
-                    "The player was denied access to the requested match. Reason: {0}",
-                    accessException.Message);
+                    "The player was denied access to the requested match. Code: {0}",
+                    ErrorCodes.AccessDenied);
 
                 throw CreateMatchFault(ErrorCodes.AccessDenied);
             }
-            catch (KeyNotFoundException matchException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "The requested match is unavailable. Reason: {0}",
-                    matchException.Message);
+                    "The requested match is unavailable. Code: {0}", ErrorCodes.MatchUnavailable);
 
                 throw CreateMatchFault(ErrorCodes.MatchUnavailable);
             }
-            catch (ArgumentException requestException)
+            catch (ArgumentException)
             {
                 ApplicationLogger.LogWarning(
-                    "The match join request was invalid. Reason: {0}",
-                    requestException.Message);
+                    "The match join request was invalid. Code: {0}", ErrorCodes.InvalidRequest);
 
                 throw CreateMatchFault(ErrorCodes.InvalidRequest);
             }
@@ -100,11 +98,11 @@ namespace Backgammon.Server.Services.Implementations
 
                 return playerSession;
             }
-            catch (UnauthorizedAccessException sessionException)
+            catch (UnauthorizedAccessException)
             {
                 ApplicationLogger.LogWarning(
-                    "Match initialization was rejected because the session is invalid. Reason: {0}",
-                    sessionException.Message);
+                    "Match initialization was rejected because the session is invalid. Code: {0}",
+                    ErrorCodes.SessionExpired);
 
                 throw CreateMatchFault(ErrorCodes.SessionExpired);
             }
@@ -118,11 +116,11 @@ namespace Backgammon.Server.Services.Implementations
 
                 return guestCallback;
             }
-            catch (KeyNotFoundException matchException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "The guest callback for room {0} could not be retrieved. Reason: {1}",
-                    matchSession.RoomId, matchException.Message);
+                    "The guest callback could not be retrieved because the lobby or guest is unavailable. Code: {0}",
+                    ErrorCodes.MatchUnavailable);
 
                 throw CreateMatchFault(ErrorCodes.MatchUnavailable);
             }
@@ -136,29 +134,27 @@ namespace Backgammon.Server.Services.Implementations
 
                 return matchSession;
             }
-            catch (UnauthorizedAccessException accessException)
+            catch (UnauthorizedAccessException)
             {
                 ApplicationLogger.LogWarning(
-                    "Match initialization was rejected because the player is not the lobby host. " +
-                    "Reason: {0}",
-                    accessException.Message);
+                    "Match initialization was rejected because the player is not the lobby host. Code: {0}",
+                    ErrorCodes.AccessDenied);
 
                 throw CreateMatchFault(ErrorCodes.AccessDenied);
             }
-            catch (KeyNotFoundException matchException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "Match initialization was rejected because the lobby or guest is unavailable. " +
-                    "Reason: {0}",
-                    matchException.Message);
+                    "Match initialization was rejected because the lobby or guest is unavailable. Code: {0}",
+                    ErrorCodes.MatchUnavailable);
 
                 throw CreateMatchFault(ErrorCodes.MatchUnavailable);
             }
-            catch (ArgumentException matchException)
+            catch (ArgumentException)
             {
                 ApplicationLogger.LogWarning(
-                    "Match initialization was rejected because a match is already active. Reason: {0}",
-                    matchException.Message);
+                    "Match initialization was rejected because a match is already active. Code: {0}",
+                    ErrorCodes.MatchUnavailable);
 
                 throw CreateMatchFault(ErrorCodes.MatchUnavailable);
             }
@@ -177,15 +173,19 @@ namespace Backgammon.Server.Services.Implementations
             }
             catch (CommunicationException exception)
             {
-                ApplicationLogger.LogError(exception, "The guest could not receive the match notification.");
+                ApplicationLogger.LogError(
+                    exception,
+                    "A communication failure prevented delivery of the match start notification to the guest.");
             }
             catch (TimeoutException exception)
             {
-                ApplicationLogger.LogError(exception, "The match notification timed out.");
+                ApplicationLogger.LogError(
+                    exception, "Delivery of the match start notification to the guest timed out.");
             }
-            catch (ObjectDisposedException exception)
+            catch (ObjectDisposedException)
             {
-                ApplicationLogger.LogError(exception, "The guest callback was closed.");
+                ApplicationLogger.LogWarning(
+                    "The match start notification could not be delivered because the guest callback was already disposed.");
             }
         }
 

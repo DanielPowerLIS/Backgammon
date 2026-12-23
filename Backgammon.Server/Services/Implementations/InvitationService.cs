@@ -57,11 +57,10 @@ namespace Backgammon.Server.Services.Implementations
             {
                 InvitationManager.Enqueue(entry);
             }
-            catch (KeyNotFoundException callbackException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "The friend cannot receive invitations. Code: {0}. Reason: {1}",
-                    ErrorCodes.InvalidRequest, callbackException.Message);
+                    "The friend cannot receive invitations. Code: {0}.", ErrorCodes.InvalidRequest);
 
                 throw CreateInvitationFault(ErrorCodes.InvalidRequest);
             }
@@ -86,11 +85,11 @@ namespace Backgammon.Server.Services.Implementations
             {
                 InvitationManager.Reject(recipient.PlayerId, invitationId);
             }
-            catch (KeyNotFoundException invitationException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "Invitation rejection was rejected. Code: {0}. Reason: {1}",
-                    ErrorCodes.RequestNotFound, invitationException.Message);
+                    "Invitation rejection failed because the invitation is no longer available. Code: {0}",
+                    ErrorCodes.RequestNotFound);
 
                 throw CreateInvitationFault(ErrorCodes.RequestNotFound);
             }
@@ -104,11 +103,11 @@ namespace Backgammon.Server.Services.Implementations
             {
                 player = _sessionManager.GetSession(sessionId, true);
             }
-            catch (UnauthorizedAccessException sessionException)
+            catch (UnauthorizedAccessException)
             {
                 ApplicationLogger.LogWarning(
-                    "Invitation operation was rejected. Code: {0}. Reason: {1}",
-                    ErrorCodes.SessionExpired, sessionException.Message);
+                    "The invitation operation was rejected because the session is invalid or expired. Code: {0}",
+                    ErrorCodes.SessionExpired);
 
                 throw CreateInvitationFault(ErrorCodes.SessionExpired);
             }
@@ -131,27 +130,24 @@ namespace Backgammon.Server.Services.Implementations
             {
                 LobbyManager.ValidateInvitationHost(host, roomId);
             }
-            catch (KeyNotFoundException lobbyException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "Invitation lobby was not found. Code: {0}. Reason: {1}",
-                    ErrorCodes.LobbyUnavailable, lobbyException.Message);
+                    "Invitation lobby was not found. Code: {0}.", ErrorCodes.LobbyUnavailable);
 
                 throw CreateInvitationFault(ErrorCodes.LobbyUnavailable);
             }
-            catch (UnauthorizedAccessException accessException)
+            catch (UnauthorizedAccessException)
             {
                 ApplicationLogger.LogWarning(
-                    "Invitation host validation failed. Code: {0}. Reason: {1}",
-                    ErrorCodes.AccessDenied, accessException.Message);
+                    "Invitation host validation failed. Code: {0}.", ErrorCodes.AccessDenied);
 
                 throw CreateInvitationFault(ErrorCodes.AccessDenied);
             }
-            catch (ArgumentException lobbyException)
+            catch (ArgumentException)
             {
                 ApplicationLogger.LogWarning(
-                    "Invitation lobby is unavailable. Code: {0}. Reason: {1}",
-                    ErrorCodes.InvalidRequest, lobbyException.Message);
+                    "Invitation lobby is unavailable. Code: {0}.", ErrorCodes.InvalidRequest);
 
                 throw CreateInvitationFault(ErrorCodes.InvalidRequest);
             }
@@ -167,19 +163,18 @@ namespace Backgammon.Server.Services.Implementations
                     .GetFriendProfileIdAsync(hostPlayerId, friendAccountId)
                     .GetAwaiter().GetResult();
             }
-            catch (ArgumentException identifierException)
+            catch (ArgumentException)
             {
                 ApplicationLogger.LogWarning(
-                    "Invitation recipient is invalid. Code: {0}. Reason: {1}",
-                    ErrorCodes.InvalidRequest, identifierException.Message);
+                    "Invitation recipient is invalid. Code: {0}.", ErrorCodes.InvalidRequest);
 
                 throw CreateInvitationFault(ErrorCodes.InvalidRequest);
             }
-            catch (KeyNotFoundException friendshipException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "Invitation friendship was not found. Code: {0}. Reason: {1}",
-                    ErrorCodes.FriendshipNotFound, friendshipException.Message);
+                    "Invitation recipient validation failed because the account, friendship, or profile was not found. Code: {0}",
+                    ErrorCodes.FriendshipNotFound);
 
                 throw CreateInvitationFault(ErrorCodes.FriendshipNotFound);
             }
@@ -223,19 +218,17 @@ namespace Backgammon.Server.Services.Implementations
             {
                 entry = InvitationManager.Accept(recipientId, invitationId);
             }
-            catch (KeyNotFoundException invitationException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "Invitation acceptance was rejected. Code: {0}. Reason: {1}",
-                    ErrorCodes.RequestNotFound, invitationException.Message);
+                    "Invitation acceptance was rejected. Code: {0}.", ErrorCodes.RequestNotFound);
 
                 throw CreateInvitationFault(ErrorCodes.RequestNotFound);
             }
-            catch (TimeoutException timeoutException)
+            catch (TimeoutException)
             {
                 ApplicationLogger.LogWarning(
-                    "Invitation acceptance expired. Code: {0}. Reason: {1}",
-                    ErrorCodes.RequestExpired, timeoutException.Message);
+                    "Invitation acceptance expired. Code: {0}.", ErrorCodes.RequestExpired);
 
                 throw CreateInvitationFault(ErrorCodes.RequestExpired);
             }
@@ -249,19 +242,17 @@ namespace Backgammon.Server.Services.Implementations
             {
                 LobbyManager.ValidateInvitationRoom(entry);
             }
-            catch (KeyNotFoundException lobbyException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "The invitation lobby no longer exists. Code: {0}. Reason: {1}",
-                    ErrorCodes.LobbyUnavailable, lobbyException.Message);
+                    "The invitation lobby no longer exists. Code: {0}.", ErrorCodes.LobbyUnavailable);
 
                 throw CreateInvitationFault(ErrorCodes.LobbyUnavailable);
             }
-            catch (ArgumentException lobbyException)
+            catch (ArgumentException)
             {
                 ApplicationLogger.LogWarning(
-                    "The invitation lobby is unavailable. Code: {0}. Reason: {1}",
-                    ErrorCodes.LobbyUnavailable, lobbyException.Message);
+                    "The invitation lobby is unavailable. Code: {0}.", ErrorCodes.LobbyUnavailable);
 
                 throw CreateInvitationFault(ErrorCodes.LobbyUnavailable);
             }

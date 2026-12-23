@@ -223,26 +223,22 @@ namespace Backgammon.Server.Services.Manager
             {
                 chatCallback.OnMessageReceived(chatMessage);
             }
-            catch (CommunicationException communicationException)
+            catch (CommunicationException)
             {
-                ApplicationLogger.LogError(
-                    communicationException,
-                    "A chat message could not be delivered to a lobby participant.");
+                ApplicationLogger.LogWarning(
+                    "A communication failure occurred. A chat message could not be delivered to a lobby participant.");
 
                 RemoveFailedCallback(lobbySession, chatCallback);
             }
-            catch (TimeoutException timeoutException)
+            catch (TimeoutException)
             {
-                ApplicationLogger.LogError(
-                    timeoutException,
-                    "A chat message delivery timed out.");
+                ApplicationLogger.LogWarning("A chat message delivery timed out.");
 
                 RemoveFailedCallback(lobbySession, chatCallback);
             }
-            catch (ObjectDisposedException disposedException)
+            catch (ObjectDisposedException)
             {
-                ApplicationLogger.LogError(
-                    disposedException,
+                ApplicationLogger.LogWarning(
                     "A chat message could not be delivered because the callback was closed.");
 
                 RemoveFailedCallback(lobbySession, chatCallback);

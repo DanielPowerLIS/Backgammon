@@ -122,11 +122,11 @@ namespace Backgammon.Server.Services.Implementations
 
                 throw CreateAuthenticationFault(ErrorCodes.ServiceUnavailable);
             }
-            catch (KeyNotFoundException accountException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "Verified sign-in was rejected because the account no longer exists. Reason: {0}",
-                    accountException.Message);
+                    "Verified sign-in was rejected because the account was not found. Code: {0}",
+                    ErrorCodes.InvalidCredentials);
 
                 throw CreateAuthenticationFault(ErrorCodes.InvalidCredentials);
             }
@@ -237,10 +237,11 @@ namespace Backgammon.Server.Services.Implementations
 
                 throw CreateAuthenticationFault(ErrorCodes.ServiceUnavailable);
             }
-            catch (KeyNotFoundException accountException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "The password change account no longer exists. Reason: {0}", accountException.Message);
+                    "Password change confirmation was rejected because the account was not found. Code: {0}",
+                    ErrorCodes.InvalidRequest);
 
                 throw CreateAuthenticationFault(ErrorCodes.InvalidRequest);
             }
@@ -264,8 +265,9 @@ namespace Backgammon.Server.Services.Implementations
 
             if (account.Profile == null)
             {
-                ApplicationLogger.LogWarning(
-                    "Verified sign-in was rejected because account {0} has no player profile.",
+                ApplicationLogger.LogError(
+                    null,
+                    "Verified sign-in failed because account {0} has no player profile.",
                     accountId);
 
                 throw CreateAuthenticationFault(ErrorCodes.InvalidCredentials);
@@ -311,7 +313,9 @@ namespace Backgammon.Server.Services.Implementations
 
             if (authenticatedAccounts.Length != 1)
             {
-                ApplicationLogger.LogWarning("Sign-in rejected. Invalid credentials.");
+                ApplicationLogger.LogWarning(
+                    "Sign-in was rejected because the credentials could not be verified. Code: {0}",
+                    ErrorCodes.InvalidCredentials);
 
                 throw CreateAuthenticationFault(ErrorCodes.InvalidCredentials);
             }
@@ -452,18 +456,20 @@ namespace Backgammon.Server.Services.Implementations
 
                 if (playerSession.IsGuest)
                 {
-                    ApplicationLogger.LogWarning("A guest session cannot change a password.");
+                    ApplicationLogger.LogWarning(
+                        "Password change access was rejected because the session belongs to a guest. Code: {0}",
+                        ErrorCodes.AccessDenied);
 
                     throw CreateAuthenticationFault(ErrorCodes.AccessDenied);
                 }
 
                 return playerSession;
             }
-            catch (UnauthorizedAccessException sessionException)
+            catch (UnauthorizedAccessException)
             {
                 ApplicationLogger.LogWarning(
-                    "Password change rejected because the session is unavailable. Reason: {0}",
-                    sessionException.Message);
+                    "Password change access was rejected because the session is unavailable or expired. Code: {0}",
+                    ErrorCodes.SessionExpired);
 
                 throw CreateAuthenticationFault(ErrorCodes.SessionExpired);
             }
@@ -479,11 +485,11 @@ namespace Backgammon.Server.Services.Implementations
 
                 return playerAccount;
             }
-            catch (KeyNotFoundException accountException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "The password change account was not found. Reason: {0}",
-                    accountException.Message);
+                    "Password change was rejected because the account was not found. Code: {0}",
+                    ErrorCodes.InvalidCredentials);
 
                 throw CreateAuthenticationFault(ErrorCodes.InvalidCredentials);
             }
@@ -496,7 +502,8 @@ namespace Backgammon.Server.Services.Implementations
             if (!passwordMatches)
             {
                 ApplicationLogger.LogWarning(
-                    "The password change request was rejected because the current password is incorrect.");
+                    "Password change was rejected because the current password could not be verified. Code: {0}",
+                    ErrorCodes.InvalidCredentials);
 
                 throw CreateAuthenticationFault(ErrorCodes.InvalidCredentials);
             }
@@ -563,7 +570,8 @@ namespace Backgammon.Server.Services.Implementations
             if (!passwordUpdated)
             {
                 ApplicationLogger.LogWarning(
-                    "The password change was rejected because the stored password has already changed.");
+                    "Password change was rejected because the stored password changed before confirmation. Code: {0}",
+                    ErrorCodes.InvalidRequest);
 
                 throw CreateAuthenticationFault(ErrorCodes.InvalidRequest);
             }
@@ -603,11 +611,11 @@ namespace Backgammon.Server.Services.Implementations
 
                 throw CreateAuthenticationFault(ErrorCodes.ServiceUnavailable);
             }
-            catch (KeyNotFoundException accountException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "The verification account no longer exists. Reason: {0}",
-                    accountException.Message);
+                    "Verification code resend was rejected because the account was not found. Code: {0}",
+                    ErrorCodes.InvalidRequest);
 
                 throw CreateAuthenticationFault(ErrorCodes.InvalidRequest);
             }

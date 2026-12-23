@@ -65,35 +65,33 @@ namespace Backgammon.Server.Services.Implementations
 
                 return lobby;
             }
-            catch (KeyNotFoundException lobbyException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "The player could not join the lobby because it no longer exists. Reason: {0}",
-                    lobbyException.Message);
+                    "The player could not join the lobby because it no longer exists. Code: {0}",
+                    ErrorCodes.LobbyJoinFailed);
 
                 throw CreatePreinitiationFault(ErrorCodes.LobbyJoinFailed);
             }
-            catch (UnauthorizedAccessException lobbyException)
+            catch (UnauthorizedAccessException)
             {
                 ApplicationLogger.LogWarning(
-                    "The player was not allowed to join the lobby. Reason: {0}",
-                    lobbyException.Message);
+                    "The player was not allowed to join the lobby. Code: {0}", ErrorCodes.LobbyJoinFailed);
 
                 throw CreatePreinitiationFault(ErrorCodes.LobbyJoinFailed);
             }
-            catch (ArgumentException lobbyException)
+            catch (ArgumentException)
             {
                 ApplicationLogger.LogWarning(
-                    "The lobby could not accept the player. Reason: {0}",
-                    lobbyException.Message);
+                    "The lobby could not accept the player. Code: {0}", ErrorCodes.LobbyJoinFailed);
 
                 throw CreatePreinitiationFault(ErrorCodes.LobbyJoinFailed);
             }
-            catch (SecurityException kickedException)
+            catch (SecurityException)
             {
                 ApplicationLogger.LogWarning(
-                    "The player could not rejoin the lobby after being removed. Reason: {0}",
-                    kickedException.Message);
+                    "The player could not rejoin the lobby after being removed. Code: {0}",
+                    ErrorCodes.PlayerKicked);
 
                 throw CreatePreinitiationFault(ErrorCodes.PlayerKicked);
             }
@@ -107,11 +105,11 @@ namespace Backgammon.Server.Services.Implementations
 
                 return playerSession;
             }
-            catch (UnauthorizedAccessException sessionException)
+            catch (UnauthorizedAccessException)
             {
                 ApplicationLogger.LogWarning(
-                    "The lobby operation was rejected because the session is invalid or expired. Reason: {0}",
-                    sessionException.Message);
+                    "The lobby operation was rejected because the session is invalid or expired. Code: {0}",
+                    ErrorCodes.SessionExpired);
 
                 throw CreatePreinitiationFault(ErrorCodes.SessionExpired);
             }
@@ -184,9 +182,9 @@ namespace Backgammon.Server.Services.Implementations
             }
             catch (CommunicationException communicationException)
             {
-                ApplicationLogger.LogError(communicationException,
-                    "A communication failure prevented the host of room {0} from being notified.",
-                    lobby.RoomId);
+                ApplicationLogger.LogError(
+                    communicationException,
+                    "The lobby join could not be completed because a communication failure prevented host notification.");
 
                 LobbyManager.CancelJoin(lobbySession, guestPlayerId);
 
@@ -194,9 +192,8 @@ namespace Backgammon.Server.Services.Implementations
             }
             catch (TimeoutException timeoutException)
             {
-                ApplicationLogger.LogError(timeoutException,
-                    "The callback to the host of room {0} exceeded the time limit.",
-                    lobby.RoomId);
+                ApplicationLogger.LogError(
+                    timeoutException, "The lobby join could not be completed because host notification timed out.");
 
                 LobbyManager.CancelJoin(lobbySession, guestPlayerId);
 
@@ -204,9 +201,9 @@ namespace Backgammon.Server.Services.Implementations
             }
             catch (ObjectDisposedException disposedException)
             {
-                ApplicationLogger.LogError(disposedException,
-                    "The callback to the host of room {0} could not be completed because the channel was already disposed.",
-                    lobby.RoomId);
+                ApplicationLogger.LogError(
+                    disposedException,
+                    "The lobby join could not be completed because the host callback was already disposed.");
 
                 LobbyManager.CancelJoin(lobbySession, guestPlayerId);
 

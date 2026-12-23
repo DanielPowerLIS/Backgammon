@@ -40,10 +40,8 @@ namespace Backgammon.Server.Services.Implementations
             {
                 profileId = _playerSessionManager.GetProfileId(sessionId);  
             }
-            catch (FaultException<PlayerProfileFault> sessionFault)
+            catch (FaultException<PlayerProfileFault>)
             {
-                ApplicationLogger.LogWarning("Friend retrieval was rejected. Code: {0}", sessionFault.Detail.ErrorCode);
-
                 FaultException<FriendFault> friendFault = CreateFriendFault(ErrorCodes.SessionExpired);
 
                 throw friendFault;
@@ -63,10 +61,8 @@ namespace Backgammon.Server.Services.Implementations
             {
                 profileId = _playerSessionManager.GetProfileId(sessionId);
             }
-            catch (FaultException<PlayerProfileFault> sessionFault)
+            catch (FaultException<PlayerProfileFault>)
             {
-                ApplicationLogger.LogWarning("Friend request retrieval was rejected. Code: {0}", sessionFault.Detail.ErrorCode);
-
                 FaultException<FriendFault> friendFault = CreateFriendFault(ErrorCodes.SessionExpired);
 
                 throw friendFault;
@@ -101,19 +97,20 @@ namespace Backgammon.Server.Services.Implementations
                 _friendRepository.SendFriendRequestAsync(profileId, identifier, byEmail)
                     .GetAwaiter().GetResult();
             }
-            catch (KeyNotFoundException accountException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "Friend request sending was rejected. Code: {0}. Reason: {1}",
-                    ErrorCodes.InvalidRequest, accountException.Message);
+                    "Friend request sending was rejected because a required account was not found. Code: {0}",
+                    ErrorCodes.InvalidRequest);
 
                 throw CreateFriendFault(ErrorCodes.InvalidRequest);
             }
-            catch (ArgumentException requestException)
+            catch (ArgumentException)
             {
                 ApplicationLogger.LogWarning(
-                    "Friend request sending was rejected. Code: {0}. Reason: {1}",
-                    ErrorCodes.InvalidRequest, requestException.Message);
+                    "Friend request sending was rejected because the account identifier is invalid or the request" +
+                    " is not allowed. Code: {0}",
+                    ErrorCodes.InvalidRequest);
 
                 throw CreateFriendFault(ErrorCodes.InvalidRequest);
             }
@@ -125,19 +122,21 @@ namespace Backgammon.Server.Services.Implementations
             }
             catch (DbEntityValidationException validationException)
             {
-                ApplicationLogger.LogError(validationException, "Friend request entity validation failed.");
+                ApplicationLogger.LogError(validationException, "Friend request creation failed because " +
+                    "entity validation failed.");
 
                 throw CreateFriendFault(ErrorCodes.ServiceUnavailable);
             }
             catch (EntityException entityException)
             {
-                ApplicationLogger.LogError(entityException, "An Entity Framework failure prevented the friend request.");
+                ApplicationLogger.LogError(entityException, "An Entity Framework failure " +
+                    "prevented friend request creation.");
 
                 throw CreateFriendFault(ErrorCodes.ServiceUnavailable);
             }
             catch (SqlException databaseException)
             {
-                ApplicationLogger.LogError(databaseException, "A SQL failure prevented the friend request.");
+                ApplicationLogger.LogError(databaseException, "A SQL failure prevented friend request creation.");
 
                 throw CreateFriendFault(ErrorCodes.ServiceUnavailable);
             }
@@ -152,19 +151,19 @@ namespace Backgammon.Server.Services.Implementations
                 _friendRepository.RemoveFriendAsync(profileId, friendAccountId)
                     .GetAwaiter().GetResult();
             }
-            catch (ArgumentException requestException)
+            catch (ArgumentException)
             {
                 ApplicationLogger.LogWarning(
-                    "Friend removal was rejected. Code: {0}. Reason: {1}",
-                    ErrorCodes.InvalidRequest, requestException.Message);
+                    "Friend removal was rejected because the account identifier is invalid. Code: {0}",
+                    ErrorCodes.InvalidRequest);
 
                 throw CreateFriendFault(ErrorCodes.InvalidRequest);
             }
-            catch (KeyNotFoundException friendshipException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "Friend removal was rejected. Code: {0}. Reason: {1}",
-                    ErrorCodes.FriendshipNotFound, friendshipException.Message);
+                    "Friend removal was rejected because the requesting account or friendship was not found. Code: {0}",
+                    ErrorCodes.FriendshipNotFound);
 
                 throw CreateFriendFault(ErrorCodes.FriendshipNotFound);
             }
@@ -176,7 +175,8 @@ namespace Backgammon.Server.Services.Implementations
             }
             catch (DbEntityValidationException validationException)
             {
-                ApplicationLogger.LogError(validationException, "Friendship entity validation failed.");
+                ApplicationLogger.LogError(validationException, "Friend removal failed because " +
+                    "entity validation failed.");
 
                 throw CreateFriendFault(ErrorCodes.ServiceUnavailable);
             }
@@ -203,12 +203,8 @@ namespace Backgammon.Server.Services.Implementations
 
                 return profileId;
             }
-            catch (FaultException<PlayerProfileFault> sessionFault)
+            catch (FaultException<PlayerProfileFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "Friend request operation was rejected. Code: {0}",
-                    sessionFault.Detail.ErrorCode);
-
                 throw CreateFriendFault(ErrorCodes.SessionExpired);
             }
         }
@@ -228,19 +224,20 @@ namespace Backgammon.Server.Services.Implementations
                         .GetAwaiter().GetResult();
                 }
             }
-            catch (KeyNotFoundException requestException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "Friend request operation was rejected. Code: {0}. Reason: {1}",
-                    ErrorCodes.RequestNotFound, requestException.Message);
+                    "Friend request processing was rejected because the incoming request was not found. Code: {0}",
+                    ErrorCodes.RequestNotFound);
 
                 throw CreateFriendFault(ErrorCodes.RequestNotFound);
             }
-            catch (ArgumentException requestException)
+            catch (ArgumentException)
             {
                 ApplicationLogger.LogWarning(
-                    "Friend request operation was rejected. Code: {0}. Reason: {1}",
-                    ErrorCodes.InvalidRequest, requestException.Message);
+                    "Friend request processing was rejected because the request identifier is invalid " +
+                    "or the friendship already exists. Code: {0}",
+                    ErrorCodes.InvalidRequest);
 
                 throw CreateFriendFault(ErrorCodes.InvalidRequest);
             }
@@ -252,19 +249,21 @@ namespace Backgammon.Server.Services.Implementations
             }
             catch (DbEntityValidationException validationException)
             {
-                ApplicationLogger.LogError(validationException, "Friend request entity validation failed.");
+                ApplicationLogger.LogError(validationException, "Friend request processing failed " +
+                    "because entity validation failed.");
 
                 throw CreateFriendFault(ErrorCodes.ServiceUnavailable);
             }
             catch (EntityException entityException)
             {
-                ApplicationLogger.LogError(entityException, "An Entity Framework failure affected the friend request.");
+                ApplicationLogger.LogError(entityException, "An Entity Framework failure " +
+                    "prevented friend request processing.");
 
                 throw CreateFriendFault(ErrorCodes.ServiceUnavailable);
             }
             catch (SqlException databaseException)
             {
-                ApplicationLogger.LogError(databaseException, "A SQL failure affected the friend request.");
+                ApplicationLogger.LogError(databaseException, "A SQL failure prevented friend request processing.");
 
                 throw CreateFriendFault(ErrorCodes.ServiceUnavailable);
             }

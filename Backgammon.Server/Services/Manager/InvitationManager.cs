@@ -276,19 +276,16 @@ namespace Backgammon.Server.Services.Manager
                     notice.Callback.OnInvitationReceived(invitation);
                 }
             }
-            catch (CommunicationException communicationException)
+            catch (CommunicationException)
             {
-                ApplicationLogger.LogError(
-                    communicationException,
-                    "The invitation callback could not be delivered.");
+                ApplicationLogger.LogWarning(
+                    "A communication failure occurred. The invitation callback could not be delivered.");
 
                 Unregister(notice.Entry.RecipientPlayerId, notice.Callback);
             }
-            catch (TimeoutException timeoutException)
+            catch (TimeoutException)
             {
-                ApplicationLogger.LogError(
-                    timeoutException,
-                    "The invitation callback exceeded the time limit.");
+                ApplicationLogger.LogWarning("The invitation callback exceeded the time limit.");
 
                 Unregister(notice.Entry.RecipientPlayerId, notice.Callback);
             }
