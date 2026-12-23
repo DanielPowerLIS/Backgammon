@@ -1,20 +1,21 @@
-﻿using System.Windows;
-using System.Windows.Controls;
-using System;
+﻿using System;
+using System.Collections.Generic;
 using System.ServiceModel;
 using System.Threading.Tasks;
-using System.Collections.Generic;
+using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Threading;
 
+using Backgammon.Client.Controllers;
 using Backgammon.Client.Controllers.Game;
-using Backgammon.Client.Views.Game.Models;
+using Backgammon.Client.Controllers.Lobby;
+using Backgammon.Client.Controllers.Session;
 using Backgammon.Client.GameReference;
 using Backgammon.Client.MatchReference;
-using Backgammon.Client.Views.Dialog;
 using Backgammon.Client.Settings.Logging;
+using Backgammon.Client.Views.Dialog;
 using Backgammon.Client.Views.Game.Controls;
-using Backgammon.Client.Controllers.Session;
-using Backgammon.Client.Controllers.Lobby;
+using Backgammon.Client.Views.Game.Models;
 using Backgammon.Client.Views.Models;
 using Backgammon.Client.Views.Pages;
 
@@ -1342,7 +1343,7 @@ namespace Backgammon.Client.Views.Game
                 dialog.Owner = Window.GetWindow(this);
                 dialog.ShowDialog();
 
-                if (errorCode == "SessionExpired")
+                if (errorCode == ErrorCodes.SessionExpired)
                 {
                     PlayerSessionContext.ClearSession();
                     NavigationService.Navigate(new Home());

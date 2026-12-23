@@ -1,15 +1,15 @@
 using System;
+using System.Configuration;
 using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
 using System.Data.Entity.Validation;
 using System.Data.SqlClient;
+using System.IO;
 using System.Linq;
 using System.Net.Mail;
+using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.ServiceModel;
-using System.Configuration;
-using System.IO;
-using System.Net.Sockets;
 
 using MailKit.Net.Smtp;
 using MailKit.Security;
@@ -18,14 +18,15 @@ using MimeKit;
 using Backgammon.Server.Persistence.Repositories;
 using Backgammon.Server.Persistence.Repositories.InterfacesRepositories;
 using Backgammon.Server.Services.Contracts;
+using Backgammon.Server.Services.Data.Accounts;
+using Backgammon.Server.Services.Manager;
 using Backgammon.Server.SupportServices;
+using Backgammon.Server.SupportServices.Exceptions;
 using Backgammon.Server.SupportServices.Logging;
+using Backgammon.Server.SupportServices.Services;
+
 using AccountEntity = Backgammon.Server.Persistence.Data.Account;
 using ProfileEntity = Backgammon.Server.Persistence.Data.Profile;
-using Backgammon.Server.SupportServices.Exceptions;
-using Backgammon.Server.Services.Data.Accounts;
-using Backgammon.Server.SupportServices.Services;
-using Backgammon.Server.Services.Manager;
 
 namespace Backgammon.Server.Services.Implementations
 {

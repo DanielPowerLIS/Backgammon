@@ -1,6 +1,6 @@
-﻿using System.Windows;
+﻿using System.ComponentModel;
+using System.Windows;
 using System.Windows.Controls;
-using System.ComponentModel;
 
 using Backgammon.Client.Controllers.Session;
 

@@ -1,9 +1,9 @@
 ﻿using System;
+using System.ComponentModel;
 using System.ServiceModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Navigation;
-using System.ComponentModel;
 
 using Backgammon.Client.Controllers.Session;
 using Backgammon.Client.Controllers.Match;

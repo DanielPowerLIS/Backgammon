@@ -1,8 +1,8 @@
 ﻿using System.Threading.Tasks;
 
-using Backgammon.Client.Controllers.Data;
 using Backgammon.Client.AuthenticationReference;
 using Backgammon.Client.Communication;
+using Backgammon.Client.Controllers.Data;
 
 namespace Backgammon.Client.Controllers.Authentication
 {
@@ -70,7 +70,7 @@ namespace Backgammon.Client.Controllers.Authentication
             var validationResult = new InputValidationResult
             {
                 IsValid = false,
-                ErrorCode = "RequiredFields",
+                ErrorCode = ErrorCodes.RequiredFields,
                 FieldName = fieldName
             };
 

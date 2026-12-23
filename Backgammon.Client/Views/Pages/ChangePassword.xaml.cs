@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Navigation;
 
 using Backgammon.Client.AuthenticationReference;
+using Backgammon.Client.Controllers;
 using Backgammon.Client.Controllers.Data;
 using Backgammon.Client.Controllers.PasswordChange;
 using Backgammon.Client.Controllers.Session;
@@ -133,14 +134,14 @@ namespace Backgammon.Client.Views.Pages
                 ApplicationLogger.LogError(communicationException,
                     "A communication failure prevented the password change request.");
 
-                ShowPasswordChangeError("ServiceUnavailable", string.Empty);
+                ShowPasswordChangeError(ErrorCodes.ServiceUnavailable, string.Empty);
             }
             catch (TimeoutException timeoutException)
             {
                 ApplicationLogger.LogError(timeoutException,
                     "The password change request exceeded the time limit.");
 
-                ShowPasswordChangeError("ServiceUnavailable", string.Empty);
+                ShowPasswordChangeError(ErrorCodes.ServiceUnavailable, string.Empty);
             }
         }
 
@@ -151,31 +152,31 @@ namespace Backgammon.Client.Views.Pages
 
             switch (errorCode)
             {
-                case "RequiredFields":
+                case ErrorCodes.RequiredFields:
                     title = Properties.Resources.TextBlock_RequiredFieldsTitle;
                     message = Properties.Resources.TextBlock_RequiredFieldsMessage;
                     break;
-                case "InvalidPassword":
-                case "InvalidInput":
+                case ErrorCodes.InvalidPassword:
+                case ErrorCodes.InvalidInput:
                     message = Properties.Resources.TextBlock_InvalidPasswordMessage;
                     fieldName = "newPassword";
                     break;
-                case "PasswordMismatch":
+                case ErrorCodes.PasswordMismatch:
                     message = Properties.Resources.TextBlock_PasswordMismatchMessage;
                     break;
-                case "PasswordUnchanged":
+                case ErrorCodes.PasswordUnchanged:
                     message = Properties.Resources.TextBlock_PasswordUnchangedMessage;
                     break;
-                case "InvalidCredentials":
+                case ErrorCodes.InvalidCredentials:
                     title = Properties.Resources.TextBlock_LoginIncorrectPasswordTitle;
                     message = Properties.Resources.TextBlock_LoginIncorrectPasswordMessage;
                     fieldName = "currentPassword";
                     break;
-                case "AccessDenied":
+                case ErrorCodes.AccessDenied:
                     title = Properties.Resources.Title_SessionError;
                     message = Properties.Resources.TextBlock_PasswordChangeAccountRequiredMessage;
                     break;
-                case "SessionExpired":
+                case ErrorCodes.SessionExpired:
                     HandleUnavailableSession();
                     return;
                 default:

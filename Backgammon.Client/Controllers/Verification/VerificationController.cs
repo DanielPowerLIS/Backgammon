@@ -1,5 +1,5 @@
-﻿using System.Threading.Tasks;
-using System;
+﻿using System;
+using System.Threading.Tasks;
 
 using Backgammon.Client.AuthenticationReference;
 using Backgammon.Client.Communication;
@@ -21,8 +21,6 @@ namespace Backgammon.Client.Controllers.Verification
         private static readonly int CodeLength = 6;
 
         private static readonly string AllowedCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-
-        private static readonly string InvalidCodeFormatErrorCode = "InvalidCodeFormat";
 
         public VerificationController(VerificationPurpose verificationPurpose)
         {
@@ -137,7 +135,7 @@ namespace Backgammon.Client.Controllers.Verification
 
             if (!isValid)
             {
-                validationResult.ErrorCode = InvalidCodeFormatErrorCode;
+                validationResult.ErrorCode = ErrorCodes.InvalidCodeFormat;
                 validationResult.FieldName = nameof(code);
             }
 

@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 
 using Backgammon.Client.PreinitiationReference;
+
 using CurrentLobby = Backgammon.Client.PreinitiationReference.Lobby;
 
 namespace Backgammon.Client.Communication

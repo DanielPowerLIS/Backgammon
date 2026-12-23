@@ -1,16 +1,17 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Collections.Generic;
 
+using Backgammon.Client.Controllers;
+using Backgammon.Client.Controllers.Data;
 using Backgammon.Client.Controllers.Registration;
+using Backgammon.Client.Controllers.Verification;
 using Backgammon.Client.RegistrationReference;
 using Backgammon.Client.Settings.Logging;
 using Backgammon.Client.Views.Dialog;
-using Backgammon.Client.Controllers.Data;
-using Backgammon.Client.Controllers.Verification;
 
 using RegistrationAccount = Backgammon.Client.RegistrationReference.Account;
 
@@ -22,15 +23,6 @@ namespace Backgammon.Client.Views.Pages
             new Log4NetApplicationLogger(typeof(AccountRegistration));
 
         private readonly RegistrationController _registrationController;
-
-        private static readonly string InvalidInputErrorCode = "InvalidInput";
-        private static readonly string EmailAlreadyRegisteredErrorCode = "EmailAlreadyRegistered";
-        private static readonly string UsernameAlreadyTakenErrorCode = "UsernameAlreadyTaken";
-        private static readonly string InvalidFieldLengthErrorCode = "InvalidFieldLength";
-        private static readonly string RequiredFieldsErrorCode = "RequiredFields";
-        private static readonly string InvalidUsernameErrorCode = "InvalidUsername";
-        private static readonly string InvalidPasswordErrorCode = "InvalidPassword";
-        private static readonly string InvalidEmailErrorCode = "InvalidEmail";
 
         public AccountRegistration()
         {
@@ -111,9 +103,9 @@ namespace Backgammon.Client.Views.Pages
             {
                 string errorCode = registrationException.Detail.ErrorCode;
 
-                if (errorCode == InvalidInputErrorCode ||
-                    errorCode == EmailAlreadyRegisteredErrorCode ||
-                    errorCode == UsernameAlreadyTakenErrorCode)
+                if (errorCode == ErrorCodes.InvalidInput ||
+                    errorCode == ErrorCodes.EmailAlreadyRegistered ||
+                    errorCode == ErrorCodes.UsernameAlreadyTaken)
                 {
                     ApplicationLogger.LogWarning("The account registration request was rejected. Code: {0}",
                         errorCode);
@@ -160,7 +152,7 @@ namespace Backgammon.Client.Views.Pages
 
             string message = Properties.Resources.TextBlock_VerificationUnavailableMessage;
 
-            if (errorCode == "ResendTooSoon")
+            if (errorCode == ErrorCodes.ResendTooSoon)
             {
                 message = Properties.Resources.TextBlock_VerificationResendTooSoonMessage;
             }
@@ -204,13 +196,13 @@ namespace Backgammon.Client.Views.Pages
             string errorCode = validationResult.ErrorCode;
             IsEnabled = true;
 
-            if (errorCode == RequiredFieldsErrorCode)
+            if (errorCode == ErrorCodes.RequiredFields)
             {
                 ShowRegistrationError(
                     Properties.Resources.TextBlock_RequiredFieldsTitle,
                     Properties.Resources.TextBlock_RequiredFieldsMessage);
             }
-            else if (errorCode == InvalidFieldLengthErrorCode)
+            else if (errorCode == ErrorCodes.InvalidFieldLength)
             {
                 string errorTitle = Properties.Resources.TextBlock_InvalidFieldLengthTitle;
 
@@ -234,17 +226,17 @@ namespace Backgammon.Client.Views.Pages
 
             string errorMessage = Properties.Resources.TextBlock_RegistrationInvalidInputMessage;
 
-            if (errorCode == InvalidEmailErrorCode)
+            if (errorCode == ErrorCodes.InvalidEmail)
             {
                 errorTitle = Properties.Resources.TextBlock_InvalidEmailTitle;
                 errorMessage = Properties.Resources.TextBlock_InvalidEmailMessage;
             }
-            else if (errorCode == InvalidUsernameErrorCode)
+            else if (errorCode == ErrorCodes.InvalidUsername)
             {
                 errorTitle = Properties.Resources.TextBlock_InvalidUsernameTitle;
                 errorMessage = Properties.Resources.TextBlock_InvalidUsernameMessage;
             }
-            else if (errorCode == InvalidPasswordErrorCode)
+            else if (errorCode == ErrorCodes.InvalidPassword)
             {
                 errorTitle = Properties.Resources.TextBlock_InvalidPasswordTitle;
                 errorMessage = Properties.Resources.TextBlock_InvalidPasswordMessage;
@@ -275,7 +267,7 @@ namespace Backgammon.Client.Views.Pages
                 return;
             }
 
-            if (errorCode == InvalidInputErrorCode)
+            if (errorCode == ErrorCodes.InvalidInput)
             {
                 ShowRegistrationError(
                     Properties.Resources.TextBlock_RegistrationInvalidInputTitle,
@@ -290,7 +282,7 @@ namespace Backgammon.Client.Views.Pages
 
         private bool ShowAvailabilityError(string errorCode)
         {
-            if (errorCode == EmailAlreadyRegisteredErrorCode)
+            if (errorCode == ErrorCodes.EmailAlreadyRegistered)
             {
                 ShowRegistrationError(
                     Properties.Resources.TextBlock_EmailAlreadyUsedTitle,
@@ -300,7 +292,7 @@ namespace Backgammon.Client.Views.Pages
                 return true;
             }
 
-            if (errorCode == UsernameAlreadyTakenErrorCode)
+            if (errorCode == ErrorCodes.UsernameAlreadyTaken)
             {
                 ShowRegistrationError(
                     Properties.Resources.TextBlock_UsernameAlreadyUsedTitle,

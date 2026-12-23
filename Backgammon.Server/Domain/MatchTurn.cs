@@ -1,6 +1,6 @@
 ﻿using System;
-using Backgammon.Server.Services.Data.Match;
 
+using Backgammon.Server.Services.Data.Match;
 
 namespace Backgammon.Server.Domain
 {

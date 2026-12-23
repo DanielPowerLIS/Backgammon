@@ -1,7 +1,7 @@
 using System;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
-using System.Threading.Tasks;
 
 using Backgammon.Client.ChatReference;
 using Backgammon.Client.Controllers.Chat;

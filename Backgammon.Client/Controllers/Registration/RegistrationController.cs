@@ -1,11 +1,11 @@
-﻿using System.Threading.Tasks;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System;
 using System.Net.Mail;
+using System.Threading.Tasks;
 
-using Backgammon.Client.Controllers.Data;
 using Backgammon.Client.Communication;
+using Backgammon.Client.Controllers.Data;
 using Backgammon.Client.RegistrationReference;
 using Backgammon.Client.Settings.Logging;
 
@@ -17,12 +17,6 @@ namespace Backgammon.Client.Controllers.Registration
 
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(RegistrationController));
-
-        private static readonly string RequiredFieldsErrorCode = "RequiredFields";
-        private static readonly string InvalidFieldLengthErrorCode = "InvalidFieldLength";
-        private static readonly string InvalidUsernameErrorCode = "InvalidUsername";
-        private static readonly string InvalidPasswordErrorCode = "InvalidPassword";
-        private static readonly string InvalidEmailErrorCode = "InvalidEmail";
 
         private static readonly int MinimumPasswordLength = 8;
 
@@ -114,7 +108,7 @@ namespace Backgammon.Client.Controllers.Registration
             InputValidationResult validationResult;
             if (accountInformation == null)
             {
-                validationResult = CreateValidationError(RequiredFieldsErrorCode, string.Empty);
+                validationResult = CreateValidationError(ErrorCodes.RequiredFields, string.Empty);
                 return validationResult;
             }
 
@@ -122,7 +116,7 @@ namespace Backgammon.Client.Controllers.Registration
             {
                 if (string.IsNullOrWhiteSpace(requiredField.Value))
                 {
-                    validationResult = CreateValidationError(RequiredFieldsErrorCode, requiredField.Key);
+                    validationResult = CreateValidationError(ErrorCodes.RequiredFields, requiredField.Key);
                     return validationResult;
                 }
             }
@@ -155,7 +149,7 @@ namespace Backgammon.Client.Controllers.Registration
                 if (registrationField.Key != nameof(Account.Password) && registrationField.Value.Trim().Length >
                         RegistrationLimits.TextFieldMaximumLength)
                 {
-                    validationResult = CreateValidationError(InvalidFieldLengthErrorCode, registrationField.Key);
+                    validationResult = CreateValidationError(ErrorCodes.InvalidFieldLength, registrationField.Key);
                     return validationResult;
                 }
             }
@@ -173,7 +167,7 @@ namespace Backgammon.Client.Controllers.Registration
             InputValidationResult validationResult;
             if (playerUsername.Contains("@"))
             {
-                validationResult = CreateValidationError(InvalidUsernameErrorCode, nameof(Account.Username));
+                validationResult = CreateValidationError(ErrorCodes.InvalidUsername, nameof(Account.Username));
                 return validationResult;
             }
 
@@ -202,7 +196,7 @@ namespace Backgammon.Client.Controllers.Registration
 
             if (!hasMinimumLength || !hasSpecialCharacter)
             {
-                validationResult = CreateValidationError(InvalidPasswordErrorCode, nameof(Account.Password));
+                validationResult = CreateValidationError(ErrorCodes.InvalidPassword, nameof(Account.Password));
                 return validationResult;
             }
 
@@ -219,7 +213,7 @@ namespace Backgammon.Client.Controllers.Registration
             InputValidationResult validationResult;
             if (!HasValidEmailFormat(emailAddress.Trim()))
             {
-                validationResult = CreateValidationError(InvalidEmailErrorCode, nameof(Account.Email));
+                validationResult = CreateValidationError(ErrorCodes.InvalidEmail, nameof(Account.Email));
                 return validationResult;
             }
 

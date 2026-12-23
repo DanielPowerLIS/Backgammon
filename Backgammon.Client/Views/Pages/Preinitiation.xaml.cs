@@ -1,15 +1,16 @@
-﻿using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Navigation;
-using System;
+﻿using System;
 using System.ServiceModel;
 using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Navigation;
 
-using Backgammon.Client.Controllers.Preinitiation;
-using Backgammon.Client.Views.Dialog;
+using Backgammon.Client.Controllers;
 using Backgammon.Client.Controllers.Data;
+using Backgammon.Client.Controllers.Preinitiation;
 using Backgammon.Client.PreinitiationReference;
 using Backgammon.Client.Settings.Logging;
+using Backgammon.Client.Views.Dialog;
 using Backgammon.Client.Views.Models;
 
 namespace Backgammon.Client.Views.Pages
@@ -17,7 +18,6 @@ namespace Backgammon.Client.Views.Pages
     public partial class Preinitiation : Page
     {
         private readonly PreinitiationController _preinitiationController;
-        private static readonly string PlayerKickedErrorCode = "PlayerKicked";
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(Preinitiation));
 
@@ -112,7 +112,7 @@ namespace Backgammon.Client.Views.Pages
                     "Lobby join request was rejected with code {0}.",
                     errorCode);
 
-                if (errorCode == PlayerKickedErrorCode)
+                if (errorCode == ErrorCodes.PlayerKicked)
                 {
                     ShowKickedJoinMessage();
                 }

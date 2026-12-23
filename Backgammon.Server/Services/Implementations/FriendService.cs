@@ -1,10 +1,3 @@
-using Backgammon.Server.Persistence.Data;
-using Backgammon.Server.Persistence.Repositories;
-using Backgammon.Server.Persistence.Repositories.InterfacesRepositories;
-using Backgammon.Server.Services.Contracts;
-using Backgammon.Server.Services.Manager;
-using Backgammon.Server.SupportServices;
-using Backgammon.Server.SupportServices.Logging;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity.Core;
@@ -12,9 +5,18 @@ using System.Data.Entity.Infrastructure;
 using System.Data.Entity.Validation;
 using System.Data.SqlClient;
 using System.ServiceModel;
-using AccountDB = Backgammon.Server.Persistence.Data.Account;
+
+using Backgammon.Server.Persistence.Data;
+using Backgammon.Server.Persistence.Repositories;
+using Backgammon.Server.Persistence.Repositories.InterfacesRepositories;
+using Backgammon.Server.Services.Contracts;
 using Backgammon.Server.Services.Data.Accounts;
 using Backgammon.Server.Services.Data.Friends;
+using Backgammon.Server.Services.Manager;
+using Backgammon.Server.SupportServices;
+using Backgammon.Server.SupportServices.Logging;
+
+using AccountDB = Backgammon.Server.Persistence.Data.Account;
 
 namespace Backgammon.Server.Services.Implementations
 {

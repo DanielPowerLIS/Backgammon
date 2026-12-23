@@ -1,7 +1,8 @@
 ﻿
 
-using Backgammon.Server.SupportServices;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+using Backgammon.Server.SupportServices;
 
 namespace Backgammon.Server.Tests.SupportServices
 {

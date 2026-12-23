@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
-using System.ServiceModel;
 using System.Security.Cryptography;
+using System.ServiceModel;
 
+using Backgammon.Server.Domain;
 using Backgammon.Server.Services.Contracts;
+using Backgammon.Server.Services.Data.Accounts;
+using Backgammon.Server.Services.Data.Match;
 using Backgammon.Server.Services.Manager;
 using Backgammon.Server.SupportServices;
 using Backgammon.Server.SupportServices.Logging;
-using Backgammon.Server.Domain;
-using Backgammon.Server.Services.Data.Accounts;
-using Backgammon.Server.Services.Data.Match;
 
 namespace Backgammon.Server.Services.Implementations
 {

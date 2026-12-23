@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
-using System.Data;
 
 using Backgammon.Server.Persistence.Data;
 using Backgammon.Server.Persistence.Repositories.InterfacesRepositories;

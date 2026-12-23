@@ -1,12 +1,13 @@
-﻿using System.ServiceModel;
+﻿using System.Linq;
+using System.ServiceModel;
 using System.Threading.Tasks;
-using System.Linq;
 
-using Backgammon.Client.Controllers.Data;
 using Backgammon.Client.Communication;
 using Backgammon.Client.Controllers.Callbacks;
+using Backgammon.Client.Controllers.Data;
 using Backgammon.Client.Controllers.Lobby;
 using Backgammon.Client.Controllers.Session;
+
 using CurrentLobby = Backgammon.Client.PreinitiationReference.Lobby;
 
 namespace Backgammon.Client.Controllers.Preinitiation
@@ -19,8 +20,6 @@ namespace Backgammon.Client.Controllers.Preinitiation
         private static readonly int RoomCodeLength = 6;
 
         private static readonly string AllowedRoomCodeCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-
-        private static readonly string InvalidRoomCodeErrorCode = "InvalidRoomCode";
 
         public PreinitiationController()
         {
@@ -92,7 +91,7 @@ namespace Backgammon.Client.Controllers.Preinitiation
 
             if (!isValid)
             {
-                validationResult.ErrorCode = InvalidRoomCodeErrorCode;
+                validationResult.ErrorCode = ErrorCodes.InvalidRoomCode;
                 validationResult.FieldName = nameof(CurrentLobby.RoomId);
             }
 

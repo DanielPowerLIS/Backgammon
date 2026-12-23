@@ -13,11 +13,6 @@ namespace Backgammon.Client.Controllers.PasswordChange
     {
         private static readonly int MinimumPasswordLength = 8;
 
-        private static readonly string RequiredFieldsErrorCode = "RequiredFields";
-        private static readonly string InvalidPasswordErrorCode = "InvalidPassword";
-        private static readonly string PasswordMismatchErrorCode = "PasswordMismatch";
-        private static readonly string PasswordUnchangedErrorCode = "PasswordUnchanged";
-
         private readonly AuthenticationClient _authenticationClient;
 
         public string RequestId { get; private set; }
@@ -68,18 +63,15 @@ namespace Backgammon.Client.Controllers.PasswordChange
 
             if (!hasMinimumLength || !hasSpecialCharacter)
             {
-                validationResult = CreateValidationError(
-                    InvalidPasswordErrorCode, nameof(newPassword));
+                validationResult = CreateValidationError(ErrorCodes.InvalidPassword, nameof(newPassword));
             }
             else if (!string.Equals(newPassword, confirmPassword, StringComparison.Ordinal))
             {
-                validationResult = CreateValidationError(
-                    PasswordMismatchErrorCode, nameof(confirmPassword));
+                validationResult = CreateValidationError(ErrorCodes.PasswordMismatch, nameof(confirmPassword));
             }
             else if (string.Equals(currentPassword, newPassword, StringComparison.Ordinal))
             {
-                validationResult = CreateValidationError(
-                    PasswordUnchangedErrorCode, nameof(newPassword));
+                validationResult = CreateValidationError(ErrorCodes.PasswordUnchanged, nameof(newPassword));
             }
 
             return validationResult;
@@ -96,17 +88,17 @@ namespace Backgammon.Client.Controllers.PasswordChange
             if (string.IsNullOrWhiteSpace(currentPassword))
             {
                 validationResult = CreateValidationError(
-                    RequiredFieldsErrorCode, nameof(currentPassword));
+                    ErrorCodes.RequiredFields, nameof(currentPassword));
             }
             else if (string.IsNullOrWhiteSpace(newPassword))
             {
                 validationResult = CreateValidationError(
-                    RequiredFieldsErrorCode, nameof(newPassword));
+                    ErrorCodes.RequiredFields, nameof(newPassword));
             }
             else if (string.IsNullOrWhiteSpace(confirmPassword))
             {
                 validationResult = CreateValidationError(
-                    RequiredFieldsErrorCode, nameof(confirmPassword));
+                    ErrorCodes.RequiredFields, nameof(confirmPassword));
             }
 
             return validationResult;

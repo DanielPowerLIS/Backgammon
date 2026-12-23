@@ -5,20 +5,18 @@ using System.Windows;
 using System.Windows.Controls;
 
 using Backgammon.Client.AuthenticationReference;
+using Backgammon.Client.Controllers;
 using Backgammon.Client.Controllers.Authentication;
-using Backgammon.Client.Settings.Logging;
-using Backgammon.Client.Views.Dialog;
 using Backgammon.Client.Controllers.Data;
 using Backgammon.Client.Controllers.Verification;
+using Backgammon.Client.Settings.Logging;
+using Backgammon.Client.Views.Dialog;
 
 namespace Backgammon.Client.Views.Pages
 {
 
     public partial class Login : Page
     {
-        private static readonly string InvalidInputErrorCode = "InvalidInput";
-        private static readonly string InvalidCredentialsErrorCode = "InvalidCredentials";
-
         private readonly AuthenticationController _authenticationController;
 
         private static readonly IApplicationLogger ApplicationLogger =
@@ -98,8 +96,8 @@ namespace Backgammon.Client.Views.Pages
             {
                 string errorCode = authenticationException.Detail.ErrorCode;
 
-                if (errorCode == InvalidInputErrorCode ||
-                    errorCode == InvalidCredentialsErrorCode)
+                if (errorCode == ErrorCodes.InvalidInput ||
+                    errorCode == ErrorCodes.InvalidCredentials)
                 {
                     ApplicationLogger.LogWarning(
                         "The sign-in request was rejected. Code: {0}",
@@ -137,7 +135,7 @@ namespace Backgammon.Client.Views.Pages
         {
             string errorCode = authenticationException.Detail.ErrorCode;
 
-            if (errorCode == InvalidInputErrorCode)
+            if (errorCode == ErrorCodes.InvalidInput)
             {
                 ShowLoginDialog(
                     Properties.Resources.TextBlock_RequiredFieldsTitle,
@@ -145,7 +143,7 @@ namespace Backgammon.Client.Views.Pages
                 return;
             }
 
-            if (errorCode == InvalidCredentialsErrorCode)
+            if (errorCode == ErrorCodes.InvalidCredentials)
             {
                 ShowLoginDialog(
                     Properties.Resources.TextBlock_LoginInvalidCredentialsTitle,
