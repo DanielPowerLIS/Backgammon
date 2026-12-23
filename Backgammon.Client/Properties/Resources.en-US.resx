@@ -123,6 +123,9 @@
   <data name="Button_Play" xml:space="preserve">
     <value>Play</value>
   </data>
+  <data name="Button_ContinueMatch" xml:space="preserve">
+    <value>Continue match</value>
+  </data>
   <data name="Button_SignIn" xml:space="preserve">
     <value>Sign in</value>
   </data>

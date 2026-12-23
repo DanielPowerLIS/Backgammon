@@ -248,6 +248,15 @@ namespace Backgammon.Client.Properties {
                 return ResourceManager.GetString("Button_Play", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Continuar partida.
+        /// </summary>
+        public static string Button_ContinueMatch {
+            get {
+                return ResourceManager.GetString("Button_ContinueMatch", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Rechazar.

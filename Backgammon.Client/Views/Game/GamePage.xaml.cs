@@ -8,6 +8,7 @@ using System.Windows.Threading;
 
 using Backgammon.Client.Controllers;
 using Backgammon.Client.Controllers.Game;
+using Backgammon.Client.Controllers.Lobby;
 using Backgammon.Client.Controllers.Session;
 using Backgammon.Client.GameReference;
 using Backgammon.Client.MatchReference;
@@ -61,16 +62,11 @@ namespace Backgammon.Client.Views.Game
 
         public MatchSession CurrentMatch { get; }
 
-        public GamePage(MatchSession matchSession, LobbyPage lobbyPage)
+        public GamePage(MatchSession matchSession, LobbyPage lobbyPage = null)
         {
             if (matchSession == null)
             {
                 throw new ArgumentNullException(nameof(matchSession));
-            }
-
-            if (lobbyPage == null)
-            {
-                throw new ArgumentNullException(nameof(lobbyPage));
             }
 
             InitializeComponent();
@@ -124,7 +120,14 @@ namespace Backgammon.Client.Views.Game
                 ApplicationLogger.LogWarning("Loading the match state was rejected. Code: {0}",
                     matchException.Detail.ErrorCode);
 
-                ShowGameLoadError(gameController);
+                if (_lobbyPage == null)
+                {
+                    StopUnavailableMatch(matchException.Detail.ErrorCode);
+                }
+                else
+                {
+                    ShowGameLoadError(gameController);
+                }
             }
             catch (CommunicationException communicationException)
             {
@@ -153,6 +156,11 @@ namespace Backgammon.Client.Views.Game
 
             _isStateLoaded = true;
             RefreshBoard();
+
+            if (_isResultShown)
+            {
+                return;
+            }
 
             await gameController.LoadMatchPreparationAsync();
 
@@ -1004,7 +1012,7 @@ namespace Backgammon.Client.Views.Game
             matchClockControlGame.ApplyClock(matchState.Clock, isHost, isLocalTurn);
         }
 
-        private void ShowMatchResult(MatchState matchState)
+        private async void ShowMatchResult(MatchState matchState)
         {
             if (matchState.Phase != MatchPhase.Finished || _isResultShown)
             {
@@ -1048,7 +1056,32 @@ namespace Backgammon.Client.Views.Game
 
             dialog.ShowOver(Window.GetWindow(this));
 
-            ReturnToLobby();
+            if (_lobbyPage != null)
+            {
+                ReturnToLobby();
+                return;
+            }
+
+            try
+            {
+                var lobbyController = new LobbyController();
+                await lobbyController.LeaveRecoveredLobbyAsync(CurrentMatch.RoomId);
+            }
+            catch (CommunicationException communicationException)
+            {
+                ApplicationLogger.LogError(communicationException,
+                    "The recovered lobby could not be closed after the match ended.");
+            }
+            catch (TimeoutException timeoutException)
+            {
+                ApplicationLogger.LogError(timeoutException,
+                    "Closing the recovered lobby exceeded the time limit.");
+            }
+
+            if (IsLoaded && NavigationService != null)
+            {
+                NavigationService.Navigate(new MainMenu());
+            }
         }
 
         private static string GetMatchResultMessage(MatchEndReason reason, bool hasWon)

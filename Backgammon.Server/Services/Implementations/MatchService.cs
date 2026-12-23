@@ -68,6 +68,19 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
+        public MatchSession FindActiveMatch(string sessionId)
+        {
+            PlayerSession playerSession = GetPlayerSession(sessionId);
+            MatchSession activeMatch = null;
+
+            if (!playerSession.IsGuest)
+            {
+                activeMatch = MatchManager.FindActiveMatch(playerSession.PlayerId);
+            }
+
+            return activeMatch;
+        }
+
         private void ValidateMatchRequest(string sessionId, string roomId)
         {
             if (string.IsNullOrWhiteSpace(sessionId) || string.IsNullOrWhiteSpace(roomId))
