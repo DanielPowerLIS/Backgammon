@@ -14,6 +14,14 @@ namespace Backgammon.Client.Controllers.Match
         {
             _matchClient = new MatchClient();
         }
+
+        public async Task<MatchSession> FindActiveMatchAsync()
+        {
+            string sessionId = PlayerSessionContext.GetSession().SessionId;
+            MatchSession matchSession = await _matchClient.FindActiveMatchAsync(sessionId);
+
+            return matchSession;
+        }
         public async Task<MatchSession> StartMatchAsync()
         {
             string sessionId = PlayerSessionContext.GetSession().SessionId;

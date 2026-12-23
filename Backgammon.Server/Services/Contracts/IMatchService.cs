@@ -17,5 +17,9 @@ namespace Backgammon.Server.Services.Contracts
         [FaultContract(typeof(MatchFault))]
         MatchSession JoinMatch(string sessionId, string roomId, string matchId);
 
+        [OperationContract]
+        [FaultContract(typeof(MatchFault))]
+        MatchSession FindActiveMatch(string sessionId);
+
     }
 }

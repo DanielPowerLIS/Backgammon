@@ -65,6 +65,12 @@
                     Content="{x:Static properties:Resources.Button_Play}" 
                     Style="{StaticResource MainMenuNeonButtonStyle}"
                     Click="OnPlayClick"/>
+                <Button
+                    x:Name="buttonContinueMatch"
+                    Content="{x:Static properties:Resources.Button_ContinueMatch}"
+                    Style="{StaticResource MainMenuNeonButtonStyle}"
+                    Visibility="Collapsed"
+                    Click="OnContinueMatchClick"/>
                 <Button 
                     x:Name="buttonLeaderboard"
                     Content="{x:Static properties:Resources.TextBlock_Button_Leaderboard}" 
