@@ -119,22 +119,19 @@ namespace Backgammon.Server.Domain
             catch (DbUpdateException databaseException)
             {
                 ApplicationLogger.LogError(
-                    databaseException,
-                    "The match result could not be saved. Match: {0}",
+                    databaseException, "The completed match result could not be saved. Match ID: {0}",
                     pendingResult.MatchId);
             }
             catch (EntityException databaseException)
             {
                 ApplicationLogger.LogError(
-                    databaseException,
-                    "The match result could not be saved. Match: {0}",
+                    databaseException, "The completed match result could not be saved. Match ID: {0}",
                     pendingResult.MatchId);
             }
             catch (DbException databaseException)
             {
                 ApplicationLogger.LogError(
-                    databaseException,
-                    "The match result could not be saved. Match: {0}",
+                    databaseException, "The completed match result could not be saved. Match ID: {0}",
                     pendingResult.MatchId);
             }
         }

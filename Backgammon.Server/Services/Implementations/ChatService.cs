@@ -31,27 +31,24 @@ namespace Backgammon.Server.Services.Implementations
 
                 return chatMessages;
             }
-            catch (ArgumentException validationException)
+            catch (ArgumentException)
             {
                 ApplicationLogger.LogWarning(
-                    "The request to join the lobby chat was invalid. Reason: {0}",
-                    validationException.Message);
+                    "The request to join the lobby chat was invalid. Code: {0}", ErrorCodes.InvalidRequest);
 
                 throw CreateChatFault(ErrorCodes.InvalidRequest);
             }
-            catch (UnauthorizedAccessException accessException)
+            catch (UnauthorizedAccessException)
             {
                 ApplicationLogger.LogWarning(
-                    "Access to the lobby chat was denied. Reason: {0}",
-                    accessException.Message);
+                    "Access to the lobby chat was denied. Code: {0}", ErrorCodes.AccessDenied);
 
                 throw CreateChatFault(ErrorCodes.AccessDenied);
             }
-            catch (KeyNotFoundException lobbyException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "The lobby was not found when joining the chat. Reason: {0}",
-                    lobbyException.Message);
+                    "The lobby was not found when joining the chat. Code: {0}", ErrorCodes.LobbyUnavailable);
 
                 throw CreateChatFault(ErrorCodes.LobbyUnavailable);
             }
@@ -64,27 +61,26 @@ namespace Backgammon.Server.Services.Implementations
                 PlayerSession playerSession = GetChatPlayerSession(sessionId);
                 LobbyManager.SendMessage(playerSession, roomId, message);
             }
-            catch (ArgumentException validationException)
+            catch (ArgumentException)
             {
                 ApplicationLogger.LogWarning(
-                    "The request to send a chat message was invalid. Reason: {0}",
-                    validationException.Message);
+                    "The request to send a chat message was invalid. Code: {0}", ErrorCodes.InvalidRequest);
 
                 throw CreateChatFault(ErrorCodes.InvalidRequest);
             }
-            catch (UnauthorizedAccessException accessException)
+            catch (UnauthorizedAccessException)
             {
                 ApplicationLogger.LogWarning(
-                    "The player was denied permission to send a chat message. Reason: {0}",
-                    accessException.Message);
+                    "The player was denied permission to send a chat message. Code: {0}",
+                    ErrorCodes.AccessDenied);
 
                 throw CreateChatFault(ErrorCodes.AccessDenied);
             }
-            catch (KeyNotFoundException lobbyException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "The lobby was not found when sending a chat message. Reason: {0}",
-                    lobbyException.Message);
+                    "The lobby was not found when sending a chat message. Code: {0}",
+                    ErrorCodes.LobbyUnavailable);
 
                 throw CreateChatFault(ErrorCodes.LobbyUnavailable);
             }
@@ -97,11 +93,10 @@ namespace Backgammon.Server.Services.Implementations
                 PlayerSession playerSession = GetChatPlayerSession(sessionId);
                 LobbyManager.LeaveChat(playerSession, roomId);
             }
-            catch (ArgumentException validationException)
+            catch (ArgumentException)
             {
                 ApplicationLogger.LogWarning(
-                    "The request to leave the lobby chat was invalid. Reason: {0}",
-                    validationException.Message);
+                    "The request to leave the lobby chat was invalid. Code: {0}", ErrorCodes.InvalidRequest);
 
                 throw CreateChatFault(ErrorCodes.InvalidRequest);
             }
@@ -115,11 +110,11 @@ namespace Backgammon.Server.Services.Implementations
 
                 return playerSession;
             }
-            catch (UnauthorizedAccessException sessionException)
+            catch (UnauthorizedAccessException)
             {
                 ApplicationLogger.LogWarning(
-                    "The chat request was rejected because the session is invalid. Reason: {0}",
-                    sessionException.Message);
+                    "The chat request was rejected because the session is invalid. Code: {0}",
+                    ErrorCodes.SessionExpired);
 
                 throw CreateChatFault(ErrorCodes.SessionExpired);
             }

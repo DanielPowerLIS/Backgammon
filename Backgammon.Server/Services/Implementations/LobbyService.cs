@@ -33,7 +33,7 @@ namespace Backgammon.Server.Services.Implementations
 
             LeaveRoom(playerSession, roomId);
 
-            ApplicationLogger.LogInformation("Player {0} left room {1}.", playerSession.PlayerId, roomId);
+            ApplicationLogger.LogInformation("Player {0} left the lobby.", playerSession.PlayerId);
         }
 
         public void KickGuest(string sessionId, string roomId)
@@ -56,31 +56,28 @@ namespace Backgammon.Server.Services.Implementations
                 UpdateHost(lobbyUpdate);
 
                 ApplicationLogger.LogInformation(
-                    "Player {0} removed the guest from room {1}.",
-                    host.PlayerId,
-                    roomId);
+                    "Player {0} removed the guest from the lobby.", host.PlayerId);
             }
-            catch (UnauthorizedAccessException accessException)
+            catch (UnauthorizedAccessException)
             {
                 ApplicationLogger.LogWarning(
-                    "Player {0} cannot remove the guest from room {1}. Reason: {2}",
-                    host.PlayerId, roomId, accessException.Message);
+                    "Guest removal was denied for player {0}. Code: {1}", host.PlayerId,
+                    ErrorCodes.AccessDenied);
 
                 throw CreateLobbyFault(ErrorCodes.AccessDenied);
             }
-            catch (KeyNotFoundException lobbyException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "The guest could not be removed from room {0}. Reason: {1}",
-                    roomId, lobbyException.Message);
+                    "Guest removal failed because the lobby is unavailable. Code: {0}",
+                    ErrorCodes.LobbyUnavailable);
 
                 throw CreateLobbyFault(ErrorCodes.LobbyUnavailable);
             }
-            catch (ArgumentException lobbyException)
+            catch (ArgumentException)
             {
                 ApplicationLogger.LogWarning(
-                    "The guest removal request for room {0} was rejected. Reason: {1}",
-                    roomId, lobbyException.Message);
+                    "The guest removal request was invalid. Code: {0}", ErrorCodes.InvalidRequest);
 
                 throw CreateLobbyFault(ErrorCodes.InvalidRequest);
             }
@@ -93,11 +90,11 @@ namespace Backgammon.Server.Services.Implementations
 
                 return playerSession;
             }
-            catch (UnauthorizedAccessException sessionException)
+            catch (UnauthorizedAccessException)
             {
                 ApplicationLogger.LogWarning(
-                    "The lobby operation was rejected because the session is invalid or expired. Reason: {0}",
-                    sessionException.Message);
+                    "The lobby operation was rejected because the session is invalid or expired. Code: {0}",
+                    ErrorCodes.SessionExpired);
 
                 throw CreateLobbyFault(ErrorCodes.SessionExpired);
             }
@@ -122,19 +119,19 @@ namespace Backgammon.Server.Services.Implementations
                     CloseGuestLobby(closedLobbySession, false);
                 }
             }
-            catch (UnauthorizedAccessException accessException)
+            catch (UnauthorizedAccessException)
             {
                 ApplicationLogger.LogWarning(
-                    "Player {0} cannot leave room {1}. Reason: {2}",
-                    playerSession.PlayerId, roomId, accessException.Message);
+                    "Lobby departure was denied for player {0}. Code: {1}", playerSession.PlayerId,
+                    ErrorCodes.AccessDenied);
 
                 throw CreateLobbyFault(ErrorCodes.AccessDenied);
             }
-            catch (KeyNotFoundException lobbyException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "Departure from room {0} could not be completed. Reason: {1}",
-                    roomId, lobbyException.Message);
+                    "Lobby departure could not be completed because the lobby is unavailable. Code: {0}",
+                    ErrorCodes.LobbyLeaveFailed);
 
                 throw CreateLobbyFault(ErrorCodes.LobbyLeaveFailed);
             }
@@ -148,22 +145,18 @@ namespace Backgammon.Server.Services.Implementations
             {
                 lobbySession.HostCallback.OnLobbyUpdated(lobby);
             }
-            catch (CommunicationException communicationException)
+            catch (CommunicationException)
             {
-                ApplicationLogger.LogError(
-                    communicationException,
+                ApplicationLogger.LogWarning(
                     "A communication failure prevented the host from receiving the departure update.");
             }
-            catch (TimeoutException timeoutException)
+            catch (TimeoutException)
             {
-                ApplicationLogger.LogError(
-                    timeoutException,
-                    "The departure callback to the host exceeded the time limit.");
+                ApplicationLogger.LogWarning("The departure callback to the host exceeded the time limit.");
             }
-            catch (ObjectDisposedException disposedException)
+            catch (ObjectDisposedException)
             {
-                ApplicationLogger.LogError(
-                    disposedException,
+                ApplicationLogger.LogWarning(
                     "The host channel was disposed before the departure update could be sent.");
             }
         }
@@ -179,22 +172,18 @@ namespace Backgammon.Server.Services.Implementations
             {
                 lobbySession.GuestCallback.OnCloseLobby(wasKicked);
             }
-            catch (CommunicationException communicationException)
+            catch (CommunicationException)
             {
-                ApplicationLogger.LogError(
-                    communicationException,
+                ApplicationLogger.LogWarning(
                     "A communication failure prevented the guest from receiving the lobby closure.");
             }
-            catch (TimeoutException timeoutException)
+            catch (TimeoutException)
             {
-                ApplicationLogger.LogError(
-                    timeoutException,
-                    "The closure callback to the guest exceeded the time limit.");
+                ApplicationLogger.LogWarning("The closure callback to the guest exceeded the time limit.");
             }
-            catch (ObjectDisposedException disposedException)
+            catch (ObjectDisposedException)
             {
-                ApplicationLogger.LogError(
-                    disposedException,
+                ApplicationLogger.LogWarning(
                     "The guest channel was disposed before the lobby closure could be sent.");
             }
         }

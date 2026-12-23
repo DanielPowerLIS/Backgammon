@@ -35,24 +35,24 @@ namespace Backgammon.Server.Services.Implementations
 
                 return matchState;
             }
-            catch (UnauthorizedAccessException accessException)
+            catch (UnauthorizedAccessException)
             {
-                ApplicationLogger.LogWarning("The player was denied access to the match state. Reason: {0}",
-                    accessException.Message);
+                ApplicationLogger.LogWarning(
+                    "The player was denied access to the match state. Code: {0}", ErrorCodes.AccessDenied);
 
                 throw CreateMatchFault(ErrorCodes.AccessDenied);
             }
-            catch (KeyNotFoundException matchException)
+            catch (KeyNotFoundException)
             {
-                ApplicationLogger.LogWarning("The requested match state is unavailable. Reason: {0}",
-                    matchException.Message);
+                ApplicationLogger.LogWarning(
+                    "The requested match state is unavailable. Code: {0}", ErrorCodes.MatchUnavailable);
 
                 throw CreateMatchFault(ErrorCodes.MatchUnavailable);
             }
-            catch (ArgumentException requestException)
+            catch (ArgumentException)
             {
-                ApplicationLogger.LogWarning("The match state request was invalid. Reason: {0}",
-                    requestException.Message);
+                ApplicationLogger.LogWarning(
+                    "The match state request was invalid. Code: {0}", ErrorCodes.InvalidRequest);
 
                 throw CreateMatchFault(ErrorCodes.InvalidRequest);
             }
@@ -70,24 +70,24 @@ namespace Backgammon.Server.Services.Implementations
 
                 return preparation;
             }
-            catch (UnauthorizedAccessException accessException)
+            catch (UnauthorizedAccessException)
             {
-                ApplicationLogger.LogWarning("Access to the match preparation was denied. Reason: {0}",
-                    accessException.Message);
+                ApplicationLogger.LogWarning(
+                    "Access to the match preparation was denied. Code: {0}", ErrorCodes.AccessDenied);
 
                 throw CreateMatchFault(ErrorCodes.AccessDenied);
             }
-            catch (KeyNotFoundException matchException)
+            catch (KeyNotFoundException)
             {
-                ApplicationLogger.LogWarning("The match preparation is unavailable. Reason: {0}",
-                    matchException.Message);
+                ApplicationLogger.LogWarning(
+                    "The match preparation is unavailable. Code: {0}", ErrorCodes.MatchUnavailable);
 
                 throw CreateMatchFault(ErrorCodes.MatchUnavailable);
             }
-            catch (ArgumentException preparationException)
+            catch (ArgumentException)
             {
-                ApplicationLogger.LogWarning("The match preparation query was invalid. Reason: {0}",
-                    preparationException.Message);
+                ApplicationLogger.LogWarning(
+                    "The match preparation query was invalid. Code: {0}", ErrorCodes.InvalidRequest);
 
                 throw CreateMatchFault(ErrorCodes.InvalidRequest);
             }
@@ -103,24 +103,25 @@ namespace Backgammon.Server.Services.Implementations
 
                 return preparation;
             }
-            catch (UnauthorizedAccessException accessException)
+            catch (UnauthorizedAccessException)
             {
-                ApplicationLogger.LogWarning("The player readiness registration was denied. Reason: {0}",
-                    accessException.Message);
+                ApplicationLogger.LogWarning(
+                    "The player readiness registration was denied. Code: {0}", ErrorCodes.AccessDenied);
 
                 throw CreateMatchFault(ErrorCodes.AccessDenied);
             }
-            catch (KeyNotFoundException matchException)
+            catch (KeyNotFoundException)
             {
-                ApplicationLogger.LogWarning("The match is unavailable for player registration. Reason: {0}",
-                    matchException.Message);
+                ApplicationLogger.LogWarning(
+                    "The match is unavailable for player registration. Code: {0}",
+                    ErrorCodes.MatchUnavailable);
 
                 throw CreateMatchFault(ErrorCodes.MatchUnavailable);
             }
-            catch (ArgumentException preparationException)
+            catch (ArgumentException)
             {
-                ApplicationLogger.LogWarning("The player readiness registration was invalid. Reason: {0}",
-                    preparationException.Message);
+                ApplicationLogger.LogWarning(
+                    "The player readiness registration was invalid. Code: {0}", ErrorCodes.InvalidRequest);
 
                 throw CreateMatchFault(ErrorCodes.InvalidRequest);
             }
@@ -136,22 +137,24 @@ namespace Backgammon.Server.Services.Implementations
 
                 return preparation;
             }
-            catch (UnauthorizedAccessException accessException)
+            catch (UnauthorizedAccessException)
             {
-                ApplicationLogger.LogWarning("The opening roll was denied. Reason: {0}", accessException.Message);
+                ApplicationLogger.LogWarning(
+                    "The opening roll was denied. Code: {0}", ErrorCodes.AccessDenied);
 
                 throw CreateMatchFault(ErrorCodes.AccessDenied);
             }
-            catch (KeyNotFoundException matchException)
+            catch (KeyNotFoundException)
             {
-                ApplicationLogger.LogWarning("The opening roll match is unavailable. Reason: {0}",
-                    matchException.Message);
+                ApplicationLogger.LogWarning(
+                    "The opening roll match is unavailable. Code: {0}", ErrorCodes.MatchUnavailable);
 
                 throw CreateMatchFault(ErrorCodes.MatchUnavailable);
             }
-            catch (ArgumentException rollException)
+            catch (ArgumentException)
             {
-                ApplicationLogger.LogWarning("The opening roll was invalid. Reason: {0}", rollException.Message);
+                ApplicationLogger.LogWarning(
+                    "The opening roll was invalid. Code: {0}", ErrorCodes.InvalidInput);
 
                 throw CreateMatchFault(ErrorCodes.InvalidInput);
             }
@@ -173,21 +176,22 @@ namespace Backgammon.Server.Services.Implementations
 
                 return matchState;
             }
-            catch (UnauthorizedAccessException accessException)
+            catch (UnauthorizedAccessException)
             {
-                ApplicationLogger.LogWarning("The turn roll was denied. Reason: {0}", accessException.Message);
+                ApplicationLogger.LogWarning("The turn roll was denied. Code: {0}", ErrorCodes.AccessDenied);
 
                 throw CreateMatchFault(ErrorCodes.AccessDenied);
             }
-            catch (KeyNotFoundException matchException)
+            catch (KeyNotFoundException)
             {
-                ApplicationLogger.LogWarning("The turn roll match is unavailable. Reason: {0}", matchException.Message);
+                ApplicationLogger.LogWarning(
+                    "The turn roll match is unavailable. Code: {0}", ErrorCodes.MatchUnavailable);
 
                 throw CreateMatchFault(ErrorCodes.MatchUnavailable);
             }
-            catch (ArgumentException rollException)
+            catch (ArgumentException)
             {
-                ApplicationLogger.LogWarning("The turn roll was invalid. Reason: {0}", rollException.Message);
+                ApplicationLogger.LogWarning("The turn roll was invalid. Code: {0}", ErrorCodes.InvalidInput);
 
                 throw CreateMatchFault(ErrorCodes.InvalidInput);
             }
@@ -209,22 +213,24 @@ namespace Backgammon.Server.Services.Implementations
 
                 return matchState;
             }
-            catch (UnauthorizedAccessException accessException)
+            catch (UnauthorizedAccessException)
             {
-                ApplicationLogger.LogWarning("The checker movement was denied. Reason: {0}", accessException.Message);
+                ApplicationLogger.LogWarning(
+                    "The checker movement was denied. Code: {0}", ErrorCodes.AccessDenied);
 
                 throw CreateMatchFault(ErrorCodes.AccessDenied);
             }
-            catch (KeyNotFoundException matchException)
+            catch (KeyNotFoundException)
             {
-                ApplicationLogger.LogWarning("The checker movement match is unavailable. Reason: {0}",
-                    matchException.Message);
+                ApplicationLogger.LogWarning(
+                    "The checker movement match is unavailable. Code: {0}", ErrorCodes.MatchUnavailable);
 
                 throw CreateMatchFault(ErrorCodes.MatchUnavailable);
             }
-            catch (ArgumentException moveException)
+            catch (ArgumentException)
             {
-                ApplicationLogger.LogWarning("The checker movement was invalid. Reason: {0}", moveException.Message);
+                ApplicationLogger.LogWarning(
+                    "The checker movement was invalid. Code: {0}", ErrorCodes.InvalidInput);
 
                 throw CreateMatchFault(ErrorCodes.InvalidInput);
             }
@@ -240,24 +246,24 @@ namespace Backgammon.Server.Services.Implementations
 
                 return matchState;
             }
-            catch (UnauthorizedAccessException accessException)
+            catch (UnauthorizedAccessException)
             {
-                ApplicationLogger.LogWarning("The checker movement undo was denied. Reason: {0}",
-                    accessException.Message);
+                ApplicationLogger.LogWarning(
+                    "The checker movement undo was denied. Code: {0}", ErrorCodes.AccessDenied);
 
                 throw CreateMatchFault(ErrorCodes.AccessDenied);
             }
-            catch (KeyNotFoundException matchException)
+            catch (KeyNotFoundException)
             {
-                ApplicationLogger.LogWarning("The match is unavailable for movement undo. Reason: {0}",
-                    matchException.Message);
+                ApplicationLogger.LogWarning(
+                    "The match is unavailable for movement undo. Code: {0}", ErrorCodes.MatchUnavailable);
 
                 throw CreateMatchFault(ErrorCodes.MatchUnavailable);
             }
-            catch (ArgumentException undoException)
+            catch (ArgumentException)
             {
-                ApplicationLogger.LogWarning("The checker movement undo was invalid. Reason: {0}",
-                    undoException.Message);
+                ApplicationLogger.LogWarning(
+                    "The checker movement undo was invalid. Code: {0}", ErrorCodes.InvalidInput);
 
                 throw CreateMatchFault(ErrorCodes.InvalidInput);
             }
@@ -273,24 +279,24 @@ namespace Backgammon.Server.Services.Implementations
 
                 return matchState;
             }
-            catch (UnauthorizedAccessException accessException)
+            catch (UnauthorizedAccessException)
             {
-                ApplicationLogger.LogWarning("The turn confirmation was denied. Reason: {0}",
-                    accessException.Message);
+                ApplicationLogger.LogWarning(
+                    "The turn confirmation was denied. Code: {0}", ErrorCodes.AccessDenied);
 
                 throw CreateMatchFault(ErrorCodes.AccessDenied);
             }
-            catch (KeyNotFoundException matchException)
+            catch (KeyNotFoundException)
             {
-                ApplicationLogger.LogWarning("The match is unavailable for turn confirmation. Reason: {0}",
-                    matchException.Message);
+                ApplicationLogger.LogWarning(
+                    "The match is unavailable for turn confirmation. Code: {0}", ErrorCodes.MatchUnavailable);
 
                 throw CreateMatchFault(ErrorCodes.MatchUnavailable);
             }
-            catch (ArgumentException confirmationException)
+            catch (ArgumentException)
             {
-                ApplicationLogger.LogWarning("The turn confirmation was invalid. Reason: {0}",
-                    confirmationException.Message);
+                ApplicationLogger.LogWarning(
+                    "The turn confirmation was invalid. Code: {0}", ErrorCodes.InvalidInput);
 
                 throw CreateMatchFault(ErrorCodes.InvalidInput);
             }
@@ -304,11 +310,11 @@ namespace Backgammon.Server.Services.Implementations
 
                 return playerSession;
             }
-            catch (UnauthorizedAccessException sessionException)
+            catch (UnauthorizedAccessException)
             {
-                ApplicationLogger.LogWarning("The game operation was rejected because " +
-                    "the session is invalid or expired. Reason: {0}",
-                    sessionException.Message);
+                ApplicationLogger.LogWarning(
+                    "The game operation was rejected because the session is invalid or expired. Code: {0}",
+                    ErrorCodes.SessionExpired);
 
                 throw CreateMatchFault(ErrorCodes.SessionExpired);
             }
@@ -340,20 +346,18 @@ namespace Backgammon.Server.Services.Implementations
             {
                 playerCallback.OnMatchStateUpdated(matchState);
             }
-            catch (CommunicationException communicationException)
+            catch (CommunicationException)
             {
-                ApplicationLogger.LogError(communicationException,
-                    "The match state could not be sent to a player.");
+                ApplicationLogger.LogWarning(
+                    "A communication failure occurred. The match state could not be sent to a player.");
             }
-            catch (TimeoutException timeoutException)
+            catch (TimeoutException)
             {
-                ApplicationLogger.LogError(timeoutException,
-                    "Sending the match state exceeded the time limit.");
+                ApplicationLogger.LogWarning("Sending the match state exceeded the time limit.");
             }
-            catch (ObjectDisposedException disposedException)
+            catch (ObjectDisposedException)
             {
-                ApplicationLogger.LogError(disposedException,
-                    "The player's game callback is already disposed.");
+                ApplicationLogger.LogWarning("The player's game callback is already disposed.");
             }
         }
 
@@ -363,20 +367,18 @@ namespace Backgammon.Server.Services.Implementations
             {
                 playerCallback.OnMatchPreparationUpdated(preparation);
             }
-            catch (CommunicationException communicationException)
+            catch (CommunicationException)
             {
-                ApplicationLogger.LogError(communicationException,
-                    "The match preparation could not be sent to a player.");
+                ApplicationLogger.LogWarning(
+                    "A communication failure occurred. The match preparation could not be sent to a player.");
             }
-            catch (TimeoutException timeoutException)
+            catch (TimeoutException)
             {
-                ApplicationLogger.LogError(timeoutException,
-                    "Sending the match preparation exceeded the time limit.");
+                ApplicationLogger.LogWarning("Sending the match preparation exceeded the time limit.");
             }
-            catch (ObjectDisposedException disposedException)
+            catch (ObjectDisposedException)
             {
-                ApplicationLogger.LogError(disposedException,
-                    "The player's preparation callback is already disposed.");
+                ApplicationLogger.LogWarning("The player's preparation callback is already disposed.");
             }
         }
 
@@ -413,10 +415,10 @@ namespace Backgammon.Server.Services.Implementations
 
                 UpdatePlayers(player, preparation);
             }
-            catch (KeyNotFoundException matchException)
+            catch (KeyNotFoundException)
             {
-                ApplicationLogger.LogDebug("The countdown match is no longer available. Reason: {0}",
-                    matchException.Message);
+                ApplicationLogger.LogInformation(
+                    "Match countdown processing was skipped because the match is no longer available.");
             }
             catch (Exception countdownException)
             {
@@ -453,10 +455,10 @@ namespace Backgammon.Server.Services.Implementations
 
                 UpdatePlayers(player, matchState);
             }
-            catch (KeyNotFoundException matchException)
+            catch (KeyNotFoundException)
             {
-                ApplicationLogger.LogDebug("The timed match is no longer available. Reason: {0}",
-                    matchException.Message);
+                ApplicationLogger.LogInformation(
+                    "Turn timeout processing was skipped because the match is no longer available.");
             }
             catch (Exception timerException)
             {

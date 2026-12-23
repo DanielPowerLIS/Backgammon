@@ -257,11 +257,10 @@ namespace Backgammon.Server.Services.Manager
             {
                 lobbySession = FindSavedLobbySession(roomId);
             }
-            catch (KeyNotFoundException lobbyException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "Chat departure was skipped because the lobby no longer exists. Reason: {0}",
-                    lobbyException.Message);
+                    "Chat departure was skipped because the lobby no longer exists.");
 
                 return;
             }
@@ -511,12 +510,8 @@ namespace Backgammon.Server.Services.Manager
 
                 return sameSession;
             }
-            catch (KeyNotFoundException lobbyException)
+            catch (KeyNotFoundException)
             {
-                ApplicationLogger.LogWarning(
-                    "Room {0} is no longer active because it was not found. Reason: {1}",
-                    roomId, lobbyException.Message);
-
                 return false;
             }
         }

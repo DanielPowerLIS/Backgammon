@@ -52,7 +52,9 @@ namespace Backgammon.Server.Services.Implementations
 
             if (dbProfile == null)
             {
-                ApplicationLogger.LogWarning("Profile ID {0} not found.", profileId);
+                ApplicationLogger.LogError(
+                    null, "The profile associated with the active session was not found. Profile ID: {0}",
+                    profileId);
                 throw CreatePlayerProfileFault();
             } 
 
@@ -70,7 +72,9 @@ namespace Backgammon.Server.Services.Implementations
 
             if (dbProfile == null)
             {
-                ApplicationLogger.LogWarning("Friend profile {0} was not found.", friendProfileId);
+                ApplicationLogger.LogWarning(
+                    "The requested friend profile was not found. Profile ID: {0}. Code: {1}", friendProfileId,
+                    ErrorCodes.ProfileNotFound);
                 throw CreatePlayerProfileFault(ErrorCodes.ProfileNotFound);
             }
 
@@ -152,19 +156,17 @@ namespace Backgammon.Server.Services.Implementations
                     .GetAwaiter()
                     .GetResult();
             }
-            catch (ArgumentException identifierException)
+            catch (ArgumentException)
             {
                 ApplicationLogger.LogWarning(
-                    "Friend profile request has an invalid ID. Code: {0}. Reason: {1}",
-                    ErrorCodes.InvalidRequest, identifierException.Message);
+                    "Friend profile request has an invalid ID. Code: {0}.", ErrorCodes.InvalidRequest);
 
                 throw CreatePlayerProfileFault(ErrorCodes.InvalidRequest);
             }
-            catch (KeyNotFoundException friendshipException)
+            catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
-                    "Friend profile access was rejected. Code: {0}. Reason: {1}",
-                    ErrorCodes.AccessDenied, friendshipException.Message);
+                    "Friend profile access was rejected. Code: {0}.", ErrorCodes.AccessDenied);
 
                 throw CreatePlayerProfileFault(ErrorCodes.AccessDenied);
             }

@@ -385,8 +385,9 @@ namespace Backgammon.Server.Services.Manager
                 errorCode = ErrorCodes.AttemptsExhausted;
             }
 
-            ApplicationLogger.LogWarning("The verification code was rejected. Remaining attempts: {0}",
-                request.RemainingAttempts);
+            ApplicationLogger.LogWarning(
+                "The verification code was rejected. Code: {0}. Remaining attempts: {1}",
+                errorCode, request.RemainingAttempts);
 
             throw CreateVerificationFault(errorCode);
         }
@@ -417,11 +418,13 @@ namespace Backgammon.Server.Services.Manager
             {
                 RegistrationContext registrationContext = request.RegistrationContext;
 
-                if (registrationContext == null ||
-                    string.IsNullOrWhiteSpace(registrationContext.Email))
+                if (registrationContext == null || string.IsNullOrWhiteSpace(registrationContext.Email))
                 {
-                    ApplicationLogger.LogWarning(
-                        "The registration verification request has no email context.");
+                    ApplicationLogger.LogError(
+                        null,
+                        "Registration verification failed because its internal context " +
+                        "is missing or has no email address. Code: {0}",
+                        ErrorCodes.InvalidRequest);
 
                     throw CreateVerificationFault(ErrorCodes.InvalidRequest);
                 }
@@ -529,10 +532,11 @@ namespace Backgammon.Server.Services.Manager
 
                 return request;
             }
-            catch (KeyNotFoundException verificationException)
+            catch (KeyNotFoundException)
             {
-                ApplicationLogger.LogWarning("The verification request was not found. Reason: {0}",
-                    verificationException.Message);
+                ApplicationLogger.LogWarning(
+                    "The verification request was not found. Code: {0}",
+                    ErrorCodes.RequestNotFound);
 
                 throw CreateVerificationFault(ErrorCodes.RequestNotFound);
             }
