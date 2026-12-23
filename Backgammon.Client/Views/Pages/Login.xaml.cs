@@ -94,23 +94,6 @@ namespace Backgammon.Client.Views.Pages
             }
             catch (FaultException<AuthenticationFault> authenticationException)
             {
-                string errorCode = authenticationException.Detail.ErrorCode;
-
-                if (errorCode == ErrorCodes.InvalidInput ||
-                    errorCode == ErrorCodes.InvalidCredentials)
-                {
-                    ApplicationLogger.LogWarning(
-                        "The sign-in request was rejected. Code: {0}",
-                        errorCode);
-                }
-                else
-                {
-                    ApplicationLogger.LogError(
-                        authenticationException,
-                        "The server could not complete sign-in. Code: {0}",
-                        errorCode);
-                }
-
                 ShowAuthenticationError(authenticationException);
             }
             catch (CommunicationException communicationException)

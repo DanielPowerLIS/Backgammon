@@ -209,11 +209,8 @@ namespace Backgammon.Client.Views.Pages
                     await SendInvitationAsync(dialog.SelectedAccountId);
                 }
             }
-            catch (FaultException<FriendFault> friendException)
+            catch (FaultException<FriendFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "Friends could not be loaded for an invitation. Code: {0}",
-                    friendException.Detail.ErrorCode);
                 ShowInvitationError();
             }
             catch (CommunicationException communicationException)
@@ -251,11 +248,8 @@ namespace Backgammon.Client.Views.Pages
             {
                 await controller.SendInvitationAsync(roomId, friendAccountId);
             }
-            catch (FaultException<InvitationFault> invitationException)
+            catch (FaultException<InvitationFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "The lobby invitation was rejected. Code: {0}",
-                    invitationException.Detail.ErrorCode);
                 ShowInvitationError();
             }
             catch (CommunicationException communicationException)
@@ -283,15 +277,19 @@ namespace Backgammon.Client.Views.Pages
             {
                 await Task.Run(controller.CloseAsync);
             }
+            catch (FaultException<InvitationFault>)
+            {
+                // Service rejections do not describe a local channel failure.
+            }
             catch (CommunicationException communicationException)
             {
-                ApplicationLogger.LogError(communicationException,
-                    "The invitation channel could not close normally.");
+                ApplicationLogger.LogWarning(
+                    communicationException, "The invitation channel could not close normally.");
             }
             catch (TimeoutException timeoutException)
             {
-                ApplicationLogger.LogError(timeoutException,
-                    "Closing the invitation channel exceeded the time limit.");
+                ApplicationLogger.LogWarning(
+                    timeoutException, "Closing the invitation channel exceeded the time limit.");
             }
         }
 
@@ -314,13 +312,13 @@ namespace Backgammon.Client.Views.Pages
             }
             catch (CommunicationException communicationException)
             {
-                ApplicationLogger.LogError(communicationException,
-                    "The lobby callback connection could not close normally.");
+                ApplicationLogger.LogWarning(
+                    communicationException, "The lobby callback connection could not close normally.");
             }
             catch (TimeoutException timeoutException)
             {
-                ApplicationLogger.LogError(timeoutException,
-                    "Closing the lobby callback connection exceeded the time limit.");
+                ApplicationLogger.LogWarning(
+                    timeoutException, "Closing the lobby callback connection exceeded the time limit.");
             }
         }
 
@@ -369,11 +367,8 @@ namespace Backgammon.Client.Views.Pages
                 IsEnabled = true;
                 NavigationService.Navigate(new GamePage(matchSession, this));
             }
-            catch (FaultException<MatchFault> exception)
+            catch (FaultException<MatchFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "The server rejected the match join request. Code: {0}", exception.Detail.ErrorCode);
-
                 ShowStartMatchError();
             }
             catch (NullReferenceException exception)
@@ -421,6 +416,10 @@ namespace Backgammon.Client.Views.Pages
                     nullReferenceException, "The player session or lobby is unavailable for starting a match.");
                 ShowStartMatchError();
             }
+            catch (FaultException<MatchFault>)
+            {
+                ShowStartMatchError();
+            }
             catch (CommunicationException communicationException)
             {
                 ApplicationLogger.LogError(
@@ -441,7 +440,6 @@ namespace Backgammon.Client.Views.Pages
                 IsEnabled = true;
                 RefreshPlayers();
             }
-
         }
 
         private void ShowStartMatchError()
@@ -475,12 +473,8 @@ namespace Backgammon.Client.Views.Pages
                 IsEnabled = true;
                 NavigationService.Navigate(new MainMenu());
             }
-            catch (FaultException<LobbyFault> lobbyException)
+            catch (FaultException<LobbyFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "The server rejected the lobby departure. Code: {0}",
-                    lobbyException.Detail.ErrorCode);
-
                 ShowLeaveLobbyError();
             }
             catch (CommunicationException communicationException)
@@ -615,12 +609,8 @@ namespace Backgammon.Client.Views.Pages
             {
                 await _lobbyController.KickGuestAsync();
             }
-            catch (FaultException<LobbyFault> lobbyException)
+            catch (FaultException<LobbyFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "Guest removal was rejected. Code: {0}",
-                    lobbyException.Detail.ErrorCode);
-
                 ShowKickError();
             }
             catch (CommunicationException communicationException)
@@ -681,8 +671,7 @@ namespace Backgammon.Client.Views.Pages
                 catch (NotSupportedException decodingException)
                 {
                     ApplicationLogger.LogWarning(
-                        "The lobby avatar could not be decoded. Reason: {0}",
-                        decodingException.Message);
+                        decodingException, "The lobby avatar could not be decoded on the client.");
 
                     image.Source = null;
                 }

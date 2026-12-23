@@ -101,30 +101,11 @@ namespace Backgammon.Client.Views.Pages
             }
             catch (FaultException<RegistrationFault> registrationException)
             {
-                string errorCode = registrationException.Detail.ErrorCode;
-
-                if (errorCode == ErrorCodes.InvalidInput ||
-                    errorCode == ErrorCodes.EmailAlreadyRegistered ||
-                    errorCode == ErrorCodes.UsernameAlreadyTaken)
-                {
-                    ApplicationLogger.LogWarning("The account registration request was rejected. Code: {0}",
-                        errorCode);
-                }
-                else
-                {
-                    ApplicationLogger.LogError(registrationException,
-                        "The server could not complete account registration. Code: {0}",
-                        errorCode);
-                }
-
                 IsEnabled = true;
                 ShowRegistrationFault(registrationException);
             }
             catch (FaultException<VerificationFault> verificationException)
             {
-                ApplicationLogger.LogWarning("Registration verification was rejected. Code: {0}",
-                    verificationException.Detail.ErrorCode);
-
                 ShowRegistrationVerificationError(verificationException.Detail.ErrorCode);
             }
             catch (CommunicationException communicationException)

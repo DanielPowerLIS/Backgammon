@@ -172,10 +172,9 @@ namespace Backgammon.Client.Views.Pages
                     buttonContinueMatch.IsEnabled = true;
                 }
             }
-            catch (FaultException<MatchFault> matchException)
+            catch (FaultException<MatchFault>)
             {
-                ApplicationLogger.LogWarning("An active match could not be found. Code: {0}",
-                    matchException.Detail.ErrorCode);
+                // The service records this rejection; local cleanup continues.
             }
             catch (CommunicationException communicationException)
             {

@@ -160,6 +160,10 @@ namespace Backgammon.Server.Services.Implementations
 
                 if (!validateRoomCode)
                 {
+                    ApplicationLogger.LogWarning(
+                        "Lobby access was rejected because the room code format is invalid. Code: {0}",
+                        ErrorCodes.InvalidRoomCode);
+
                     throw CreatePreinitiationFault(ErrorCodes.InvalidRoomCode);
                 }
             }

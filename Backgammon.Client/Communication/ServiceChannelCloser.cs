@@ -23,12 +23,14 @@ namespace Backgammon.Client.Communication
             }
             catch (CommunicationException communicationException)
             {
-                ApplicationLogger.LogError(communicationException,
+                ApplicationLogger.LogWarning(
+                    communicationException,
                     "Service response received, but a communication failure prevented the channel from closing.");
             }
             catch (TimeoutException timeoutException)
             {
-                ApplicationLogger.LogError(timeoutException,
+                ApplicationLogger.LogWarning(
+                    timeoutException,
                     "Service response received, but channel closure exceeded the time limit.");
             }
         }

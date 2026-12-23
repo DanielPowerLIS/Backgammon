@@ -117,15 +117,13 @@ namespace Backgammon.Client.Views.Pages
             }
             catch (FaultException<AuthenticationFault> authenticationException)
             {
-                ApplicationLogger.LogWarning("The password change request was rejected. Code: {0}",
-                    authenticationException.Detail.ErrorCode);
-
                 ShowPasswordChangeError(authenticationException.Detail.ErrorCode, string.Empty);
             }
             catch (NullReferenceException sessionException)
             {
-                ApplicationLogger.LogWarning("Password change could not access the session. Reason: {0}",
-                    sessionException.Message);
+                ApplicationLogger.LogWarning(
+                    sessionException,
+                    "The client could not access the current session while requesting a password change.");
 
                 HandleUnavailableSession();
             }

@@ -37,27 +37,22 @@ namespace Backgammon.Client.Views.Pages
                 FriendRequestPending[] friendRequests = await _friendController.GetFriendRequestsAsync();
                 listViewFriendRequests.ItemsSource = friendRequests;
             }
-            catch (FaultException<FriendFault> friendException)
+            catch (FaultException<FriendFault>)
             {
-                ApplicationLogger.LogError(friendException, 
-                    "The server could not load the friend requests list. Code: {0}",
-                    friendException.Detail.ErrorCode);
-
                 ShowFriendRequestsError();
             }
             catch (CommunicationException communicationException)
             {
-                ApplicationLogger.LogError(communicationException, 
-                    "The server could not load the friend requests list. Communication error: {0}",
-                    communicationException.Message);
+                ApplicationLogger.LogError(
+                    communicationException,
+                    "A communication failure prevented the client from loading friend requests.");
 
                 ShowFriendRequestsError();
             }
             catch (TimeoutException timeoutException)
             {
-                ApplicationLogger.LogError(timeoutException, 
-                    "The server could not load the friend requests list. Timeout error: {0}",
-                    timeoutException.Message);
+                ApplicationLogger.LogError(
+                    timeoutException, "The client timed out while requesting the friend requests list.");
 
                 ShowFriendRequestsError();
             }
@@ -97,12 +92,8 @@ namespace Backgammon.Client.Views.Pages
 
                 await LoadFriendRequestsAsync();
             }
-            catch (FaultException<FriendFault> friendException)
+            catch (FaultException<FriendFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "Friend request update was rejected. Code: {0}",
-                    friendException.Detail.ErrorCode);
-
                 ShowFriendRequestUpdateError();
             }
             catch (CommunicationException communicationException)

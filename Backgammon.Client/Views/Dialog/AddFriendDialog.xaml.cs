@@ -62,12 +62,8 @@ namespace Backgammon.Client.Views.Dialog
                 await _friendController.SendFriendRequestAsync(identifier, byEmail);
                 DialogResult = true;
             }
-            catch (FaultException<FriendFault> friendException)
+            catch (FaultException<FriendFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "Friend request sending was rejected. Code: {0}",
-                    friendException.Detail.ErrorCode);
-
                 ShowSendError();
             }
             catch (CommunicationException communicationException)

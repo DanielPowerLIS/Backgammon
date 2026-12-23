@@ -242,8 +242,8 @@ namespace Backgammon.Client.Controllers.Registration
             }
             catch (FormatException formatException)
             {
-                ApplicationLogger.LogWarning("Email address validation failed due to an invalid format. Reason: {0}",
-                    formatException.Message);
+                ApplicationLogger.LogWarning(
+                    formatException, "The client rejected the email address because its format is invalid.");
 
                 return false;
             }

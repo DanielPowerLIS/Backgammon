@@ -236,6 +236,10 @@ namespace Backgammon.Server.Services.Implementations
 
             if (!HasValidEmailFormat(emailAddress))
             {
+                ApplicationLogger.LogWarning(
+                    "Account registration was rejected because the email address format is invalid. Code: {0}",
+                    ErrorCodes.InvalidInput);
+
                 throw CreateRegistrationFault(ErrorCodes.InvalidInput);
             }
 
@@ -246,6 +250,10 @@ namespace Backgammon.Server.Services.Implementations
         {
             if (playerUsername.Contains("@"))
             {
+                ApplicationLogger.LogWarning(
+                    "Account registration was rejected because the username format is invalid. Code: {0}",
+                    ErrorCodes.InvalidInput);
+
                 throw CreateRegistrationFault(ErrorCodes.InvalidInput);
             }
         }
@@ -260,6 +268,10 @@ namespace Backgammon.Server.Services.Implementations
 
             if (emailRegistered)
             {
+                ApplicationLogger.LogWarning(
+                    "Account registration was rejected because the email address is already registered. Code: {0}",
+                    ErrorCodes.EmailAlreadyRegistered);
+
                 throw CreateRegistrationFault(ErrorCodes.EmailAlreadyRegistered);
             }
 
@@ -268,6 +280,10 @@ namespace Backgammon.Server.Services.Implementations
 
             if (usernameRegistered)
             {
+                ApplicationLogger.LogWarning(
+                    "Account registration was rejected because the username is already in use. Code: {0}",
+                    ErrorCodes.UsernameAlreadyTaken);
+
                 throw CreateRegistrationFault(ErrorCodes.UsernameAlreadyTaken);
             }
         }
@@ -282,6 +298,10 @@ namespace Backgammon.Server.Services.Implementations
                 string.IsNullOrWhiteSpace(accountInformation.PaternalSurname) ||
                 string.IsNullOrWhiteSpace(accountInformation.MaternalSurname))
             {
+                ApplicationLogger.LogWarning(
+                    "Account registration was rejected because required fields are missing. Code: {0}",
+                    ErrorCodes.InvalidInput);
+
                 throw CreateRegistrationFault(ErrorCodes.InvalidInput);
             }
         }
@@ -301,6 +321,10 @@ namespace Backgammon.Server.Services.Implementations
             {
                 if (registrationField.Trim().Length > MaximumTextFieldLength)
                 {
+                    ApplicationLogger.LogWarning(
+                        "Account registration was rejected because a text field exceeds the allowed length. Code: {0}",
+                        ErrorCodes.InvalidInput);
+
                     throw CreateRegistrationFault(ErrorCodes.InvalidInput);
                 }
             }
@@ -330,9 +354,6 @@ namespace Backgammon.Server.Services.Implementations
             }
             catch (FormatException)
             {
-                ApplicationLogger.LogWarning(
-                    "Account registration email validation failed because the address format is invalid.");
-
                 return false;
             }
         }
@@ -347,6 +368,10 @@ namespace Backgammon.Server.Services.Implementations
 
             if (!hasMinimumLength || !hasSpecialCharacter)
             {
+                ApplicationLogger.LogWarning(
+                    "Account registration was rejected because the password does not meet the format requirements. Code: {0}",
+                    ErrorCodes.InvalidInput);
+
                 throw CreateRegistrationFault(ErrorCodes.InvalidInput);
             }
         }
@@ -406,11 +431,11 @@ namespace Backgammon.Server.Services.Implementations
                     throw;
                 }
 
+                ValidateAvailability(accountInformation.Email, accountInformation.Username);
+
                 ApplicationLogger.LogError(
                     updateException,
                     "Account creation was blocked by a database uniqueness conflict.");
-
-                ValidateAvailability(accountInformation.Email, accountInformation.Username);
 
                 throw CreateRegistrationFault(ErrorCodes.ServiceUnavailable);
             }
@@ -423,11 +448,11 @@ namespace Backgammon.Server.Services.Implementations
                     throw;
                 }
 
+                ValidateAvailability(accountInformation.Email, accountInformation.Username);
+
                 ApplicationLogger.LogError(
                     databaseException,
                     "Account creation was blocked by a SQL uniqueness conflict.");
-
-                ValidateAvailability(accountInformation.Email, accountInformation.Username);
 
                 throw CreateRegistrationFault(ErrorCodes.ServiceUnavailable);
             }

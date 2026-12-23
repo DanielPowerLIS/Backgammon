@@ -71,12 +71,8 @@ namespace Backgammon.Client.Controllers.Chat
 
                 return previousMessages;
             }
-            catch (FaultException<ChatFault> chatFault)
+            catch (FaultException<ChatFault>)
             {
-                ApplicationLogger.LogWarning(
-                    "Joining the chat was rejected with code {0}.",
-                    chatFault.Detail.ErrorCode);
-
                 AbortServiceClient();
 
                 return previousMessages;
@@ -118,11 +114,8 @@ namespace Backgammon.Client.Controllers.Chat
 
                 return true;
             }
-            catch (FaultException<ChatFault> chatFault)
+            catch (FaultException<ChatFault>)
             {
-                ApplicationLogger.LogWarning("Sending the chat message was rejected with code {0}.",
-                    chatFault.Detail.ErrorCode);
-
                 AbortServiceClient();
 
                 return false;
@@ -157,10 +150,9 @@ namespace Backgammon.Client.Controllers.Chat
                     _chatClient.LeaveLobbyChat(_sessionId, _roomId);
                 }
             }
-            catch (FaultException<ChatFault> chatFault)
+            catch (FaultException<ChatFault>)
             {
-                ApplicationLogger.LogWarning("Leaving the chat was rejected with code {0}.",
-                    chatFault.Detail.ErrorCode);
+                // The service records this rejection; local cleanup continues.
             }
             catch (CommunicationException communicationException)
             {
@@ -257,13 +249,15 @@ namespace Backgammon.Client.Controllers.Chat
             }
             catch (CommunicationException communicationException)
             {
-                ApplicationLogger.LogError(communicationException, "The chat channel could not close normally.");
+                ApplicationLogger.LogWarning(
+                    communicationException, "The chat channel could not close normally.");
 
                 chatClient.Abort();
             }
             catch (TimeoutException timeoutException)
             {
-                ApplicationLogger.LogError(timeoutException, "Closing the chat channel exceeded the time limit.");
+                ApplicationLogger.LogWarning(
+                    timeoutException, "Closing the chat channel exceeded the time limit.");
 
                 chatClient.Abort();
             }
