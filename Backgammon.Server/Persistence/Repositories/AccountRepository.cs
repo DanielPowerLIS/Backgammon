@@ -12,7 +12,7 @@ using Backgammon.Server.SupportServices.Exceptions;
 
 namespace Backgammon.Server.Persistence.Repositories
 {
-    public class AccountRepository : IAccountRepository
+    internal class AccountRepository : IAccountRepository
     {
         private static readonly int MaximumCodeAttempts = 10;
 

@@ -8,7 +8,7 @@ using Backgammon.Server.Persistence.Data;
 
 namespace Backgammon.Server.Persistence.Repositories.InterfacesRepositories
 {
-    public interface IFriendRepository
+    internal interface IFriendRepository
     {
         Task<List<Account>> GetFriendsAsync(int userId);
 

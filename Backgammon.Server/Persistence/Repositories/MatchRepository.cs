@@ -10,7 +10,7 @@ using PersistenceAccount = Backgammon.Server.Persistence.Data.Account;
 
 namespace Backgammon.Server.Persistence.Repositories
 {
-    public class MatchRepository : IMatchRepository
+    internal class MatchRepository : IMatchRepository
     {
         private const int VictoryBonus = 100;
 

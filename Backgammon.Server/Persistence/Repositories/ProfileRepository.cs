@@ -8,7 +8,7 @@ using Backgammon.Server.Persistence.Repositories.InterfacesRepositories;
 
 namespace Backgammon.Server.Persistence.Repositories
 {
-    public class ProfileRepository : IProfileRepository
+    internal class ProfileRepository : IProfileRepository
     {
         public async Task<List<Profile>> GetAllProfilesAsync()
         {

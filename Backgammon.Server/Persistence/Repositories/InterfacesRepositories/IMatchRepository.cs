@@ -2,7 +2,7 @@
 
 namespace Backgammon.Server.Persistence.Repositories.InterfacesRepositories
 {
-    public interface IMatchRepository
+    internal interface IMatchRepository
     {
         void SaveWinner(CompletedMatch completedMatch);
     }

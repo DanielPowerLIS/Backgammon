@@ -5,7 +5,7 @@ using Backgammon.Server.Persistence.Data;
 
 namespace Backgammon.Server.Persistence.Repositories.InterfacesRepositories
 {
-    public interface IAccountRepository
+    internal interface IAccountRepository
     {
         Task<List<Account>> GetAccountsByIdentifierAsync(string accountIdentifier);
 
