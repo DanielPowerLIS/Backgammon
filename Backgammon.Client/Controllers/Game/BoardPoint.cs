@@ -2,7 +2,7 @@
 
 namespace Backgammon.Client.Controllers.Game
 {
-    public class BoardPoint
+    internal class BoardPoint
     {
         public BoardPoint(int pointNumber)
         {
