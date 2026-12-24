@@ -3,6 +3,7 @@ using System.ServiceModel;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Navigation;
 
 using Backgammon.Client.AuthenticationReference;
@@ -41,6 +42,10 @@ namespace Backgammon.Client
         {
             InitializeComponent();
 
+            NavigationCommands.BrowseBack.InputGestures.Clear();
+            NavigationCommands.BrowseForward.InputGestures.Clear();
+            PreviewMouseDown += OnPreviewMouseDown;
+
             PlayerSessionContext.SessionSaved += OnSessionSaved;
             PlayerSessionContext.SessionCleared += OnSessionCleared;
             Closed += OnWindowClosed;
@@ -48,6 +53,17 @@ namespace Backgammon.Client
             MainFrame.Navigating += OnFrameNavigating;
             MainFrame.Navigated += OnFrameNavigated;
             MainFrame.Navigate(new Home());
+        }
+
+        private void OnPreviewMouseDown(object sender, MouseButtonEventArgs mouseEventArgs)
+        {
+            MouseButton pressedButton = mouseEventArgs.ChangedButton;
+
+            if (pressedButton == MouseButton.XButton1 ||
+                pressedButton == MouseButton.XButton2)
+            {
+                mouseEventArgs.Handled = true;
+            }
         }
 
         private async void OnSessionSaved(PlayerSession session)
@@ -268,16 +284,6 @@ namespace Backgammon.Client
             {
                 HideInvitation();
             }
-
-            if (MainFrame.Content is LobbyPage || MainFrame.Content is GamePage || MainFrame.Content is MainMenu)
-            {
-                NavigationService navigation = MainFrame.NavigationService;
-
-                while (navigation.CanGoBack)
-                {
-                    navigation.RemoveBackEntry();
-                }
-            }
         }
 
         private void HideInvitation()
@@ -465,15 +471,6 @@ namespace Backgammon.Client
             NavigatingCancelEventArgs navigationArguments)
         {
             if (MainFrame.Content is Page activePage && !activePage.IsEnabled)
-            {
-                navigationArguments.Cancel = true;
-            }
-
-            bool isInLobbyOrMatch = MainFrame.Content is LobbyPage || MainFrame.Content is GamePage;
-            bool isHistoryNavigation = navigationArguments.NavigationMode == NavigationMode.Back ||
-                navigationArguments.NavigationMode == NavigationMode.Forward;
-
-            if (isInLobbyOrMatch && isHistoryNavigation)
             {
                 navigationArguments.Cancel = true;
             }
