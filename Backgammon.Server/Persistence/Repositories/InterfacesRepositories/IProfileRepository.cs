@@ -5,7 +5,7 @@ using Backgammon.Server.Persistence.Data;
 
 namespace Backgammon.Server.Persistence.Repositories.InterfacesRepositories
 {
-    public interface IProfileRepository
+    internal interface IProfileRepository
     {
         Task<List<Profile>> GetAllProfilesAsync();
 

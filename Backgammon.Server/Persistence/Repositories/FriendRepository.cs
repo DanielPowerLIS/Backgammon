@@ -10,7 +10,7 @@ using Backgammon.Server.Persistence.Repositories.InterfacesRepositories;
 
 namespace Backgammon.Server.Persistence.Repositories
 {
-    public class FriendRepository : IFriendRepository
+    internal class FriendRepository : IFriendRepository
     {
         public async Task<int> GetFriendProfileIdAsync(int profileId, int friendAccountId)
         {
