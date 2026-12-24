@@ -2,7 +2,9 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Security;
+using System.ServiceModel;
 
+using Backgammon.Server.Domain;
 using Backgammon.Server.Services.Contracts;
 using Backgammon.Server.Services.Data.Accounts;
 using Backgammon.Server.Services.Data.Invitations;
@@ -496,6 +498,92 @@ namespace Backgammon.Server.Services.Manager
             bool roomRemoved = rooms.Remove(roomId);
 
             return roomRemoved;
+        }
+
+        internal static void CloseRoomIfPreparationExpired(ActiveMatch activeMatch)
+        {
+            string roomId = activeMatch.Session.RoomId;
+            LobbySession lobbySession;
+
+            try
+            {
+                lobbySession = FindSavedLobbySession(roomId);
+            }
+            catch (KeyNotFoundException)
+            {
+                ApplicationLogger.LogDebug(
+                    "Preparation timeout skipped because the lobby was already closed.");
+                return;
+            }
+
+            IPreinitiationCallback hostCallback;
+            IPreinitiationCallback guestCallback;
+
+            lock (lobbySession.Queue)
+            {
+                if (!IsLobbyActive(lobbySession))
+                {
+                    ApplicationLogger.LogDebug(
+                        "Preparation timeout skipped because the lobby instance changed.");
+                    return;
+                }
+
+                bool matchCancelled = MatchManager.CancelPreparationIfExpired(activeMatch);
+
+                if (!matchCancelled)
+                {
+                    return;
+                }
+
+                hostCallback = lobbySession.HostCallback;
+                guestCallback = lobbySession.GuestCallback;
+
+                bool roomRemoved = RemoveSavedRoom(roomId);
+
+                if (!roomRemoved)
+                {
+                    ApplicationLogger.LogWarning(
+                        "The match expired, but its lobby was already removed.");
+                    return;
+                }
+            }
+
+            NotifyPreparationClosed(hostCallback, activeMatch.Session.MatchId);
+            NotifyPreparationClosed(guestCallback, activeMatch.Session.MatchId);
+        }
+
+        private static void NotifyPreparationClosed(IPreinitiationCallback callback, string matchId)
+        {
+            if (callback == null)
+            {
+                return;
+            }
+
+            try
+            {
+                callback.OnCloseLobby(false);
+            }
+            catch (CommunicationException communicationException)
+            {
+                ApplicationLogger.LogWarning(
+                    "Lobby closure notification failed for match {0}: {1}.",
+                    matchId,
+                    communicationException.GetType().Name);
+            }
+            catch (TimeoutException timeoutException)
+            {
+                ApplicationLogger.LogWarning(
+                    "Lobby closure notification timed out for match {0}: {1}.",
+                    matchId,
+                    timeoutException.GetType().Name);
+            }
+            catch (ObjectDisposedException disposedException)
+            {
+                ApplicationLogger.LogWarning(
+                    "Lobby closure callback was disposed for match {0}: {1}.",
+                    matchId,
+                    disposedException.GetType().Name);
+            }
         }
 
         private static bool IsLobbyActive(LobbySession lobbySession)
