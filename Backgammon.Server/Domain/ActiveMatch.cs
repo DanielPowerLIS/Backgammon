@@ -31,6 +31,10 @@ namespace Backgammon.Server.Domain
 
         public Timer CountdownTimer { get; set; }
 
+        public DateTime PreparationDeadlineUtc { get; set; }
+
+        public Timer PreparationTimer { get; set; }
+
         public Timer TurnTimer { get; set; }
 
         public MatchTurnHistory TurnHistory { get; }
@@ -66,6 +70,22 @@ namespace Backgammon.Server.Domain
             if (countdownTimer != null)
             {
                 countdownTimer.Dispose();
+            }
+        }
+
+        public void StopPreparationTimer()
+        {
+            Timer preparationTimer;
+
+            lock (Queue)
+            {
+                preparationTimer = PreparationTimer;
+                PreparationTimer = null;
+            }
+
+            if (preparationTimer != null)
+            {
+                preparationTimer.Dispose();
             }
         }
 

@@ -21,6 +21,7 @@ namespace Backgammon.Server.Services.Manager
             new Log4NetApplicationLogger(typeof(MatchManager));
 
         private const int CountdownDurationSeconds = 3;
+        private const int PreparationTimeoutSeconds = 30;
         private const int NoDieValue = 0;
         private const int MinimumTurnTimerMilliseconds = 1;
 
@@ -147,6 +148,24 @@ namespace Backgammon.Server.Services.Manager
             {
                 lock (activeMatch.Queue)
                 {
+                    ActiveMatch savedMatch;
+
+                    try
+                    {
+                        savedMatch = FindSavedActiveMatch(activeMatch.Session.RoomId);
+                    }
+                    catch (KeyNotFoundException)
+                    {
+                        ApplicationLogger.LogDebug(
+                            "Active match lookup skipped a match that was already removed.");
+                        continue;
+                    }
+
+                    if (!ReferenceEquals(savedMatch, activeMatch))
+                    {
+                        continue;
+                    }
+
                     MatchSession matchSession = activeMatch.Session;
                     bool belongsToMatch = matchSession.PlayerHostId == playerId ||
                         matchSession.PlayerGuestId == playerId;
@@ -184,6 +203,13 @@ namespace Backgammon.Server.Services.Manager
 
             lock (activeMatch.Queue)
             {
+                ActiveMatch savedMatch = FindSavedActiveMatch(roomId);
+
+                if (!ReferenceEquals(savedMatch, activeMatch))
+                {
+                    throw new KeyNotFoundException(MatchUnavailable);
+                }
+
                 MatchSession matchSession = activeMatch.Session;
 
                 if (matchSession.MatchId != matchId)
@@ -259,6 +285,7 @@ namespace Backgammon.Server.Services.Manager
 
                 if (shouldStartCountdown)
                 {
+                    activeMatch.StopPreparationTimer();
                     preparation.Phase = MatchPhase.StartingCountdown;
                     preparation.CountdownEndsAtUtc = DateTime.UtcNow.AddSeconds(CountdownDurationSeconds);
                 }
@@ -415,6 +442,7 @@ namespace Backgammon.Server.Services.Manager
                     preparation.Phase = MatchPhase.OpeningRoll;
                     preparation.CountdownEndsAtUtc = DateTime.MinValue;
                     preparation.Version++;
+                    StartPreparationTimer(activeMatch);
                 }
 
                 MatchPreparation preparationCopy = MatchPreparationFactory.Copy(preparation);
@@ -441,6 +469,13 @@ namespace Backgammon.Server.Services.Manager
                 ValidateOpeningRollPhase(preparation);
 
                 MatchOpeningRollState openingRoll = GetOpeningRoll(preparation.OpeningRoll, roundNumber);
+
+                bool startsNewRound = openingRoll.RoundNumber != preparation.OpeningRoll.RoundNumber;
+
+                if (startsNewRound)
+                {
+                    StartPreparationTimer(activeMatch);
+                }
 
                 RollPlayerDie(activeMatch.Session, openingRoll, player.PlayerId);
 
@@ -689,6 +724,7 @@ namespace Backgammon.Server.Services.Manager
 
                 if (removedMatch)
                 {
+                    activeMatch.StopPreparationTimer();
                     activeMatch.StopCountdown();
                     activeMatch.StopTurnTimer();
                 }
@@ -699,6 +735,64 @@ namespace Backgammon.Server.Services.Manager
             }
 
             return removedMatch;
+        }
+
+        internal static bool CancelPreparationIfExpired(ActiveMatch activeMatch)
+        {
+            if (activeMatch == null)
+            {
+                throw new ArgumentNullException(nameof(activeMatch));
+            }
+
+            lock (activeMatch.Queue)
+            {
+                ActiveMatch savedMatch;
+
+                try
+                {
+                    savedMatch = FindSavedActiveMatch(activeMatch.Session.RoomId);
+                }
+                catch (KeyNotFoundException)
+                {
+                    ApplicationLogger.LogDebug(
+                        "Preparation timeout skipped because the match was already removed.");
+                    return false;
+                }
+
+                if (!ReferenceEquals(savedMatch, activeMatch))
+                {
+                    ApplicationLogger.LogDebug(
+                        "Preparation timeout skipped because the match instance changed.");
+                    return false;
+                }
+
+                MatchPhase phase = activeMatch.Preparation.Phase;
+                bool isPreparationPhase = phase == MatchPhase.WaitingForPlayers ||
+                    phase == MatchPhase.OpeningRoll;
+
+                if (!isPreparationPhase || DateTime.UtcNow < activeMatch.PreparationDeadlineUtc)
+                {
+                    return false;
+                }
+
+                IDictionary<string, ActiveMatch> matches = ActiveMatches;
+                bool removed = matches.Remove(activeMatch.Session.RoomId);
+
+                if (!removed)
+                {
+                    ApplicationLogger.LogWarning("An expired match could not be removed.");
+                    return false;
+                }
+
+                activeMatch.StopPreparationTimer();
+                activeMatch.StopCountdown();
+
+                ApplicationLogger.LogInformation(
+                    "Match {0} was cancelled after preparation expired.",
+                    activeMatch.Session.MatchId);
+
+                return true;
+            }
         }
 
         private static MatchSession BuildMatchSession(Lobby lobby)
@@ -808,6 +902,26 @@ namespace Backgammon.Server.Services.Manager
             {
                 throw new ArgumentException(MatchAlreadyActive);
             }
+
+            StartPreparationTimer(activeMatch);
+        }
+
+        private static void StartPreparationTimer(ActiveMatch activeMatch)
+        {
+            activeMatch.StopPreparationTimer();
+
+            activeMatch.PreparationDeadlineUtc = DateTime.UtcNow.AddSeconds(PreparationTimeoutSeconds);
+            activeMatch.PreparationTimer = new Timer(
+                OnPreparationTimeout,
+                activeMatch,
+                TimeSpan.FromSeconds(PreparationTimeoutSeconds),
+                Timeout.InfiniteTimeSpan);
+        }
+
+        private static void OnPreparationTimeout(object timerState)
+        {
+            ActiveMatch activeMatch = (ActiveMatch)timerState;
+            LobbyManager.CloseRoomIfPreparationExpired(activeMatch);
         }
 
         private static void ValidateMatchPlayer(ActiveMatch activeMatch, MatchPlayer player)
@@ -911,6 +1025,7 @@ namespace Backgammon.Server.Services.Manager
             }
 
             preparation.Phase = MatchPhase.WaitingForRoll;
+            activeMatch.StopPreparationTimer();
 
             activeMatch.State.Turn.CurrentPlayerId = currentPlayerId;
             activeMatch.State.Phase = MatchPhase.WaitingForRoll;
