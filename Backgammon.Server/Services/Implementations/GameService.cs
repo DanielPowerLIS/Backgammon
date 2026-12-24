@@ -14,7 +14,7 @@ using Backgammon.Server.SupportServices.Logging;
 
 namespace Backgammon.Server.Services.Implementations
 {
-    internal class GameService : IGameService
+    public class GameService : IGameService
     {
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(GameService));

@@ -4,7 +4,7 @@ using Backgammon.Server.Services.Implementations;
 
 namespace Backgammon.Server.Services.Hosting
 {
-    public class ProfileServiceHost
+    internal class ProfileServiceHost
     {
         private readonly ServiceHost _serviceHost;
 
