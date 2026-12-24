@@ -61,7 +61,7 @@ namespace Backgammon.Client.Views.Game.Controls
 
         public event EventHandler<BoardPointSelection> DestinationSelected;
 
-        public void RenderBoard(BoardState boardState)
+        internal void RenderBoard(BoardState boardState)
         {
             HighlightDestinations(Array.Empty<int>());
 

@@ -4,7 +4,7 @@ using Backgammon.Client.GameReference;
 
 namespace Backgammon.Client.Controllers.Game
 {
-    public class BoardState
+    internal class BoardState
     {
         private static readonly int TotalPoints = 24;
 
