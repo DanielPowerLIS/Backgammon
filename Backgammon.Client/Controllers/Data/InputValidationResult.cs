@@ -1,6 +1,6 @@
 ﻿namespace Backgammon.Client.Controllers.Data
 {
-    public sealed class InputValidationResult
+    internal sealed class InputValidationResult
     {
         public bool IsValid { get; set; }
 
