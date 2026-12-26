@@ -53,7 +53,7 @@ namespace Backgammon.Server.Services.Manager
                 callbacks = GetChatCallbacks(lobbySession);
             }
 
-            NotifyParticipants(lobbySession, callbacks, chatMessage);
+            SendChatMessageToParticipants(lobbySession, callbacks, chatMessage);
 
             ChatMessage sentMessage = chatMessage;
 
@@ -207,7 +207,7 @@ namespace Backgammon.Server.Services.Manager
             return callbacks;
         }
 
-        private static void NotifyParticipants(LobbySession lobbySession, List<IChatCallback> callbacks,
+        private static void SendChatMessageToParticipants(LobbySession lobbySession, List<IChatCallback> callbacks,
             ChatMessage chatMessage)
         {
             foreach (IChatCallback callback in callbacks)

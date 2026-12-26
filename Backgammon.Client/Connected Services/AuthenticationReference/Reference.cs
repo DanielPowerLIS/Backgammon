@@ -76,15 +76,15 @@ namespace Backgammon.Client.AuthenticationReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="VerificationRequest", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="Verification", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
     [System.SerializableAttribute()]
-    public partial class VerificationRequest : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+    public partial class Verification : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
         [System.NonSerializedAttribute()]
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private string RequestIdField;
+        private string VerificationIdField;
         
         [global::System.ComponentModel.BrowsableAttribute(false)]
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
@@ -97,14 +97,14 @@ namespace Backgammon.Client.AuthenticationReference {
         }
         
         [System.Runtime.Serialization.DataMemberAttribute()]
-        public string RequestId {
+        public string VerificationId {
             get {
-                return this.RequestIdField;
+                return this.VerificationIdField;
             }
             set {
-                if ((object.ReferenceEquals(this.RequestIdField, value) != true)) {
-                    this.RequestIdField = value;
-                    this.RaisePropertyChanged("RequestId");
+                if ((object.ReferenceEquals(this.VerificationIdField, value) != true)) {
+                    this.VerificationIdField = value;
+                    this.RaisePropertyChanged("VerificationId");
                 }
             }
         }
@@ -340,56 +340,56 @@ namespace Backgammon.Client.AuthenticationReference {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/SignIn", ReplyAction="http://tempuri.org/IAuthenticationService/SignInResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.AuthenticationReference.AuthenticationFault), Action="http://tempuri.org/IAuthenticationService/SignInAuthenticationFaultFault", Name="AuthenticationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
-        Backgammon.Client.AuthenticationReference.VerificationRequest SignIn(Backgammon.Client.AuthenticationReference.Credentials playerCredentials);
+        Backgammon.Client.AuthenticationReference.Verification SignIn(Backgammon.Client.AuthenticationReference.Credentials playerCredentials);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/SignIn", ReplyAction="http://tempuri.org/IAuthenticationService/SignInResponse")]
-        System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.VerificationRequest> SignInAsync(Backgammon.Client.AuthenticationReference.Credentials playerCredentials);
+        System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.Verification> SignInAsync(Backgammon.Client.AuthenticationReference.Credentials playerCredentials);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/ConfirmVerification", ReplyAction="http://tempuri.org/IAuthenticationService/ConfirmVerificationResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.AuthenticationReference.VerificationFault), Action="http://tempuri.org/IAuthenticationService/ConfirmVerificationVerificationFaultFau" +
             "lt", Name="VerificationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.AuthenticationReference.AuthenticationFault), Action="http://tempuri.org/IAuthenticationService/ConfirmVerificationAuthenticationFaultF" +
             "ault", Name="AuthenticationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
-        Backgammon.Client.AuthenticationReference.PlayerSession ConfirmVerification(string requestId, string code);
+        Backgammon.Client.AuthenticationReference.PlayerSession ConfirmVerification(string verificationId, string code);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/ConfirmVerification", ReplyAction="http://tempuri.org/IAuthenticationService/ConfirmVerificationResponse")]
-        System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.PlayerSession> ConfirmVerificationAsync(string requestId, string code);
+        System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.PlayerSession> ConfirmVerificationAsync(string verificationId, string code);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/ResendVerification", ReplyAction="http://tempuri.org/IAuthenticationService/ResendVerificationResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.AuthenticationReference.VerificationFault), Action="http://tempuri.org/IAuthenticationService/ResendVerificationVerificationFaultFaul" +
             "t", Name="VerificationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.AuthenticationReference.AuthenticationFault), Action="http://tempuri.org/IAuthenticationService/ResendVerificationAuthenticationFaultFa" +
             "ult", Name="AuthenticationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
-        Backgammon.Client.AuthenticationReference.VerificationRequest ResendVerification(string requestId);
+        Backgammon.Client.AuthenticationReference.Verification ResendVerification(string verificationId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/ResendVerification", ReplyAction="http://tempuri.org/IAuthenticationService/ResendVerificationResponse")]
-        System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.VerificationRequest> ResendVerificationAsync(string requestId);
+        System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.Verification> ResendVerificationAsync(string verificationId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/CancelVerification", ReplyAction="http://tempuri.org/IAuthenticationService/CancelVerificationResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.AuthenticationReference.VerificationFault), Action="http://tempuri.org/IAuthenticationService/CancelVerificationVerificationFaultFaul" +
             "t", Name="VerificationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
-        void CancelVerification(string requestId);
+        void CancelVerification(string verificationId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/CancelVerification", ReplyAction="http://tempuri.org/IAuthenticationService/CancelVerificationResponse")]
-        System.Threading.Tasks.Task CancelVerificationAsync(string requestId);
+        System.Threading.Tasks.Task CancelVerificationAsync(string verificationId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/RequestPasswordChange", ReplyAction="http://tempuri.org/IAuthenticationService/RequestPasswordChangeResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.AuthenticationReference.AuthenticationFault), Action="http://tempuri.org/IAuthenticationService/RequestPasswordChangeAuthenticationFaul" +
             "tFault", Name="AuthenticationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
-        Backgammon.Client.AuthenticationReference.VerificationRequest RequestPasswordChange(string sessionId, string currentPassword, string newPassword);
+        Backgammon.Client.AuthenticationReference.Verification RequestPasswordChange(string sessionId, string currentPassword, string newPassword);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/RequestPasswordChange", ReplyAction="http://tempuri.org/IAuthenticationService/RequestPasswordChangeResponse")]
-        System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.VerificationRequest> RequestPasswordChangeAsync(string sessionId, string currentPassword, string newPassword);
+        System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.Verification> RequestPasswordChangeAsync(string sessionId, string currentPassword, string newPassword);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/ConfirmPasswordChange", ReplyAction="http://tempuri.org/IAuthenticationService/ConfirmPasswordChangeResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.AuthenticationReference.AuthenticationFault), Action="http://tempuri.org/IAuthenticationService/ConfirmPasswordChangeAuthenticationFaul" +
             "tFault", Name="AuthenticationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.AuthenticationReference.VerificationFault), Action="http://tempuri.org/IAuthenticationService/ConfirmPasswordChangeVerificationFaultF" +
             "ault", Name="VerificationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
-        void ConfirmPasswordChange(string sessionId, string requestId, string code);
+        void ConfirmPasswordChange(string sessionId, string verificationId, string code);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/ConfirmPasswordChange", ReplyAction="http://tempuri.org/IAuthenticationService/ConfirmPasswordChangeResponse")]
-        System.Threading.Tasks.Task ConfirmPasswordChangeAsync(string sessionId, string requestId, string code);
+        System.Threading.Tasks.Task ConfirmPasswordChangeAsync(string sessionId, string verificationId, string code);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/ResendPasswordChangeVerification", ReplyAction="http://tempuri.org/IAuthenticationService/ResendPasswordChangeVerificationRespons" +
             "e")]
@@ -397,11 +397,11 @@ namespace Backgammon.Client.AuthenticationReference {
             "icationFaultFault", Name="AuthenticationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.AuthenticationReference.VerificationFault), Action="http://tempuri.org/IAuthenticationService/ResendPasswordChangeVerificationVerific" +
             "ationFaultFault", Name="VerificationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
-        Backgammon.Client.AuthenticationReference.VerificationRequest ResendPasswordChangeVerification(string sessionId, string requestId);
+        Backgammon.Client.AuthenticationReference.Verification ResendPasswordChangeVerification(string sessionId, string verificationId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/ResendPasswordChangeVerification", ReplyAction="http://tempuri.org/IAuthenticationService/ResendPasswordChangeVerificationRespons" +
             "e")]
-        System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.VerificationRequest> ResendPasswordChangeVerificationAsync(string sessionId, string requestId);
+        System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.Verification> ResendPasswordChangeVerificationAsync(string sessionId, string verificationId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/CancelPasswordChangeVerification", ReplyAction="http://tempuri.org/IAuthenticationService/CancelPasswordChangeVerificationRespons" +
             "e")]
@@ -409,11 +409,11 @@ namespace Backgammon.Client.AuthenticationReference {
             "icationFaultFault", Name="AuthenticationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.AuthenticationReference.VerificationFault), Action="http://tempuri.org/IAuthenticationService/CancelPasswordChangeVerificationVerific" +
             "ationFaultFault", Name="VerificationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
-        void CancelPasswordChangeVerification(string sessionId, string requestId);
+        void CancelPasswordChangeVerification(string sessionId, string verificationId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/CancelPasswordChangeVerification", ReplyAction="http://tempuri.org/IAuthenticationService/CancelPasswordChangeVerificationRespons" +
             "e")]
-        System.Threading.Tasks.Task CancelPasswordChangeVerificationAsync(string sessionId, string requestId);
+        System.Threading.Tasks.Task CancelPasswordChangeVerificationAsync(string sessionId, string verificationId);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -443,68 +443,68 @@ namespace Backgammon.Client.AuthenticationReference {
                 base(binding, remoteAddress) {
         }
         
-        public Backgammon.Client.AuthenticationReference.VerificationRequest SignIn(Backgammon.Client.AuthenticationReference.Credentials playerCredentials) {
+        public Backgammon.Client.AuthenticationReference.Verification SignIn(Backgammon.Client.AuthenticationReference.Credentials playerCredentials) {
             return base.Channel.SignIn(playerCredentials);
         }
         
-        public System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.VerificationRequest> SignInAsync(Backgammon.Client.AuthenticationReference.Credentials playerCredentials) {
+        public System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.Verification> SignInAsync(Backgammon.Client.AuthenticationReference.Credentials playerCredentials) {
             return base.Channel.SignInAsync(playerCredentials);
         }
         
-        public Backgammon.Client.AuthenticationReference.PlayerSession ConfirmVerification(string requestId, string code) {
-            return base.Channel.ConfirmVerification(requestId, code);
+        public Backgammon.Client.AuthenticationReference.PlayerSession ConfirmVerification(string verificationId, string code) {
+            return base.Channel.ConfirmVerification(verificationId, code);
         }
         
-        public System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.PlayerSession> ConfirmVerificationAsync(string requestId, string code) {
-            return base.Channel.ConfirmVerificationAsync(requestId, code);
+        public System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.PlayerSession> ConfirmVerificationAsync(string verificationId, string code) {
+            return base.Channel.ConfirmVerificationAsync(verificationId, code);
         }
         
-        public Backgammon.Client.AuthenticationReference.VerificationRequest ResendVerification(string requestId) {
-            return base.Channel.ResendVerification(requestId);
+        public Backgammon.Client.AuthenticationReference.Verification ResendVerification(string verificationId) {
+            return base.Channel.ResendVerification(verificationId);
         }
         
-        public System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.VerificationRequest> ResendVerificationAsync(string requestId) {
-            return base.Channel.ResendVerificationAsync(requestId);
+        public System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.Verification> ResendVerificationAsync(string verificationId) {
+            return base.Channel.ResendVerificationAsync(verificationId);
         }
         
-        public void CancelVerification(string requestId) {
-            base.Channel.CancelVerification(requestId);
+        public void CancelVerification(string verificationId) {
+            base.Channel.CancelVerification(verificationId);
         }
         
-        public System.Threading.Tasks.Task CancelVerificationAsync(string requestId) {
-            return base.Channel.CancelVerificationAsync(requestId);
+        public System.Threading.Tasks.Task CancelVerificationAsync(string verificationId) {
+            return base.Channel.CancelVerificationAsync(verificationId);
         }
         
-        public Backgammon.Client.AuthenticationReference.VerificationRequest RequestPasswordChange(string sessionId, string currentPassword, string newPassword) {
+        public Backgammon.Client.AuthenticationReference.Verification RequestPasswordChange(string sessionId, string currentPassword, string newPassword) {
             return base.Channel.RequestPasswordChange(sessionId, currentPassword, newPassword);
         }
         
-        public System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.VerificationRequest> RequestPasswordChangeAsync(string sessionId, string currentPassword, string newPassword) {
+        public System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.Verification> RequestPasswordChangeAsync(string sessionId, string currentPassword, string newPassword) {
             return base.Channel.RequestPasswordChangeAsync(sessionId, currentPassword, newPassword);
         }
         
-        public void ConfirmPasswordChange(string sessionId, string requestId, string code) {
-            base.Channel.ConfirmPasswordChange(sessionId, requestId, code);
+        public void ConfirmPasswordChange(string sessionId, string verificationId, string code) {
+            base.Channel.ConfirmPasswordChange(sessionId, verificationId, code);
         }
         
-        public System.Threading.Tasks.Task ConfirmPasswordChangeAsync(string sessionId, string requestId, string code) {
-            return base.Channel.ConfirmPasswordChangeAsync(sessionId, requestId, code);
+        public System.Threading.Tasks.Task ConfirmPasswordChangeAsync(string sessionId, string verificationId, string code) {
+            return base.Channel.ConfirmPasswordChangeAsync(sessionId, verificationId, code);
         }
         
-        public Backgammon.Client.AuthenticationReference.VerificationRequest ResendPasswordChangeVerification(string sessionId, string requestId) {
-            return base.Channel.ResendPasswordChangeVerification(sessionId, requestId);
+        public Backgammon.Client.AuthenticationReference.Verification ResendPasswordChangeVerification(string sessionId, string verificationId) {
+            return base.Channel.ResendPasswordChangeVerification(sessionId, verificationId);
         }
         
-        public System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.VerificationRequest> ResendPasswordChangeVerificationAsync(string sessionId, string requestId) {
-            return base.Channel.ResendPasswordChangeVerificationAsync(sessionId, requestId);
+        public System.Threading.Tasks.Task<Backgammon.Client.AuthenticationReference.Verification> ResendPasswordChangeVerificationAsync(string sessionId, string verificationId) {
+            return base.Channel.ResendPasswordChangeVerificationAsync(sessionId, verificationId);
         }
         
-        public void CancelPasswordChangeVerification(string sessionId, string requestId) {
-            base.Channel.CancelPasswordChangeVerification(sessionId, requestId);
+        public void CancelPasswordChangeVerification(string sessionId, string verificationId) {
+            base.Channel.CancelPasswordChangeVerification(sessionId, verificationId);
         }
         
-        public System.Threading.Tasks.Task CancelPasswordChangeVerificationAsync(string sessionId, string requestId) {
-            return base.Channel.CancelPasswordChangeVerificationAsync(sessionId, requestId);
+        public System.Threading.Tasks.Task CancelPasswordChangeVerificationAsync(string sessionId, string verificationId) {
+            return base.Channel.CancelPasswordChangeVerificationAsync(sessionId, verificationId);
         }
     }
 }

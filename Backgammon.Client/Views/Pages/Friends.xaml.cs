@@ -101,7 +101,7 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private async void OnRemoveFriendClick(object sender, RoutedEventArgs e)
+        private async void OnRemoveFriendClick(object sender, RoutedEventArgs eventArgs)
         {
             Button button = (Button)sender;
             Friend friend = (Friend)button.DataContext;

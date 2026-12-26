@@ -23,24 +23,24 @@ namespace Backgammon.Client.Controllers.Friends
             return friends;
         }
 
-        public async Task<FriendRequestPending[]> GetFriendRequestsAsync()
+        public async Task<PendingFriendRequest[]> GetFriendRequestsAsync()
         {
             string sessionId = PlayerSessionContext.GetSession().SessionId;
-            FriendRequestPending[] friendRequests = await _friendClient.GetFriendRequestsAsync(sessionId);
+            PendingFriendRequest[] friendRequests = await _friendClient.GetFriendRequestsAsync(sessionId);
             
             return friendRequests;
         }
 
-        public async Task AcceptFriendRequestAsync(int requestId)
+        public async Task AcceptFriendRequestAsync(int friendRequestId)
         {
             string sessionId = PlayerSessionContext.GetSession().SessionId;
-            await _friendClient.AcceptFriendRequestAsync(sessionId, requestId);
+            await _friendClient.AcceptFriendRequestAsync(sessionId, friendRequestId);
         }
 
-        public async Task RejectFriendRequestAsync(int requestId)
+        public async Task RejectFriendRequestAsync(int friendRequestId)
         {
             string sessionId = PlayerSessionContext.GetSession().SessionId;
-            await _friendClient.RejectFriendRequestAsync(sessionId, requestId);
+            await _friendClient.RejectFriendRequestAsync(sessionId, friendRequestId);
         }
 
         public async Task SendFriendRequestAsync(string identifier, bool byEmail)

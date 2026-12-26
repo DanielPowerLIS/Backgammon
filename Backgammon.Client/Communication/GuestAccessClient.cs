@@ -22,7 +22,7 @@ namespace Backgammon.Client.Communication
                 PlayerSession guestSession =
                     await serviceClient.AccessAsGuestAsync();
 
-                await ServiceChannelCloser.CloseAfterResponseAsync(
+                await ServiceChannelCloser.CloseChannelAsync(
                     communicationChannel);
 
                 return guestSession;

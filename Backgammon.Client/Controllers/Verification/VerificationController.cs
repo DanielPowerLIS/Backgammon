@@ -6,7 +6,8 @@ using Backgammon.Client.Communication;
 using Backgammon.Client.Controllers.Data;
 using Backgammon.Client.Controllers.Session;
 
-using RegistrationVerificationRequest = Backgammon.Client.RegistrationReference.VerificationRequest;
+using AuthenticationVerification = Backgammon.Client.AuthenticationReference.Verification;
+using RegistrationVerification = Backgammon.Client.RegistrationReference.Verification;
 
 namespace Backgammon.Client.Controllers.Verification
 {
@@ -36,7 +37,7 @@ namespace Backgammon.Client.Controllers.Verification
             _verificationPurpose = verificationPurpose;
         }
 
-        public async Task<InputValidationResult> ConfirmVerificationAsync(string requestId, string code)
+        public async Task<InputValidationResult> ConfirmVerificationAsync(string verificationId, string code)
         {
             InputValidationResult validationResult = ValidateCode(code);
 
@@ -47,19 +48,19 @@ namespace Backgammon.Client.Controllers.Verification
 
             if (_verificationPurpose == VerificationPurpose.Registration)
             {
-                await _registrationClient.ConfirmRegistrationAsync(requestId, code);
+                await _registrationClient.ConfirmRegistrationAsync(verificationId, code);
             }
             else if (_verificationPurpose == VerificationPurpose.PasswordChange)
             {
                 PlayerSession currentSession = PlayerSessionContext.GetSession();
 
                 await _authenticationClient.ConfirmPasswordChangeAsync(
-                    currentSession.SessionId, requestId, code);
+                    currentSession.SessionId, verificationId, code);
             }
             else
             {
                 PlayerSession playerSession =
-                    await _authenticationClient.ConfirmVerificationAsync(requestId, code);
+                    await _authenticationClient.ConfirmVerificationAsync(verificationId, code);
 
                 PlayerSessionContext.SaveSession(playerSession);
             }
@@ -67,54 +68,54 @@ namespace Backgammon.Client.Controllers.Verification
             return validationResult;
         }
 
-        public async Task<string> ResendVerificationAsync(string requestId)
+        public async Task<string> ResendVerificationAsync(string verificationId)
         {
-            string replacementRequestId;
+            string replacementVerificationId;
 
             if (_verificationPurpose == VerificationPurpose.Registration)
             {
-                RegistrationVerificationRequest verificationRequest =
-                    await _registrationClient.ResendRegistrationVerificationAsync(requestId);
+                RegistrationVerification verification =
+                    await _registrationClient.ResendRegistrationVerificationAsync(verificationId);
 
-                replacementRequestId = verificationRequest.RequestId;
+                replacementVerificationId = verification.VerificationId;
             }
             else if (_verificationPurpose == VerificationPurpose.PasswordChange)
             {
                 PlayerSession currentSession = PlayerSessionContext.GetSession();
 
-                VerificationRequest verificationRequest =
+                AuthenticationVerification verification =
                     await _authenticationClient.ResendPasswordChangeVerificationAsync(
-                        currentSession.SessionId, requestId);
+                        currentSession.SessionId, verificationId);
 
-                replacementRequestId = verificationRequest.RequestId;
+                replacementVerificationId = verification.VerificationId;
             }
             else
             {
-                VerificationRequest verificationRequest =
-                    await _authenticationClient.ResendVerificationAsync(requestId);
+                AuthenticationVerification verification =
+                    await _authenticationClient.ResendVerificationAsync(verificationId);
 
-                replacementRequestId = verificationRequest.RequestId;
+                replacementVerificationId = verification.VerificationId;
             }
 
-            return replacementRequestId;
+            return replacementVerificationId;
         }
 
-        public async Task CancelVerificationAsync(string requestId)
+        public async Task CancelVerificationAsync(string verificationId)
         {
             if (_verificationPurpose == VerificationPurpose.Registration)
             {
-                await _registrationClient.CancelRegistrationVerificationAsync(requestId);
+                await _registrationClient.CancelRegistrationVerificationAsync(verificationId);
             }
             else if (_verificationPurpose == VerificationPurpose.PasswordChange)
             {
                 PlayerSession currentSession = PlayerSessionContext.GetSession();
 
                 await _authenticationClient.CancelPasswordChangeVerificationAsync(
-                    currentSession.SessionId, requestId);
+                    currentSession.SessionId, verificationId);
             }
             else
             {
-                await _authenticationClient.CancelVerificationAsync(requestId);
+                await _authenticationClient.CancelVerificationAsync(verificationId);
             }
         }
 

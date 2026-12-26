@@ -26,10 +26,10 @@ namespace Backgammon.Client.MatchReference {
         private string MatchIdField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private int PlayerGuestIdField;
+        private int GuestPlayerIdField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private int PlayerHostIdField;
+        private int HostPlayerIdField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private string RoomIdField;
@@ -58,27 +58,27 @@ namespace Backgammon.Client.MatchReference {
         }
         
         [System.Runtime.Serialization.DataMemberAttribute()]
-        public int PlayerGuestId {
+        public int GuestPlayerId {
             get {
-                return this.PlayerGuestIdField;
+                return this.GuestPlayerIdField;
             }
             set {
-                if ((this.PlayerGuestIdField.Equals(value) != true)) {
-                    this.PlayerGuestIdField = value;
-                    this.RaisePropertyChanged("PlayerGuestId");
+                if ((this.GuestPlayerIdField.Equals(value) != true)) {
+                    this.GuestPlayerIdField = value;
+                    this.RaisePropertyChanged("GuestPlayerId");
                 }
             }
         }
         
         [System.Runtime.Serialization.DataMemberAttribute()]
-        public int PlayerHostId {
+        public int HostPlayerId {
             get {
-                return this.PlayerHostIdField;
+                return this.HostPlayerIdField;
             }
             set {
-                if ((this.PlayerHostIdField.Equals(value) != true)) {
-                    this.PlayerHostIdField = value;
-                    this.RaisePropertyChanged("PlayerHostId");
+                if ((this.HostPlayerIdField.Equals(value) != true)) {
+                    this.HostPlayerIdField = value;
+                    this.RaisePropertyChanged("HostPlayerId");
                 }
             }
         }

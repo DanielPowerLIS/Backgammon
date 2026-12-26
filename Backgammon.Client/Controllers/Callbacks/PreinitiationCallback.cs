@@ -1,13 +1,13 @@
 ﻿using Backgammon.Client.Controllers.Lobby;
 using Backgammon.Client.PreinitiationReference;
 
-using CurrentLobby = Backgammon.Client.PreinitiationReference.Lobby;
+using PreinitiationLobby = Backgammon.Client.PreinitiationReference.Lobby;
 
 namespace Backgammon.Client.Controllers.Callbacks
 {
     internal class PreinitiationCallback : IPreinitiationServiceCallback
     {
-        public void OnLobbyUpdated(CurrentLobby lobby)
+        public void OnLobbyUpdated(PreinitiationLobby lobby)
         {
             LobbyContext.SaveLobby(lobby);
         }

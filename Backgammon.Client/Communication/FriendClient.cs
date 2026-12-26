@@ -18,7 +18,7 @@ namespace Backgammon.Client.Communication
             {
                 Friend[] friends = await serviceClient.GetFriendsAsync(sessionId);
 
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
 
                 return friends;
             }
@@ -31,16 +31,16 @@ namespace Backgammon.Client.Communication
             }
         }
 
-        public async Task<FriendRequestPending[]> GetFriendRequestsAsync(string sessionId)
+        public async Task<PendingFriendRequest[]> GetFriendRequestsAsync(string sessionId)
         {
             var serviceClient = new FriendServiceClient(EndpointConfigurationName);
             ICommunicationObject communicationChannel = serviceClient;
 
             try
             {
-                FriendRequestPending[] friendRequests = await serviceClient.GetFriendRequestsAsync(sessionId);
+                PendingFriendRequest[] friendRequests = await serviceClient.GetFriendRequestsAsync(sessionId);
 
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
 
                 return friendRequests;
             }
@@ -53,15 +53,15 @@ namespace Backgammon.Client.Communication
             }
         }
 
-        public async Task AcceptFriendRequestAsync(string sessionId, int requestId)
+        public async Task AcceptFriendRequestAsync(string sessionId, int friendRequestId)
         {
             var serviceClient = new FriendServiceClient(EndpointConfigurationName);
             ICommunicationObject communicationChannel = serviceClient;
 
             try
             {
-                await serviceClient.AcceptFriendRequestAsync(sessionId, requestId);
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await serviceClient.AcceptFriendRequestAsync(sessionId, friendRequestId);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
             }
             finally
             {
@@ -72,15 +72,15 @@ namespace Backgammon.Client.Communication
             }
         }
 
-        public async Task RejectFriendRequestAsync(string sessionId, int requestId)
+        public async Task RejectFriendRequestAsync(string sessionId, int friendRequestId)
         {
             var serviceClient = new FriendServiceClient(EndpointConfigurationName);
             ICommunicationObject communicationChannel = serviceClient;
 
             try
             {
-                await serviceClient.RejectFriendRequestAsync(sessionId, requestId);
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await serviceClient.RejectFriendRequestAsync(sessionId, friendRequestId);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
             }
             finally
             {
@@ -99,7 +99,7 @@ namespace Backgammon.Client.Communication
             try
             {
                 await serviceClient.SendFriendRequestAsync(sessionId, identifier, byEmail);
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
             }
             finally
             {
@@ -118,7 +118,7 @@ namespace Backgammon.Client.Communication
             try
             {
                 await serviceClient.RemoveFriendAsync(sessionId, friendAccountId);
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
             }
             finally
             {

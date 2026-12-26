@@ -48,9 +48,9 @@ namespace Backgammon.Server.Services.Implementations
         public PlayerProfile GetPlayerProfile(string sessionId)
         {
             int profileId = _playerSessionManager.GetProfileId(sessionId);
-            ProfileEntity dbProfile = FetchProfileDatabaseRecord(profileId);
+            ProfileEntity storedProfile = FetchProfileDatabaseRecord(profileId);
 
-            if (dbProfile == null)
+            if (storedProfile == null)
             {
                 ApplicationLogger.LogError(
                     null, "The profile associated with the active session was not found. Profile ID: {0}",
@@ -58,7 +58,7 @@ namespace Backgammon.Server.Services.Implementations
                 throw CreatePlayerProfileFault();
             } 
 
-            PlayerProfile playerProfile = MapToPlayerProfile(dbProfile);
+            PlayerProfile playerProfile = MapToPlayerProfile(storedProfile);
 
             return playerProfile;
         }
@@ -68,9 +68,9 @@ namespace Backgammon.Server.Services.Implementations
             int ownProfileId = _playerSessionManager.GetProfileId(sessionId);
             int friendProfileId = GetFriendProfileId(ownProfileId, friendAccountId);
 
-            ProfileEntity dbProfile = FetchProfileDatabaseRecord(friendProfileId);
+            ProfileEntity storedProfile = FetchProfileDatabaseRecord(friendProfileId);
 
-            if (dbProfile == null)
+            if (storedProfile == null)
             {
                 ApplicationLogger.LogWarning(
                     "The requested friend profile was not found. Profile ID: {0}. Code: {1}", friendProfileId,
@@ -78,16 +78,16 @@ namespace Backgammon.Server.Services.Implementations
                 throw CreatePlayerProfileFault(ErrorCodes.ProfileNotFound);
             }
 
-            PlayerProfile profile = MapToPlayerProfile(dbProfile);
+            PlayerProfile profile = MapToPlayerProfile(storedProfile);
 
             return profile;
         }
 
         public List<Avatar> GetAvailableAvatars(string sessionId)
         {
-            List<AvatarEntity> dbAvatars = FetchAvatarsFromDatabase();
+            List<AvatarEntity> storedAvatars = FetchAvatarsFromDatabase();
 
-            List<Avatar> mappedAvatars = dbAvatars.Select(MapToAvatarData).ToList();
+            List<Avatar> mappedAvatars = storedAvatars.Select(MapToAvatarData).ToList();
 
             return mappedAvatars;
         }
@@ -108,9 +108,9 @@ namespace Backgammon.Server.Services.Implementations
 
         public List<SocialMediaType> GetSocialMediaTypes(string sessionId)
         {
-            List<SocialMediaTypeEntity> dbTypes = FetchSocialMediaTypes();
+            List<SocialMediaTypeEntity> storedSocialMediaTypes = FetchSocialMediaTypes();
 
-            List<SocialMediaType> mappedTypes = dbTypes.Select(MapToSocialMediaTypeData).ToList();
+            List<SocialMediaType> mappedTypes = storedSocialMediaTypes.Select(MapToSocialMediaTypeData).ToList();
 
             return mappedTypes;
         }
@@ -119,9 +119,9 @@ namespace Backgammon.Server.Services.Implementations
         {
             int profileId = _playerSessionManager.GetProfileId(sessionId);
 
-            SocialMediaLinkEntity dbLink = ExecuteAddSocialMediaLink(profileId, socialMediaTypeId, url);
+            SocialMediaLinkEntity storedSocialMediaLink = ExecuteAddSocialMediaLink(profileId, socialMediaTypeId, url);
 
-            SocialMediaLink addedLink = MapToSocialMediaLinkData(dbLink);
+            SocialMediaLink addedLink = MapToSocialMediaLinkData(storedSocialMediaLink);
 
             return addedLink;
         }
@@ -138,9 +138,10 @@ namespace Backgammon.Server.Services.Implementations
         {
             int profileId = _playerSessionManager.GetProfileId(sessionId);
 
-            SocialMediaLinkEntity updatedDbLink = ExecuteUpdateSocialMediaLink(profileId, socialMediaLinkId, url);
+            SocialMediaLinkEntity updatedSocialMediaLink = ExecuteUpdateSocialMediaLink(
+                profileId, socialMediaLinkId, url);
 
-            SocialMediaLink mappedLink = MapToSocialMediaLinkData(updatedDbLink);
+            SocialMediaLink mappedLink = MapToSocialMediaLinkData(updatedSocialMediaLink);
 
             return mappedLink;
         }
@@ -457,17 +458,17 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
-        private PlayerProfile MapToPlayerProfile(ProfileEntity dbProfile)
+        private PlayerProfile MapToPlayerProfile(ProfileEntity storedProfile)
         {
             var playerProfile = new PlayerProfile
             {
-                Points = dbProfile.Points,
-                Wins = dbProfile.Wins,
-                Description = dbProfile.Description,
+                Points = storedProfile.Points,
+                Wins = storedProfile.Wins,
+                Description = storedProfile.Description,
                 AccountCode = string.Empty
             };
 
-            AccountEntity primaryAccount = dbProfile.Accounts.FirstOrDefault();
+            AccountEntity primaryAccount = storedProfile.Accounts.FirstOrDefault();
 
             if (primaryAccount != null)
             {
@@ -479,19 +480,19 @@ namespace Backgammon.Server.Services.Implementations
                 }
             }
 
-            AssignSocialMediaLinks(dbProfile, playerProfile);
+            AssignSocialMediaLinks(storedProfile, playerProfile);
 
-            if (dbProfile.Avatar != null)
+            if (storedProfile.Avatar != null)
             {
-                playerProfile.Avatar = MapToAvatarData(dbProfile.Avatar);
+                playerProfile.Avatar = MapToAvatarData(storedProfile.Avatar);
             }
 
             return playerProfile;
         }
 
-        private void AssignSocialMediaLinks(ProfileEntity dbProfile, PlayerProfile playerProfile)
+        private void AssignSocialMediaLinks(ProfileEntity storedProfile, PlayerProfile playerProfile)
         {
-            foreach (SocialMediaEntity social in dbProfile.SocialMedias)
+            foreach (SocialMediaEntity social in storedProfile.SocialMedias)
             {
                 if (social.IdTypeSocialMediaFK == FacebookTypeId)
                 {
@@ -511,56 +512,56 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
-        private Avatar MapToAvatarData(AvatarEntity dbAvatar)
+        private Avatar MapToAvatarData(AvatarEntity storedAvatar)
         {
-            if (dbAvatar == null)
+            if (storedAvatar == null)
             {
                 var emptyAvatar = new Avatar();
                 return emptyAvatar;
             }
 
-            var dataAvatar = new Avatar
+            var avatar = new Avatar
             {
-                IdAvatar = dbAvatar.IdAvatarPK,
-                ImageBytes = dbAvatar.AvailableAvatar
+                AvatarId = storedAvatar.IdAvatarPK,
+                ImageBytes = storedAvatar.AvailableAvatar
             };
 
-            return dataAvatar;
+            return avatar;
         }
 
-        private SocialMediaType MapToSocialMediaTypeData(SocialMediaTypeEntity dbType)
+        private SocialMediaType MapToSocialMediaTypeData(SocialMediaTypeEntity storedSocialMediaType)
         {
-            if (dbType == null)
+            if (storedSocialMediaType == null)
             {
                 var emptyType = new SocialMediaType();
                 return emptyType;
             }
 
-            var dataType = new SocialMediaType
+            var socialMediaType = new SocialMediaType
             {
-                IdType = dbType.IdTypeSocialMediaPK,
-                Type = dbType.Type
+                SocialMediaTypeId = storedSocialMediaType.IdTypeSocialMediaPK,
+                Type = storedSocialMediaType.Type
             };
 
-            return dataType;
+            return socialMediaType;
         }
 
-        private SocialMediaLink MapToSocialMediaLinkData(SocialMediaLinkEntity dbLink)
+        private SocialMediaLink MapToSocialMediaLinkData(SocialMediaLinkEntity storedSocialMediaLink)
         {
-            if (dbLink == null)
+            if (storedSocialMediaLink == null)
             {
                 var emptyLink = new SocialMediaLink();
                 return emptyLink;
             }
 
-            var dataLink = new SocialMediaLink
+            var socialMediaLink = new SocialMediaLink
             {
-                IdSocialMedia = dbLink.IdSocialMediaPK,
-                IdTypeSocialMedia = dbLink.IdTypeSocialMediaFK,
-                Url = dbLink.Link
+                SocialMediaLinkId = storedSocialMediaLink.IdSocialMediaPK,
+                SocialMediaTypeId = storedSocialMediaLink.IdTypeSocialMediaFK,
+                Url = storedSocialMediaLink.Link
             };
 
-            return dataLink;
+            return socialMediaLink;
         }
 
         private FaultException<PlayerProfileFault> CreatePlayerProfileFault()

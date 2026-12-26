@@ -9,6 +9,8 @@ using Backgammon.Client.Controllers.Data;
 using Backgammon.Client.RegistrationReference;
 using Backgammon.Client.Settings.Logging;
 
+using RegistrationVerification = Backgammon.Client.RegistrationReference.Verification;
+
 namespace Backgammon.Client.Controllers.Registration
 {
     internal class RegistrationController
@@ -20,17 +22,17 @@ namespace Backgammon.Client.Controllers.Registration
 
         private static readonly int MinimumPasswordLength = 8;
 
-        public string RequestId { get; private set; }
+        public string VerificationId { get; private set; }
 
         public RegistrationController()
         {
             _registrationClient = new RegistrationClient();
-            RequestId = string.Empty;
+            VerificationId = string.Empty;
         }
 
         public async Task<InputValidationResult> RegisterAccountAsync(Account accountInformation)
         {
-            RequestId = string.Empty;
+            VerificationId = string.Empty;
 
             InputValidationResult validationResult = ValidateLocalFields(
                 accountInformation);
@@ -40,10 +42,10 @@ namespace Backgammon.Client.Controllers.Registration
                 return validationResult;
             }
 
-            VerificationRequest verificationRequest =
+            RegistrationVerification verification =
                 await _registrationClient.RegisterAccountAsync(accountInformation);
 
-            RequestId = verificationRequest.RequestId;
+            VerificationId = verification.VerificationId;
 
             return validationResult;
         }

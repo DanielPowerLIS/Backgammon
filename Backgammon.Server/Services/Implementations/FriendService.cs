@@ -16,7 +16,7 @@ using Backgammon.Server.Services.Manager;
 using Backgammon.Server.SupportServices;
 using Backgammon.Server.SupportServices.Logging;
 
-using AccountDB = Backgammon.Server.Persistence.Data.Account;
+using PersistenceAccount = Backgammon.Server.Persistence.Data.Account;
 
 namespace Backgammon.Server.Services.Implementations
 {
@@ -47,13 +47,13 @@ namespace Backgammon.Server.Services.Implementations
                 throw friendFault;
             }
 
-            List<AccountDB> friendAccounts = FetchFriends(profileId);
+            List<PersistenceAccount> friendAccounts = FetchFriends(profileId);
             List<Friend> friends = MapFriends(friendAccounts);
 
             return friends;
         }
 
-        public List<FriendRequestPending> GetFriendRequests(string sessionId)
+        public List<PendingFriendRequest> GetFriendRequests(string sessionId)
         {
             int profileId;
 
@@ -68,24 +68,24 @@ namespace Backgammon.Server.Services.Implementations
                 throw friendFault;
             }
 
-            List<FriendRequest> requests = FetchFriendRequests(profileId);
-            List<FriendRequestPending> pendingRequests = MapFriendRequests(requests);
+            List<FriendRequest> friendRequests = FetchFriendRequests(profileId);
+            List<PendingFriendRequest> pendingFriendRequests = MapFriendRequests(friendRequests);
 
-            return pendingRequests;
+            return pendingFriendRequests;
         }
 
-        public void AcceptFriendRequest(string sessionId, int requestId)
+        public void AcceptFriendRequest(string sessionId, int friendRequestId)
         {
             int profileId = GetFriendProfileId(sessionId);
 
-            ProcessRequest(profileId, requestId, true);
+            ProcessFriendRequest(profileId, friendRequestId, true);
         }
 
-        public void RejectFriendRequest(string sessionId, int requestId)
+        public void RejectFriendRequest(string sessionId, int friendRequestId)
         {
             int profileId = GetFriendProfileId(sessionId);
 
-            ProcessRequest(profileId, requestId, false);
+            ProcessFriendRequest(profileId, friendRequestId, false);
         }
 
         public void SendFriendRequest(string sessionId, string identifier, bool byEmail)
@@ -209,18 +209,18 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
-        private void ProcessRequest(int profileId, int requestId, bool accept)
+        private void ProcessFriendRequest(int profileId, int friendRequestId, bool accept)
         {
             try
             {
                 if (accept)
                 {
-                    _friendRepository.AcceptFriendRequestAsync(profileId, requestId)
+                    _friendRepository.AcceptFriendRequestAsync(profileId, friendRequestId)
                         .GetAwaiter().GetResult();
                 }
                 else
                 {
-                    _friendRepository.RejectFriendRequestAsync(profileId, requestId)
+                    _friendRepository.RejectFriendRequestAsync(profileId, friendRequestId)
                         .GetAwaiter().GetResult();
                 }
             }
@@ -269,11 +269,11 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
-        private List<AccountDB> FetchFriends(int profileId)
+        private List<PersistenceAccount> FetchFriends(int profileId)
         {
             try
             {
-                List<AccountDB> friendAccounts = _friendRepository.GetFriendsAsync(profileId).GetAwaiter()
+                List<PersistenceAccount> friendAccounts = _friendRepository.GetFriendsAsync(profileId).GetAwaiter()
                     .GetResult();
 
                 return friendAccounts;
@@ -302,11 +302,11 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
-        private List<Friend> MapFriends(List<AccountDB> friendAccounts)
+        private List<Friend> MapFriends(List<PersistenceAccount> friendAccounts)
         {
             List<Friend> friends = new List<Friend>();
 
-            foreach (AccountDB friendAccount in friendAccounts)
+            foreach (PersistenceAccount friendAccount in friendAccounts)
             {
                 if (friendAccount.Profile != null)
                 {
@@ -357,9 +357,10 @@ namespace Backgammon.Server.Services.Implementations
         {
             try
             {
-                List<FriendRequest> requests = _friendRepository.GetIncomingRequestsAsync(profileId).GetAwaiter().GetResult();
+                List<FriendRequest> friendRequests = _friendRepository.GetIncomingRequestsAsync(profileId)
+                    .GetAwaiter().GetResult();
 
-                return requests;
+                return friendRequests;
             }
             catch (EntityException entityException)
             {
@@ -379,25 +380,25 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
-        private List<FriendRequestPending> MapFriendRequests(List<FriendRequest> requests)
+        private List<PendingFriendRequest> MapFriendRequests(List<FriendRequest> friendRequests)
         {
-            List<FriendRequestPending> pendingRequests = new List<FriendRequestPending>();
+            List<PendingFriendRequest> pendingFriendRequests = new List<PendingFriendRequest>();
 
-            foreach (FriendRequest request in requests)
+            foreach (FriendRequest friendRequest in friendRequests)
             {
-                if (request.Account != null && request.Account.Profile != null)
+                if (friendRequest.Account != null && friendRequest.Account.Profile != null)
                 {
-                    FriendRequestPending pendingRequest = new FriendRequestPending
+                    PendingFriendRequest pendingFriendRequest = new PendingFriendRequest
                     {
-                        RequestId = request.IdFriendRequestPK,
-                        SenderUsername = request.Account.Profile.Username
+                        FriendRequestId = friendRequest.IdFriendRequestPK,
+                        SenderUsername = friendRequest.Account.Profile.Username
                     };
 
-                    pendingRequests.Add(pendingRequest);
+                    pendingFriendRequests.Add(pendingFriendRequest);
                 }
             }
 
-            return pendingRequests;
+            return pendingFriendRequests;
         }
     }
 }

@@ -7,14 +7,14 @@ namespace Backgammon.Client.Views.Dialog
 {
     public partial class InvitationWindow : Window
     {
-        public InvitationPage Card { get; }
+        public InvitationPage InvitationPage { get; }
 
         public InvitationWindow(Invitation invitation)
         {
             InitializeComponent();
 
-            Card = new InvitationPage(invitation);
-            invitationHost.Navigate(Card);
+            InvitationPage = new InvitationPage(invitation);
+            invitationHost.Navigate(InvitationPage);
         }
     }
 }

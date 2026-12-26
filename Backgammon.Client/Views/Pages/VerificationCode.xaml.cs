@@ -22,7 +22,7 @@ namespace Backgammon.Client.Views.Pages
 {
     public partial class VerificationCode : Page
     {
-        private string _requestId;
+        private string _verificationId;
         private readonly TextBox[] _codeTextBoxes;
         private readonly VerificationController _verificationController;
         private readonly DispatcherTimer _resendTimer;
@@ -37,11 +37,11 @@ namespace Backgammon.Client.Views.Pages
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(VerificationCode));
 
-        public VerificationCode(string requestId, VerificationPurpose verificationPurpose)
+        public VerificationCode(string verificationId, VerificationPurpose verificationPurpose)
         {
             InitializeComponent();
 
-            _requestId = requestId;
+            _verificationId = verificationId;
             _isSessionUnavailable = false;
             _verificationPurpose = verificationPurpose;
             _verificationController = new VerificationController(verificationPurpose);
@@ -74,13 +74,13 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private void OnPageLoaded(object sender, RoutedEventArgs e)
+        private void OnPageLoaded(object sender, RoutedEventArgs eventArgs)
         {
             FocusCodeInput(0);
             StartResendCooldown();
         }
 
-        private void OnPageUnloaded(object sender, RoutedEventArgs e)
+        private void OnPageUnloaded(object sender, RoutedEventArgs eventArgs)
         {
             _resendTimer.Stop();
         }
@@ -120,12 +120,12 @@ namespace Backgammon.Client.Views.Pages
                 _resendSecondsRemaining);
         }
 
-        private void OnCodeTextInput(object sender, TextCompositionEventArgs e)
+        private void OnCodeTextInput(object sender, TextCompositionEventArgs eventArgs)
         {
             var codeTextBox = (TextBox)sender;
 
-            WriteCodeText(codeTextBox, e.Text);
-            e.Handled = true;
+            WriteCodeText(codeTextBox, eventArgs.Text);
+            eventArgs.Handled = true;
         }
 
         private void WriteCodeText(TextBox codeTextBox, string text)
@@ -147,19 +147,19 @@ namespace Backgammon.Client.Views.Pages
             FocusCodeInput(targetIndex);
         }
 
-        private void OnCodeKeyDown(object sender, KeyEventArgs e)
+        private void OnCodeKeyDown(object sender, KeyEventArgs eventArgs)
         {
             var codeTextBox = (TextBox)sender;
 
-            if (e.Key == Key.Back)
+            if (eventArgs.Key == Key.Back)
             {
                 DeletePreviousCharacter(codeTextBox);
-                e.Handled = true;
+                eventArgs.Handled = true;
             }
-            else if (e.Key == Key.Delete)
+            else if (eventArgs.Key == Key.Delete)
             {
                 codeTextBox.Clear();
-                e.Handled = true;
+                eventArgs.Handled = true;
             }
         }
 
@@ -181,24 +181,24 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private void OnCodeKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+        private void OnCodeKeyboardFocus(object sender, KeyboardFocusChangedEventArgs eventArgs)
         {
             var codeTextBox = (TextBox)sender;
             codeTextBox.SelectAll();
         }
 
-        private void OnCodePasting(object sender, DataObjectPastingEventArgs e)
+        private void OnCodePasting(object sender, DataObjectPastingEventArgs eventArgs)
         {
-            bool containsText = e.DataObject.GetDataPresent(DataFormats.UnicodeText);
+            bool containsText = eventArgs.DataObject.GetDataPresent(DataFormats.UnicodeText);
 
             if (containsText)
             {
                 var codeTextBox = (TextBox)sender;
-                string text = (string)e.DataObject.GetData(DataFormats.UnicodeText);
+                string text = (string)eventArgs.DataObject.GetData(DataFormats.UnicodeText);
                 WriteCodeText(codeTextBox, text);
             }
 
-            e.CancelCommand();
+            eventArgs.CancelCommand();
         }
 
         private void FocusCodeInput(int index)
@@ -208,7 +208,7 @@ namespace Backgammon.Client.Views.Pages
             codeTextBox.SelectAll();
         }
 
-        private async void OnVerifyCodeClick(object sender, RoutedEventArgs e)
+        private async void OnVerifyCodeClick(object sender, RoutedEventArgs eventArgs)
         {
             IsEnabled = false;
 
@@ -222,7 +222,7 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private async void OnResendClick(object sender, RoutedEventArgs e)
+        private async void OnResendClick(object sender, RoutedEventArgs eventArgs)
         {
             IsEnabled = false;
             buttonResend.IsEnabled = false;
@@ -246,10 +246,10 @@ namespace Backgammon.Client.Views.Pages
         {
             try
             {
-                string requestId =
-                    await _verificationController.ResendVerificationAsync(_requestId);
+                string verificationId =
+                    await _verificationController.ResendVerificationAsync(_verificationId);
 
-                ApplyVerificationResend(requestId);
+                ApplyVerificationResend(verificationId);
             }
             catch (FaultException<VerificationFault> verificationException)
             {
@@ -290,14 +290,14 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private void ApplyVerificationResend(string requestId)
+        private void ApplyVerificationResend(string verificationId)
         {
             if (!IsLoaded || _isSessionUnavailable)
             {
                 return;
             }
 
-            _requestId = requestId;
+            _verificationId = verificationId;
             ClearCodeInputs();
             StartResendCooldown();
         }
@@ -321,7 +321,7 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private async void OnBackClick(object sender, RoutedEventArgs e)
+        private async void OnBackClick(object sender, RoutedEventArgs eventArgs)
         {
             IsEnabled = false;
             _resendTimer.Stop();
@@ -341,7 +341,7 @@ namespace Backgammon.Client.Views.Pages
         {
             try
             {
-                await _verificationController.CancelVerificationAsync(_requestId);
+                await _verificationController.CancelVerificationAsync(_verificationId);
             }
             catch (FaultException<VerificationFault>)
             {
@@ -428,7 +428,7 @@ namespace Backgammon.Client.Views.Pages
             string code = GetCode();
 
             InputValidationResult validationResult = await _verificationController.ConfirmVerificationAsync(
-                    _requestId, code);
+                    _verificationId, code);
 
             if (!validationResult.IsValid)
             {

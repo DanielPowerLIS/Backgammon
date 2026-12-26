@@ -28,17 +28,17 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="FriendFault" nillable="true" type="tns:FriendFault" />
-  <xs:complexType name="ArrayOfFriendRequestPending">
+  <xs:complexType name="ArrayOfPendingFriendRequest">
     <xs:sequence>
-      <xs:element minOccurs="0" maxOccurs="unbounded" name="FriendRequestPending" nillable="true" type="tns:FriendRequestPending" />
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="PendingFriendRequest" nillable="true" type="tns:PendingFriendRequest" />
     </xs:sequence>
   </xs:complexType>
-  <xs:element name="ArrayOfFriendRequestPending" nillable="true" type="tns:ArrayOfFriendRequestPending" />
-  <xs:complexType name="FriendRequestPending">
+  <xs:element name="ArrayOfPendingFriendRequest" nillable="true" type="tns:ArrayOfPendingFriendRequest" />
+  <xs:complexType name="PendingFriendRequest">
     <xs:sequence>
-      <xs:element minOccurs="0" name="RequestId" type="xs:int" />
+      <xs:element minOccurs="0" name="FriendRequestId" type="xs:int" />
       <xs:element minOccurs="0" name="SenderUsername" nillable="true" type="xs:string" />
     </xs:sequence>
   </xs:complexType>
-  <xs:element name="FriendRequestPending" nillable="true" type="tns:FriendRequestPending" />
+  <xs:element name="PendingFriendRequest" nillable="true" type="tns:PendingFriendRequest" />
 </xs:schema>

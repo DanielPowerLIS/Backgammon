@@ -6,10 +6,10 @@ namespace Backgammon.Server.Services.Data.Accounts
     public class SocialMediaLink
     {
         [DataMember]
-        public int IdSocialMedia { get; set; }
+        public int SocialMediaLinkId { get; set; }
 
         [DataMember]
-        public int IdTypeSocialMedia { get; set; }
+        public int SocialMediaTypeId { get; set; }
 
         [DataMember]
         public string Url { get; set; }

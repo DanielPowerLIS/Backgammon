@@ -244,7 +244,7 @@ namespace Backgammon.Client.ProfileReference {
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private int IdAvatarField;
+        private int AvatarIdField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private byte[] ImageBytesField;
@@ -260,14 +260,14 @@ namespace Backgammon.Client.ProfileReference {
         }
         
         [System.Runtime.Serialization.DataMemberAttribute()]
-        public int IdAvatar {
+        public int AvatarId {
             get {
-                return this.IdAvatarField;
+                return this.AvatarIdField;
             }
             set {
-                if ((this.IdAvatarField.Equals(value) != true)) {
-                    this.IdAvatarField = value;
-                    this.RaisePropertyChanged("IdAvatar");
+                if ((this.AvatarIdField.Equals(value) != true)) {
+                    this.AvatarIdField = value;
+                    this.RaisePropertyChanged("AvatarId");
                 }
             }
         }
@@ -350,7 +350,7 @@ namespace Backgammon.Client.ProfileReference {
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private int IdTypeField;
+        private int SocialMediaTypeIdField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private string TypeField;
@@ -366,14 +366,14 @@ namespace Backgammon.Client.ProfileReference {
         }
         
         [System.Runtime.Serialization.DataMemberAttribute()]
-        public int IdType {
+        public int SocialMediaTypeId {
             get {
-                return this.IdTypeField;
+                return this.SocialMediaTypeIdField;
             }
             set {
-                if ((this.IdTypeField.Equals(value) != true)) {
-                    this.IdTypeField = value;
-                    this.RaisePropertyChanged("IdType");
+                if ((this.SocialMediaTypeIdField.Equals(value) != true)) {
+                    this.SocialMediaTypeIdField = value;
+                    this.RaisePropertyChanged("SocialMediaTypeId");
                 }
             }
         }
@@ -411,10 +411,10 @@ namespace Backgammon.Client.ProfileReference {
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private int IdSocialMediaField;
+        private int SocialMediaLinkIdField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private int IdTypeSocialMediaField;
+        private int SocialMediaTypeIdField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private string UrlField;
@@ -430,27 +430,27 @@ namespace Backgammon.Client.ProfileReference {
         }
         
         [System.Runtime.Serialization.DataMemberAttribute()]
-        public int IdSocialMedia {
+        public int SocialMediaLinkId {
             get {
-                return this.IdSocialMediaField;
+                return this.SocialMediaLinkIdField;
             }
             set {
-                if ((this.IdSocialMediaField.Equals(value) != true)) {
-                    this.IdSocialMediaField = value;
-                    this.RaisePropertyChanged("IdSocialMedia");
+                if ((this.SocialMediaLinkIdField.Equals(value) != true)) {
+                    this.SocialMediaLinkIdField = value;
+                    this.RaisePropertyChanged("SocialMediaLinkId");
                 }
             }
         }
         
         [System.Runtime.Serialization.DataMemberAttribute()]
-        public int IdTypeSocialMedia {
+        public int SocialMediaTypeId {
             get {
-                return this.IdTypeSocialMediaField;
+                return this.SocialMediaTypeIdField;
             }
             set {
-                if ((this.IdTypeSocialMediaField.Equals(value) != true)) {
-                    this.IdTypeSocialMediaField = value;
-                    this.RaisePropertyChanged("IdTypeSocialMedia");
+                if ((this.SocialMediaTypeIdField.Equals(value) != true)) {
+                    this.SocialMediaTypeIdField = value;
+                    this.RaisePropertyChanged("SocialMediaTypeId");
                 }
             }
         }

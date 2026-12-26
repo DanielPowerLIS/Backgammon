@@ -6,14 +6,14 @@ using Backgammon.Server.SupportServices;
 namespace Backgammon.Server.Services.Data.Accounts
 {
     [DataContract]
-    public class VerificationRequest
+    public class Verification
     {
         [DataMember]
-        public string RequestId { get; set; }
+        public string VerificationId { get; set; }
 
         internal DateTime ExpiresAtUtc { get; set; }
 
-        internal Entrance Queue { get; }
+        public Entrance Queue { get; }
 
         internal VerificationPurpose Purpose { get; set; }
 
@@ -31,7 +31,7 @@ namespace Backgammon.Server.Services.Data.Accounts
 
         internal RegistrationContext RegistrationContext { get; set; }
 
-        public VerificationRequest()
+        public Verification()
         {
             Queue = new Entrance();
             Purpose = VerificationPurpose.SignIn;

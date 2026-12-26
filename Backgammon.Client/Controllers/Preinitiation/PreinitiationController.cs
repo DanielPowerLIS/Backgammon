@@ -8,7 +8,7 @@ using Backgammon.Client.Controllers.Data;
 using Backgammon.Client.Controllers.Lobby;
 using Backgammon.Client.Controllers.Session;
 
-using CurrentLobby = Backgammon.Client.PreinitiationReference.Lobby;
+using PreinitiationLobby = Backgammon.Client.PreinitiationReference.Lobby;
 
 namespace Backgammon.Client.Controllers.Preinitiation
 {
@@ -42,7 +42,7 @@ namespace Backgammon.Client.Controllers.Preinitiation
 
             string sessionId = PlayerSessionContext.GetSession().SessionId;
 
-            CurrentLobby newLobby = _preinitiationClient.CreateLobby(sessionId);
+            PreinitiationLobby newLobby = _preinitiationClient.CreateLobby(sessionId);
 
             LobbyContext.SaveLobby(newLobby);
 
@@ -62,7 +62,7 @@ namespace Backgammon.Client.Controllers.Preinitiation
 
             string sessionId = PlayerSessionContext.GetSession().SessionId;
 
-            CurrentLobby joinedLobby = await _preinitiationClient.JoinLobbyAsync(sessionId, roomId);
+            PreinitiationLobby joinedLobby = await _preinitiationClient.JoinLobbyAsync(sessionId, roomId);
 
             LobbyContext.SaveLobby(joinedLobby);
 
@@ -92,7 +92,7 @@ namespace Backgammon.Client.Controllers.Preinitiation
             if (!isValid)
             {
                 validationResult.ErrorCode = ErrorCodes.InvalidRoomCode;
-                validationResult.FieldName = nameof(CurrentLobby.RoomId);
+                validationResult.FieldName = nameof(PreinitiationLobby.RoomId);
             }
 
             return validationResult;

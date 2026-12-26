@@ -9,7 +9,7 @@ using Backgammon.Client.Controllers.Callbacks;
 using Backgammon.Client.Controllers.Session;
 using Backgammon.Client.GameReference;
 
-using CurrentMatchSession = Backgammon.Client.MatchReference.MatchSession;
+using MatchServiceSession = Backgammon.Client.MatchReference.MatchSession;
 
 namespace Backgammon.Client.Controllers.Game
 {
@@ -26,7 +26,7 @@ namespace Backgammon.Client.Controllers.Game
         private MatchState _currentState;
         private bool _isClosed;
 
-        public GameController(CurrentMatchSession matchSession)
+        public GameController(MatchServiceSession matchSession)
         {
             if (matchSession == null)
             {
@@ -297,8 +297,8 @@ namespace Backgammon.Client.Controllers.Game
 
         public async Task<bool> CheckConnectionAsync()
         {
-            bool acquired = await _channelGate.WaitAsync(0);
-            if (!acquired)
+            bool hasChannelAccess = await _channelGate.WaitAsync(0);
+            if (!hasChannelAccess)
             {
                 return false;
             }
@@ -329,29 +329,30 @@ namespace Backgammon.Client.Controllers.Game
                     }
                 }
 
-                var replacement = new GameClient(new InstanceContext(_gameCallback));
-                bool installed = false;
+                var replacementClient = new GameClient(new InstanceContext(_gameCallback));
+                bool clientReplaced = false;
 
                 try
                 {
                     string sessionId = PlayerSessionContext.GetSession().SessionId;
-                    MatchState state = await replacement.GetMatchStateAsync(sessionId, _roomId, _matchId);
+                    MatchState state = await replacementClient.GetMatchStateAsync(sessionId, _roomId, _matchId);
                     MatchPreparation preparation = null;
 
                     if (state.Phase != MatchPhase.Finished)
                     {
-                        await replacement.RegisterPlayerReadyAsync(sessionId, _roomId, _matchId);
-                        state = await replacement.GetMatchStateAsync(sessionId, _roomId, _matchId);
+                        await replacementClient.RegisterPlayerReadyAsync(sessionId, _roomId, _matchId);
+                        state = await replacementClient.GetMatchStateAsync(sessionId, _roomId, _matchId);
 
                         if (state.Phase != MatchPhase.Finished)
                         {
-                            preparation = await replacement.GetMatchPreparationAsync(sessionId, _roomId, _matchId);
+                            preparation = await replacementClient.GetMatchPreparationAsync(
+                                sessionId, _roomId, _matchId);
                         }
                     }
 
-                    GameClient previous = _gameClient;
-                    _gameClient = replacement;
-                    installed = true;
+                    GameClient previousClient = _gameClient;
+                    _gameClient = replacementClient;
+                    clientReplaced = true;
 
                     ApplyMatchState(state);
                     if (preparation != null)
@@ -359,13 +360,13 @@ namespace Backgammon.Client.Controllers.Game
                         ApplyMatchPreparation(preparation);
                     }
 
-                    previous.Abort();
+                    previousClient.Abort();
                 }
                 finally
                 {
-                    if (!installed)
+                    if (!clientReplaced)
                     {
-                        replacement.Abort();
+                        replacementClient.Abort();
                     }
                 }
             }

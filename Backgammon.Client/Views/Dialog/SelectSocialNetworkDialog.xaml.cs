@@ -40,7 +40,7 @@ namespace Backgammon.Client.Views.Dialog
             return ShowDialog() == true;
         }
 
-        private void OnNetworkClick(object sender, RoutedEventArgs e)
+        private void OnNetworkClick(object sender, RoutedEventArgs eventArgs)
         {
             if (!(sender is Button button) ||
                 !(button.DataContext is SocialNetworkOption option) ||
@@ -54,7 +54,7 @@ namespace Backgammon.Client.Views.Dialog
             DialogResult = true;
         }
 
-        private void OnCloseClick(object sender, RoutedEventArgs e)
+        private void OnCloseClick(object sender, RoutedEventArgs eventArgs)
         {
             DialogResult = false;
         }

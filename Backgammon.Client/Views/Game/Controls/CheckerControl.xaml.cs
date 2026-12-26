@@ -66,11 +66,11 @@ namespace Backgammon.Client.Views.Game.Controls
             ellipseChecker.StrokeThickness = strokeThickness;
         }
 
-        private static void OnCheckerColorChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
+        private static void OnCheckerColorChanged(DependencyObject sender, DependencyPropertyChangedEventArgs eventArgs)
         {
             CheckerControl changedChecker = (CheckerControl)sender;
 
-            changedChecker.ApplyCheckerColor((CheckerColor)e.NewValue);
+            changedChecker.ApplyCheckerColor((CheckerColor)eventArgs.NewValue);
         }
 
         private void ApplyCheckerColor(CheckerColor checkerColor)

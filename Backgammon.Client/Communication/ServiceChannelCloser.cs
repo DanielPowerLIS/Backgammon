@@ -11,7 +11,7 @@ namespace Backgammon.Client.Communication
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(ServiceChannelCloser));
 
-        public static async Task CloseAfterResponseAsync(
+        public static async Task CloseChannelAsync(
             ICommunicationObject communicationChannel)
         {
             try

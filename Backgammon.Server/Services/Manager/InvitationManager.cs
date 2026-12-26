@@ -18,7 +18,7 @@ namespace Backgammon.Server.Services.Manager
 
         private static readonly TimeSpan InvitationLifetime = TimeSpan.FromSeconds(5);
 
-        private static readonly Entrance RegistrationEntrance = new Entrance();
+        private static readonly Entrance _queue = new Entrance();
 
         private static readonly ConcurrentDictionary<int, InvitationInbox> InvitationInboxes =
             new ConcurrentDictionary<int, InvitationInbox>();
@@ -46,7 +46,7 @@ namespace Backgammon.Server.Services.Manager
             InvitationEntry active;
             InvitationInbox inbox;
 
-            lock (RegistrationEntrance)
+            lock (_queue)
             {
                 if (!InvitationInboxes.ContainsKey(playerId))
                 {
@@ -55,7 +55,7 @@ namespace Backgammon.Server.Services.Manager
 
                 inbox = GetSavedInbox(playerId);
 
-                lock (inbox.Entrance)
+                lock (inbox.Queue)
                 {
                     inbox.PlayerId = playerId;
                     inbox.SessionId = sessionId;
@@ -73,13 +73,13 @@ namespace Backgammon.Server.Services.Manager
 
         internal static void Unregister(int playerId, IInvitationCallback callback)
         {
-            lock (RegistrationEntrance)
+            lock (_queue)
             {
                 if (InvitationInboxes.ContainsKey(playerId))
                 {
                     InvitationInbox inbox = GetSavedInbox(playerId);
 
-                    lock (inbox.Entrance)
+                    lock (inbox.Queue)
                     {
                         if (ReferenceEquals(inbox.Callback, callback))
                         {
@@ -97,11 +97,11 @@ namespace Backgammon.Server.Services.Manager
                 return;
             }
 
-            lock (RegistrationEntrance)
+            lock (_queue)
             {
                 foreach (InvitationInbox inbox in InvitationInboxes.Values)
                 {
-                    lock (inbox.Entrance)
+                    lock (inbox.Queue)
                     {
                         if (string.Equals(inbox.SessionId, sessionId, StringComparison.Ordinal))
                         {
@@ -133,7 +133,7 @@ namespace Backgammon.Server.Services.Manager
             InvitationInbox inbox = GetSavedInbox(entry.RecipientPlayerId);
             var notices = new List<InvitationNotice>();
 
-            lock (inbox.Entrance)
+            lock (inbox.Queue)
             {
                 if (inbox.Callback == null)
                 {
@@ -158,7 +158,7 @@ namespace Backgammon.Server.Services.Manager
             InvitationInbox inbox = GetSavedInbox(playerId);
             InvitationEntry accepted;
 
-            lock (inbox.Entrance)
+            lock (inbox.Queue)
             {
                 accepted = GetActiveInvitation(inbox, invitationId);
 
@@ -179,7 +179,7 @@ namespace Backgammon.Server.Services.Manager
             InvitationInbox inbox = GetSavedInbox(playerId);
             var notices = new List<InvitationNotice>();
 
-            lock (inbox.Entrance)
+            lock (inbox.Queue)
             {
                 GetActiveInvitation(inbox, invitationId);
                 inbox.Active = null;
@@ -232,7 +232,7 @@ namespace Backgammon.Server.Services.Manager
 
             foreach (InvitationInbox inbox in InvitationInboxes.Values)
             {
-                lock (inbox.Entrance)
+                lock (inbox.Queue)
                 {
                     InvitationEntry active = inbox.Active;
 

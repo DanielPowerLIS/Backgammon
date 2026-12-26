@@ -47,9 +47,9 @@ namespace Backgammon.Client.Views.Pages
             var avatarEllipse = (Ellipse)sender;
             PlayerStanding standing = avatarEllipse.DataContext as PlayerStanding;
 
-            if (standing != null && _avatarImages.ContainsKey(standing.IdAvatar))
+            if (standing != null && _avatarImages.ContainsKey(standing.AvatarId))
             {
-                avatarEllipse.Fill = new ImageBrush(_avatarImages[standing.IdAvatar]);
+                avatarEllipse.Fill = new ImageBrush(_avatarImages[standing.AvatarId]);
             }
         }
 
@@ -110,7 +110,7 @@ namespace Backgammon.Client.Views.Pages
 
                 foreach (Avatar avatar in avatars)
                 {
-                    if (avatar != null && avatar.IdAvatar > 0 &&
+                    if (avatar != null && avatar.AvatarId > 0 &&
                         avatar.ImageBytes != null && avatar.ImageBytes.Length > 0)
                     {
                         AddAvatarImage(avatar);
@@ -139,7 +139,7 @@ namespace Backgammon.Client.Views.Pages
         {
             try
             {
-                var option = new AvatarOption(avatar.IdAvatar, avatar.ImageBytes);
+                var option = new AvatarOption(avatar.AvatarId, avatar.ImageBytes);
                 _avatarImages[option.Id] = option.Image;
             }
             catch (NotSupportedException decodingException)

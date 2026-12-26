@@ -4,6 +4,8 @@ using Backgammon.Client.AuthenticationReference;
 using Backgammon.Client.Communication;
 using Backgammon.Client.Controllers.Data;
 
+using AuthenticationVerification = Backgammon.Client.AuthenticationReference.Verification;
+
 namespace Backgammon.Client.Controllers.Authentication
 {
     internal class AuthenticationController
@@ -15,7 +17,7 @@ namespace Backgammon.Client.Controllers.Authentication
             _authenticationClient = new AuthenticationClient();
         }
 
-        public string RequestId { get; private set; }
+        public string VerificationId { get; private set; }
 
         public async Task<InputValidationResult> SignInAsync(string accountIdentifier, string suppliedPassword)
         {
@@ -33,9 +35,9 @@ namespace Backgammon.Client.Controllers.Authentication
                 Password = suppliedPassword
             };
 
-            VerificationRequest request = await _authenticationClient.SignInAsync(playerCredentials);
+            AuthenticationVerification verification = await _authenticationClient.SignInAsync(playerCredentials);
 
-            RequestId = request.RequestId;
+            VerificationId = verification.VerificationId;
 
             return validationResult;
         }

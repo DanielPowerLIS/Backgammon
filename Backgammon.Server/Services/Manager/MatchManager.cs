@@ -35,14 +35,14 @@ namespace Backgammon.Server.Services.Manager
         private static readonly string OpeningDieAlreadyRolled = "The player has already rolled in this round.";
 
 
-        public static MatchSession CreateMatch(int PlayerId, string roomId)
+        public static MatchSession CreateMatch(int playerId, string roomId)
         {
             LobbySession lobbySession = LobbyManager.FindSavedLobbySession(roomId);
             MatchSession matchCopy;
 
             lock (lobbySession.Queue)
             {
-                LobbyManager.ValidateHostMatch(PlayerId, lobbySession);
+                LobbyManager.ValidateHostMatch(playerId, lobbySession);
                 Lobby lobby = lobbySession.RoomData;
 
                 if (!lobby.IsFull)
@@ -105,7 +105,7 @@ namespace Backgammon.Server.Services.Manager
             }
         }
 
-        public static MatchSession JoinMatch(int requestPlayerId, string roomId, string matchId)
+        public static MatchSession JoinMatch(int playerId, string roomId, string matchId)
         {
             if (string.IsNullOrWhiteSpace(roomId) || string.IsNullOrWhiteSpace(matchId))
             {
@@ -126,8 +126,8 @@ namespace Backgammon.Server.Services.Manager
                     throw new KeyNotFoundException(MatchUnavailable);
                 }
 
-                bool isHost = matchSession.PlayerHostId == requestPlayerId;
-                bool isGuest = matchSession.PlayerGuestId == requestPlayerId;
+                bool isHost = matchSession.HostPlayerId == playerId;
+                bool isGuest = matchSession.GuestPlayerId == playerId;
 
                 if (!isHost && !isGuest)
                 {
@@ -167,8 +167,8 @@ namespace Backgammon.Server.Services.Manager
                     }
 
                     MatchSession matchSession = activeMatch.Session;
-                    bool belongsToMatch = matchSession.PlayerHostId == playerId ||
-                        matchSession.PlayerGuestId == playerId;
+                    bool belongsToMatch = matchSession.HostPlayerId == playerId ||
+                        matchSession.GuestPlayerId == playerId;
 
                     if (belongsToMatch)
                     {
@@ -191,7 +191,7 @@ namespace Backgammon.Server.Services.Manager
             return activeMatchCopy;
         }
 
-        public static MatchState GetMatchState(int PlayerId, string roomId, string matchId)
+        public static MatchState GetMatchState(int playerId, string roomId, string matchId)
         {
             if (string.IsNullOrWhiteSpace(roomId) || string.IsNullOrWhiteSpace(matchId))
             {
@@ -217,9 +217,9 @@ namespace Backgammon.Server.Services.Manager
                     throw new KeyNotFoundException(MatchUnavailable);
                 }
 
-                bool isHost = matchSession.PlayerHostId == PlayerId;
+                bool isHost = matchSession.HostPlayerId == playerId;
 
-                bool isGuest = matchSession.PlayerGuestId == PlayerId;
+                bool isGuest = matchSession.GuestPlayerId == playerId;
 
                 if (!isHost && !isGuest)
                 {
@@ -301,14 +301,14 @@ namespace Backgammon.Server.Services.Manager
             }
         }
 
-        public static IGameCallback[] GetGameCallbacks(MatchPlayer request)
+        public static IGameCallback[] GetGameCallbacks(MatchPlayer matchPlayer)
         {
-            if (request == null)
+            if (matchPlayer == null)
             {
-                throw new ArgumentNullException(nameof(request));
+                throw new ArgumentNullException(nameof(matchPlayer));
             }
 
-            ActiveMatch activeMatch = FindSavedActiveMatch(request.RoomId);
+            ActiveMatch activeMatch = FindSavedActiveMatch(matchPlayer.RoomId);
 
             var callbacks = new List<IGameCallback>();
 
@@ -316,14 +316,14 @@ namespace Backgammon.Server.Services.Manager
             {
                 MatchSession matchSession = activeMatch.Session;
 
-                if (matchSession.MatchId != request.MatchId)
+                if (matchSession.MatchId != matchPlayer.MatchId)
                 {
                     throw new KeyNotFoundException(MatchUnavailable);
                 }
 
-                bool isHost = matchSession.PlayerHostId == request.PlayerId;
+                bool isHost = matchSession.HostPlayerId == matchPlayer.PlayerId;
 
-                bool isGuest = matchSession.PlayerGuestId == request.PlayerId;
+                bool isGuest = matchSession.GuestPlayerId == matchPlayer.PlayerId;
 
                 if (!isHost && !isGuest)
                 {
@@ -801,8 +801,8 @@ namespace Backgammon.Server.Services.Manager
             {
                 MatchId = Guid.NewGuid().ToString(),
                 RoomId = lobby.RoomId,
-                PlayerHostId = lobby.HostPlayerId,
-                PlayerGuestId = lobby.GuestPlayerId
+                HostPlayerId = lobby.HostPlayerId,
+                GuestPlayerId = lobby.GuestPlayerId
             };
 
             return matchSession;
@@ -817,14 +817,14 @@ namespace Backgammon.Server.Services.Manager
 
             MatchSession matchSession = activeMatch.Session;
 
-            if (matchSession.PlayerHostId == playerId)
+            if (matchSession.HostPlayerId == playerId)
             {
                 activeMatch.HostCallback = playerCallback;
                 activeMatch.HostReady = true;
                 return;
             }
 
-            if (matchSession.PlayerGuestId == playerId)
+            if (matchSession.GuestPlayerId == playerId)
             {
                 activeMatch.GuestCallback = playerCallback;
                 activeMatch.GuestReady = true;
@@ -853,8 +853,8 @@ namespace Backgammon.Server.Services.Manager
 
         private static void ValidateMatchPlayers(MatchSession matchSession, Lobby lobby)
         {
-            bool sameHost = matchSession.PlayerHostId == lobby.HostPlayerId;
-            bool sameGuest = matchSession.PlayerGuestId == lobby.GuestPlayerId;
+            bool sameHost = matchSession.HostPlayerId == lobby.HostPlayerId;
+            bool sameGuest = matchSession.GuestPlayerId == lobby.GuestPlayerId;
 
             if (!sameHost || !sameGuest)
             {
@@ -868,8 +868,8 @@ namespace Backgammon.Server.Services.Manager
             {
                 MatchId = matchSession.MatchId,
                 RoomId = matchSession.RoomId,
-                PlayerHostId = matchSession.PlayerHostId,
-                PlayerGuestId = matchSession.PlayerGuestId
+                HostPlayerId = matchSession.HostPlayerId,
+                GuestPlayerId = matchSession.GuestPlayerId
             };
 
             return matchCopy;
@@ -934,9 +934,9 @@ namespace Backgammon.Server.Services.Manager
                 throw new KeyNotFoundException(MatchUnavailable);
             }
 
-            bool isHost = activeMatch.Session.PlayerHostId == player.PlayerId;
+            bool isHost = activeMatch.Session.HostPlayerId == player.PlayerId;
 
-            bool isGuest = activeMatch.Session.PlayerGuestId == player.PlayerId;
+            bool isGuest = activeMatch.Session.GuestPlayerId == player.PlayerId;
 
             if (!isHost && !isGuest)
             {
@@ -986,7 +986,7 @@ namespace Backgammon.Server.Services.Manager
         private static void RollPlayerDie(MatchSession matchSession, MatchOpeningRollState openingRollState,
             int playerId)
         {
-            if (matchSession.PlayerHostId == playerId)
+            if (matchSession.HostPlayerId == playerId)
             {
                 if (openingRollState.HostDieValue != 0)
                 {
@@ -1017,11 +1017,11 @@ namespace Backgammon.Server.Services.Manager
                 return;
             }
 
-            int currentPlayerId = activeMatch.Session.PlayerGuestId;
+            int currentPlayerId = activeMatch.Session.GuestPlayerId;
 
             if (openingRoll.HostDieValue > openingRoll.GuestDieValue)
             {
-                currentPlayerId = activeMatch.Session.PlayerHostId;
+                currentPlayerId = activeMatch.Session.HostPlayerId;
             }
 
             preparation.Phase = MatchPhase.WaitingForRoll;
@@ -1030,7 +1030,7 @@ namespace Backgammon.Server.Services.Manager
             activeMatch.State.Turn.CurrentPlayerId = currentPlayerId;
             activeMatch.State.Phase = MatchPhase.WaitingForRoll;
 
-            bool isHostTurn = currentPlayerId == activeMatch.Session.PlayerHostId;
+            bool isHostTurn = currentPlayerId == activeMatch.Session.HostPlayerId;
 
             activeMatch.Clock.StartTurn(isHostTurn);
 
@@ -1049,11 +1049,11 @@ namespace Backgammon.Server.Services.Manager
         {
             CheckerColor playerColor = CheckerColor.None;
 
-            if (matchSession.PlayerHostId == playerId)
+            if (matchSession.HostPlayerId == playerId)
             {
                 playerColor = CheckerColor.Blue;
             }
-            else if (matchSession.PlayerGuestId == playerId)
+            else if (matchSession.GuestPlayerId == playerId)
             {
                 playerColor = CheckerColor.Pink;
             }
@@ -1069,13 +1069,13 @@ namespace Backgammon.Server.Services.Manager
         {
             int opponentPlayerId;
 
-            if (matchSession.PlayerHostId == playerId)
+            if (matchSession.HostPlayerId == playerId)
             {
-                opponentPlayerId = matchSession.PlayerGuestId;
+                opponentPlayerId = matchSession.GuestPlayerId;
             }
-            else if (matchSession.PlayerGuestId == playerId)
+            else if (matchSession.GuestPlayerId == playerId)
             {
-                opponentPlayerId = matchSession.PlayerHostId;
+                opponentPlayerId = matchSession.HostPlayerId;
             }
             else
             {
@@ -1144,7 +1144,7 @@ namespace Backgammon.Server.Services.Manager
                 return;
             }
 
-            bool isHostTurn = nextPlayerId == activeMatch.Session.PlayerHostId;
+            bool isHostTurn = nextPlayerId == activeMatch.Session.HostPlayerId;
 
             activeMatch.Clock.StartTurn(isHostTurn);
         }

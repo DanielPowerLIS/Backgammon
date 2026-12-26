@@ -80,7 +80,7 @@ namespace Backgammon.Server.Services.Implementations
                 Username = playerProfile.Username,
                 Wins = playerProfile.Wins,
                 Points = playerProfile.Points,
-                IdAvatar = playerProfile.IdAvatarFK
+                AvatarId = playerProfile.IdAvatarFK
             };
 
             return leaderboardEntry;
