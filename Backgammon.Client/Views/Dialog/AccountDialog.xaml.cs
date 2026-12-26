@@ -25,7 +25,7 @@ namespace Backgammon.Client.Views.Dialog
             ShowDialog();
         }
 
-        private void OnCloseButtonClick(object sender, RoutedEventArgs e)
+        private void OnCloseButtonClick(object sender, RoutedEventArgs eventArgs)
         {
             Close();
         }

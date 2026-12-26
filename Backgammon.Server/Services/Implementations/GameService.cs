@@ -321,9 +321,9 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
-        private void UpdatePlayers(MatchPlayer request, MatchState matchState)
+        private void UpdatePlayers(MatchPlayer matchPlayer, MatchState matchState)
         {
-            IGameCallback[] callbacks = MatchManager.GetGameCallbacks(request);
+            IGameCallback[] callbacks = MatchManager.GetGameCallbacks(matchPlayer);
 
             foreach (IGameCallback playerCallback in callbacks)
             {
@@ -410,7 +410,7 @@ namespace Backgammon.Server.Services.Implementations
                 MatchPreparation preparation = MatchManager.CompleteCountdown(activeMatch);
 
                 var player = new MatchPlayer(
-                    activeMatch.Session.PlayerHostId,
+                    activeMatch.Session.HostPlayerId,
                     activeMatch.Session.RoomId,
                     activeMatch.Session.MatchId);
 
@@ -494,7 +494,7 @@ namespace Backgammon.Server.Services.Implementations
             MatchState matchState = MatchManager.CompleteTimeout(activeMatch);
 
             var player = new MatchPlayer(
-                activeMatch.Session.PlayerHostId,
+                activeMatch.Session.HostPlayerId,
                 activeMatch.Session.RoomId,
                 activeMatch.Session.MatchId);
 

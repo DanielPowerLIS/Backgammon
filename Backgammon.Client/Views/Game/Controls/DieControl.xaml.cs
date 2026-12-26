@@ -70,16 +70,16 @@ namespace Backgammon.Client.Views.Game.Controls
             }
         }
 
-        private static void OnDieValueChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
+        private static void OnDieValueChanged(DependencyObject sender, DependencyPropertyChangedEventArgs eventArgs)
         {
             DieControl changedDie = (DieControl)sender;
-            changedDie.DrawDots((int)e.NewValue);
+            changedDie.DrawDots((int)eventArgs.NewValue);
         }
 
-        private static void OnDieColorChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
+        private static void OnDieColorChanged(DependencyObject sender, DependencyPropertyChangedEventArgs eventArgs)
         {
             DieControl changedDie = (DieControl)sender;
-            changedDie.ApplyDieColor((CheckerColor)e.NewValue);
+            changedDie.ApplyDieColor((CheckerColor)eventArgs.NewValue);
         }
 
         private void SetupDotGrid()

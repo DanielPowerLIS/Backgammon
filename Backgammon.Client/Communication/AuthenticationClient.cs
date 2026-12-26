@@ -10,7 +10,7 @@ namespace Backgammon.Client.Communication
         private static readonly string EndpointConfigurationName =
             "NetTcpBinding_IAuthenticationService";
 
-        public async Task<VerificationRequest> SignInAsync(Credentials playerCredentials)
+        public async Task<Verification> SignInAsync(Credentials playerCredentials)
         {
             var serviceClient = new AuthenticationServiceClient(EndpointConfigurationName);
 
@@ -18,11 +18,11 @@ namespace Backgammon.Client.Communication
 
             try
             {
-                VerificationRequest request = await serviceClient.SignInAsync(playerCredentials);
+                Verification verification = await serviceClient.SignInAsync(playerCredentials);
 
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
 
-                return request;
+                return verification;
             }
             finally
             {
@@ -33,7 +33,7 @@ namespace Backgammon.Client.Communication
             }
         }
 
-        public async Task<PlayerSession> ConfirmVerificationAsync(string requestId, string code)
+        public async Task<PlayerSession> ConfirmVerificationAsync(string verificationId, string code)
         {
             var serviceClient =  new AuthenticationServiceClient(EndpointConfigurationName);
 
@@ -41,9 +41,9 @@ namespace Backgammon.Client.Communication
 
             try
             {
-                PlayerSession playerSession =  await serviceClient.ConfirmVerificationAsync(requestId, code);
+                PlayerSession playerSession =  await serviceClient.ConfirmVerificationAsync(verificationId, code);
 
-                await ServiceChannelCloser.CloseAfterResponseAsync( communicationChannel);
+                await ServiceChannelCloser.CloseChannelAsync( communicationChannel);
 
                 return playerSession;
             }
@@ -56,17 +56,17 @@ namespace Backgammon.Client.Communication
             }
         }
 
-        public async Task<VerificationRequest> ResendVerificationAsync(string requestId)
+        public async Task<Verification> ResendVerificationAsync(string verificationId)
         {
             var serviceClient = new AuthenticationServiceClient(EndpointConfigurationName);
             ICommunicationObject communicationChannel = serviceClient;
 
             try
             {
-                VerificationRequest request = await serviceClient.ResendVerificationAsync(requestId);
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                Verification verification = await serviceClient.ResendVerificationAsync(verificationId);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
 
-                return request;
+                return verification;
             }
             finally
             {
@@ -77,15 +77,15 @@ namespace Backgammon.Client.Communication
             }
         }
 
-        public async Task CancelVerificationAsync(string requestId)
+        public async Task CancelVerificationAsync(string verificationId)
         {
             var serviceClient = new AuthenticationServiceClient(EndpointConfigurationName);
             ICommunicationObject communicationChannel = serviceClient;
 
             try
             {
-                await serviceClient.CancelVerificationAsync(requestId);
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await serviceClient.CancelVerificationAsync(verificationId);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
             }
             finally
             {
@@ -96,7 +96,7 @@ namespace Backgammon.Client.Communication
             }
         }
 
-        public async Task<VerificationRequest> RequestPasswordChangeAsync(
+        public async Task<Verification> RequestPasswordChangeAsync(
             string sessionId, string currentPassword, string newPassword)
         {
             var serviceClient = new AuthenticationServiceClient(EndpointConfigurationName);
@@ -105,12 +105,12 @@ namespace Backgammon.Client.Communication
 
             try
             {
-                VerificationRequest verificationRequest = await serviceClient.RequestPasswordChangeAsync(
+                Verification verification = await serviceClient.RequestPasswordChangeAsync(
                     sessionId, currentPassword, newPassword);
 
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
 
-                return verificationRequest;
+                return verification;
             }
             finally
             {
@@ -121,7 +121,7 @@ namespace Backgammon.Client.Communication
             }
         }
 
-        public async Task ConfirmPasswordChangeAsync(string sessionId, string requestId, string code)
+        public async Task ConfirmPasswordChangeAsync(string sessionId, string verificationId, string code)
         {
             var serviceClient = new AuthenticationServiceClient(EndpointConfigurationName);
 
@@ -129,9 +129,9 @@ namespace Backgammon.Client.Communication
 
             try
             {
-                await serviceClient.ConfirmPasswordChangeAsync(sessionId, requestId, code);
+                await serviceClient.ConfirmPasswordChangeAsync(sessionId, verificationId, code);
 
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
             }
             finally
             {
@@ -142,7 +142,7 @@ namespace Backgammon.Client.Communication
             }
         }
 
-        public async Task<VerificationRequest> ResendPasswordChangeVerificationAsync(string sessionId, string requestId)
+        public async Task<Verification> ResendPasswordChangeVerificationAsync(string sessionId, string verificationId)
         {
             var serviceClient = new AuthenticationServiceClient(EndpointConfigurationName);
 
@@ -150,12 +150,12 @@ namespace Backgammon.Client.Communication
 
             try
             {
-                VerificationRequest verificationRequest =
-                    await serviceClient.ResendPasswordChangeVerificationAsync(sessionId, requestId);
+                Verification verification =
+                    await serviceClient.ResendPasswordChangeVerificationAsync(sessionId, verificationId);
 
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
 
-                return verificationRequest;
+                return verification;
             }
             finally
             {
@@ -166,7 +166,7 @@ namespace Backgammon.Client.Communication
             }
         }
 
-        public async Task CancelPasswordChangeVerificationAsync(string sessionId, string requestId)
+        public async Task CancelPasswordChangeVerificationAsync(string sessionId, string verificationId)
         {
             var serviceClient = new AuthenticationServiceClient(EndpointConfigurationName);
 
@@ -174,9 +174,9 @@ namespace Backgammon.Client.Communication
 
             try
             {
-                await serviceClient.CancelPasswordChangeVerificationAsync(sessionId, requestId);
+                await serviceClient.CancelPasswordChangeVerificationAsync(sessionId, verificationId);
 
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
             }
             finally
             {

@@ -7,6 +7,8 @@ using Backgammon.Client.Communication;
 using Backgammon.Client.Controllers.Data;
 using Backgammon.Client.Controllers.Session;
 
+using AuthenticationVerification = Backgammon.Client.AuthenticationReference.Verification;
+
 namespace Backgammon.Client.Controllers.PasswordChange
 {
     internal class PasswordChangeController
@@ -15,21 +17,21 @@ namespace Backgammon.Client.Controllers.PasswordChange
 
         private readonly AuthenticationClient _authenticationClient;
 
-        public string RequestId { get; private set; }
+        public string VerificationId { get; private set; }
 
         public PasswordChangeController()
         {
             _authenticationClient = new AuthenticationClient();
-            RequestId = string.Empty;
+            VerificationId = string.Empty;
         }
 
         public async Task<InputValidationResult> RequestPasswordChangeAsync(
-            string currentPassword, string newPassword, string confirmPassword)
+            string currentPassword, string newPassword, string passwordConfirmation)
         {
-            RequestId = string.Empty;
+            VerificationId = string.Empty;
 
             InputValidationResult validationResult = ValidatePasswords(
-                currentPassword, newPassword, confirmPassword);
+                currentPassword, newPassword, passwordConfirmation);
 
             if (!validationResult.IsValid)
             {
@@ -38,19 +40,19 @@ namespace Backgammon.Client.Controllers.PasswordChange
 
             PlayerSession playerSession = PlayerSessionContext.GetSession();
 
-            VerificationRequest verificationRequest = await _authenticationClient.RequestPasswordChangeAsync(
+            AuthenticationVerification verification = await _authenticationClient.RequestPasswordChangeAsync(
                 playerSession.SessionId, currentPassword, newPassword);
 
-            RequestId = verificationRequest.RequestId;
+            VerificationId = verification.VerificationId;
 
             return validationResult;
         }
 
         public InputValidationResult ValidatePasswords(
-            string currentPassword, string newPassword, string confirmPassword)
+            string currentPassword, string newPassword, string passwordConfirmation)
         {
             InputValidationResult validationResult = ValidateRequiredFields(
-                currentPassword, newPassword, confirmPassword);
+                currentPassword, newPassword, passwordConfirmation);
 
             if (!validationResult.IsValid)
             {
@@ -65,9 +67,9 @@ namespace Backgammon.Client.Controllers.PasswordChange
             {
                 validationResult = CreateValidationError(ErrorCodes.InvalidPassword, nameof(newPassword));
             }
-            else if (!string.Equals(newPassword, confirmPassword, StringComparison.Ordinal))
+            else if (!string.Equals(newPassword, passwordConfirmation, StringComparison.Ordinal))
             {
-                validationResult = CreateValidationError(ErrorCodes.PasswordMismatch, nameof(confirmPassword));
+                validationResult = CreateValidationError(ErrorCodes.PasswordMismatch, nameof(passwordConfirmation));
             }
             else if (string.Equals(currentPassword, newPassword, StringComparison.Ordinal))
             {
@@ -78,7 +80,7 @@ namespace Backgammon.Client.Controllers.PasswordChange
         }
 
         private InputValidationResult ValidateRequiredFields(
-            string currentPassword, string newPassword, string confirmPassword)
+            string currentPassword, string newPassword, string passwordConfirmation)
         {
             var validationResult = new InputValidationResult
             {
@@ -95,10 +97,10 @@ namespace Backgammon.Client.Controllers.PasswordChange
                 validationResult = CreateValidationError(
                     ErrorCodes.RequiredFields, nameof(newPassword));
             }
-            else if (string.IsNullOrWhiteSpace(confirmPassword))
+            else if (string.IsNullOrWhiteSpace(passwordConfirmation))
             {
                 validationResult = CreateValidationError(
-                    ErrorCodes.RequiredFields, nameof(confirmPassword));
+                    ErrorCodes.RequiredFields, nameof(passwordConfirmation));
             }
 
             return validationResult;

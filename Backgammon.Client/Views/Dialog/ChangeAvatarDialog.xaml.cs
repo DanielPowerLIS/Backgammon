@@ -34,7 +34,7 @@ namespace Backgammon.Client.Views.Dialog
             return ShowDialog() == true;
         }
 
-        private void OnConfirmClick(object sender, RoutedEventArgs e)
+        private void OnConfirmClick(object sender, RoutedEventArgs eventArgs)
         {
             DialogResult = true;
         }

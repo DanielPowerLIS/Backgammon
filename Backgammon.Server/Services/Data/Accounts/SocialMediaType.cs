@@ -6,7 +6,7 @@ namespace Backgammon.Server.Services.Data.Accounts
     public class SocialMediaType
     {
         [DataMember]
-        public int IdType { get; set; }
+        public int SocialMediaTypeId { get; set; }
 
         [DataMember]
         public string Type { get; set; }

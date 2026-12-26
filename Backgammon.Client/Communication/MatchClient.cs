@@ -20,7 +20,7 @@ namespace Backgammon.Client.Communication
             {
                 MatchSession matchSession = await serviceClient.FindActiveMatchAsync(sessionId);
 
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationObject);
+                await ServiceChannelCloser.CloseChannelAsync(communicationObject);
 
                 return matchSession;
             }
@@ -42,7 +42,7 @@ namespace Backgammon.Client.Communication
             {
                 MatchSession matchSession = await serviceClient.StartMatchAsync(sessionId, roomId);
 
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationObject);
+                await ServiceChannelCloser.CloseChannelAsync(communicationObject);
 
                 return matchSession;
             }
@@ -64,7 +64,7 @@ namespace Backgammon.Client.Communication
             {
                 MatchSession matchSession = await serviceClient.JoinMatchAsync(sessionId, roomId, matchId);
 
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationObject);
+                await ServiceChannelCloser.CloseChannelAsync(communicationObject);
 
                 return matchSession;
             }

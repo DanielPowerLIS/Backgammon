@@ -31,17 +31,17 @@ namespace Backgammon.Client.Views.Pages
             _passwordChangeController = new PasswordChangeController();
         }
 
-        private void OnCurrentPasswordChanged(object sender, RoutedEventArgs e)
+        private void OnCurrentPasswordChanged(object sender, RoutedEventArgs eventArgs)
         {
             UpdatePasswordPlaceholder((PasswordBox)sender, textBlockCurrentPasswordPlaceholder);
         }
 
-        private void OnNewPasswordChanged(object sender, RoutedEventArgs e)
+        private void OnNewPasswordChanged(object sender, RoutedEventArgs eventArgs)
         {
             UpdatePasswordPlaceholder((PasswordBox)sender, textBlockNewPasswordPlaceholder);
         }
 
-        private void OnConfirmPasswordChanged(object sender, RoutedEventArgs e)
+        private void OnConfirmPasswordChanged(object sender, RoutedEventArgs eventArgs)
         {
             UpdatePasswordPlaceholder((PasswordBox)sender, textBlockConfirmPasswordPlaceholder);
         }
@@ -60,7 +60,7 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private async void OnChangePasswordClick(object sender, RoutedEventArgs e)
+        private async void OnChangePasswordClick(object sender, RoutedEventArgs eventArgs)
         {
             IsEnabled = false;
 
@@ -74,7 +74,7 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private void OnBackClick(object sender, RoutedEventArgs e)
+        private void OnBackClick(object sender, RoutedEventArgs eventArgs)
         {
             ClearPasswordInputs();
             NavigationService.Navigate(new Settings());
@@ -102,7 +102,7 @@ namespace Backgammon.Client.Views.Pages
             ClearPasswordInputs();
 
             var verificationPage = new VerificationCode(
-                _passwordChangeController.RequestId, VerificationPurpose.PasswordChange);
+                _passwordChangeController.VerificationId, VerificationPurpose.PasswordChange);
 
             IsEnabled = true;
 

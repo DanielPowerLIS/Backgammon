@@ -10,15 +10,15 @@ namespace Backgammon.Server.Persistence.Repositories.InterfacesRepositories
 {
     internal interface IFriendRepository
     {
-        Task<List<Account>> GetFriendsAsync(int userId);
+        Task<List<Account>> GetFriendsAsync(int profileId);
 
         Task<int> GetFriendProfileIdAsync(int profileId, int friendAccountId);
 
         Task<List<FriendRequest>> GetIncomingRequestsAsync(int profileId);
 
-        Task AcceptFriendRequestAsync(int profileId, int requestId);
+        Task AcceptFriendRequestAsync(int profileId, int friendRequestId);
 
-        Task RejectFriendRequestAsync(int profileId, int requestId);
+        Task RejectFriendRequestAsync(int profileId, int friendRequestId);
 
         Task SendFriendRequestAsync(int profileId, string identifier, bool byEmail);
 

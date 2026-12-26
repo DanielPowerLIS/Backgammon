@@ -32,12 +32,12 @@ namespace Backgammon.Client.Views.Pages
             Loaded += OnPageLoaded;
         }
 
-        private void OnPlayClick(object sender, RoutedEventArgs e)
+        private void OnPlayClick(object sender, RoutedEventArgs eventArgs)
         {
             NavigationService.Navigate(new Preinitiation());
         }
 
-        private void OnContinueMatchClick(object sender, RoutedEventArgs e)
+        private void OnContinueMatchClick(object sender, RoutedEventArgs eventArgs)
         {
             MatchSession activeMatch = _activeMatch;
 
@@ -47,27 +47,27 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private void OnLeaderboardClick(object sender, RoutedEventArgs e)
+        private void OnLeaderboardClick(object sender, RoutedEventArgs eventArgs)
         {
             NavigationService.Navigate(new Leaderboard());
         }
 
-        private void OnProfileClick(object sender, RoutedEventArgs e)
+        private void OnProfileClick(object sender, RoutedEventArgs eventArgs)
         {
             NavigationService.Navigate(new PlayerProfile());
         }
 
-        private void OnFriendsClick(object sender, RoutedEventArgs e)
+        private void OnFriendsClick(object sender, RoutedEventArgs eventArgs)
         {
             NavigationService.Navigate(new Friends());
         }
 
-        private void OnSettingsClick(object sender, RoutedEventArgs e)
+        private void OnSettingsClick(object sender, RoutedEventArgs eventArgs)
         {
             NavigationService.Navigate(new Settings());
         }
 
-        private async void OnSignOutClick(object sender, RoutedEventArgs e)
+        private async void OnSignOutClick(object sender, RoutedEventArgs eventArgs)
         {
             IsEnabled = false;
 
@@ -96,7 +96,7 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private void OnRulesClick(object sender, RoutedEventArgs e)
+        private void OnRulesClick(object sender, RoutedEventArgs eventArgs)
         {
             NavigationService.Navigate(new Rules());
         }
@@ -129,7 +129,7 @@ namespace Backgammon.Client.Views.Pages
             connectionDialog.ShowOver(Window.GetWindow(this));
         }
 
-        private async void OnPageLoaded(object sender, RoutedEventArgs e)
+        private async void OnPageLoaded(object sender, RoutedEventArgs eventArgs)
         {
             if (DesignerProperties.GetIsInDesignMode(this))
             {

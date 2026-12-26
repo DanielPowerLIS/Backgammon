@@ -12,7 +12,7 @@ namespace Backgammon.Server.Services.Manager
 {
     internal class VerificationManager
     {
-        private static readonly TimeSpan RequestLifetime = TimeSpan.FromMinutes(5);
+        private static readonly TimeSpan VerificationLifetime = TimeSpan.FromMinutes(5);
 
         private static readonly TimeSpan ResendInterval = TimeSpan.FromSeconds(30);
 
@@ -21,14 +21,14 @@ namespace Backgammon.Server.Services.Manager
         private static readonly IApplicationLogger ApplicationLogger = 
             new Log4NetApplicationLogger(typeof(VerificationManager));
 
-        private static readonly ConcurrentDictionary<string, VerificationRequest> PendingRequests = 
-            new ConcurrentDictionary<string, VerificationRequest>();
+        private static readonly ConcurrentDictionary<string, Verification> PendingVerifications =
+            new ConcurrentDictionary<string, Verification>();
 
-        private static readonly ConcurrentDictionary<int, VerificationAccountState> AccountStates =
-            new ConcurrentDictionary<int, VerificationAccountState>();
+        private static readonly ConcurrentDictionary<int, VerificationState> AccountStates =
+            new ConcurrentDictionary<int, VerificationState>();
 
-        private static readonly ConcurrentDictionary<string, VerificationAccountState> RegistrationStates =
-             new ConcurrentDictionary<string, VerificationAccountState>(StringComparer.OrdinalIgnoreCase);
+        private static readonly ConcurrentDictionary<string, VerificationState> RegistrationStates =
+             new ConcurrentDictionary<string, VerificationState>(StringComparer.OrdinalIgnoreCase);
 
         private readonly HashService _hashService;
 
@@ -37,89 +37,89 @@ namespace Backgammon.Server.Services.Manager
             _hashService = new HashService();
         }
 
-        public int VerifyRequest(string requestId, string code)
+        public int VerifySignIn(string verificationId, string code)
         {
-            VerificationRequest request = GetSavedRequest(requestId);
-            VerificationAccountState accountState = GetRequestState(request);
+            Verification verification = GetSavedVerification(verificationId);
+            VerificationState accountState = GetVerificationState(verification);
 
-            lock (accountState.Gate)
+            lock (accountState.Queue)
             {
-                VerificationRequest currentRequest = GetSavedRequest(requestId);
-                ValidateCurrentRequest(accountState, currentRequest);
-                ValidateRequestPurpose(currentRequest, VerificationPurpose.SignIn);
-                ValidateCode(currentRequest, code);
+                Verification currentVerification = GetSavedVerification(verificationId);
+                ValidateCurrentVerification(accountState, currentVerification);
+                ValidateVerificationPurpose(currentVerification, VerificationPurpose.SignIn);
+                ValidateCode(currentVerification, code);
 
-                CompleteVerification(currentRequest, accountState);
+                CompleteVerification(currentVerification, accountState);
 
-                return currentRequest.AccountId;
+                return currentVerification.AccountId;
             }
         }
 
-        public VerificationRequest GetRequestForResend(string requestId)
+        public Verification GetVerificationForResend(string verificationId)
         {
-            VerificationRequest verificationRequest = GetRequestForOperation(
-                requestId, VerificationPurpose.SignIn, string.Empty);
+            Verification verification = GetVerificationForOperation(
+                verificationId, VerificationPurpose.SignIn, string.Empty);
 
-            return verificationRequest;
+            return verification;
         }
 
-        public VerificationRequest GetPasswordChangeRequestForResend(
-            string requestId, string sessionId)
+        public Verification GetPasswordChangeVerificationForResend(
+            string verificationId, string sessionId)
         {
-            VerificationRequest verificationRequest = GetRequestForOperation(
-                requestId, VerificationPurpose.PasswordChange, sessionId);
+            Verification verification = GetVerificationForOperation(
+                verificationId, VerificationPurpose.PasswordChange, sessionId);
 
-            return verificationRequest;
+            return verification;
         }
 
-        public VerificationRequest GetRegistrationRequestForResend(string requestId)
+        public Verification GetRegistrationVerificationForResend(string verificationId)
         {
-            VerificationRequest verificationRequest = GetRequestForOperation(
-                requestId, VerificationPurpose.Registration, string.Empty);
+            Verification verification = GetVerificationForOperation(
+                verificationId, VerificationPurpose.Registration, string.Empty);
 
-            return verificationRequest;
+            return verification;
         }
 
-        public VerificationRequest PrepareReplacement(string requestId, string code)
+        public Verification PrepareReplacement(string verificationId, string code)
         {
-            VerificationRequest currentRequest = GetSavedRequest(requestId);
-            VerificationAccountState accountState = GetRequestState(currentRequest);
+            Verification currentVerification = GetSavedVerification(verificationId);
+            VerificationState accountState = GetVerificationState(currentVerification);
 
-            lock (accountState.Gate)
+            lock (accountState.Queue)
             {
-                currentRequest = GetSavedRequest(requestId);
-                ValidateCurrentRequest(accountState, currentRequest);
+                currentVerification = GetSavedVerification(verificationId);
+                ValidateCurrentVerification(accountState, currentVerification);
                 ValidateResendInterval(accountState);
 
-                VerificationRequest replacementRequest = BuildRequest(
-                    currentRequest.AccountId, code);
+                Verification replacementVerification = BuildVerification(
+                    currentVerification.AccountId, code);
 
-                CopyRequestContext(currentRequest, replacementRequest);
-                SaveRequest(replacementRequest);
+                CopyVerificationContext(currentVerification, replacementVerification);
+                SaveVerification(replacementVerification);
 
-                accountState.ReplacementRequestId = replacementRequest.RequestId;
+                accountState.ReplacementVerificationId = replacementVerification.VerificationId;
 
-                VerificationRequest requestCopy = CopyRequest(replacementRequest);
+                Verification verificationCopy = CopyVerification(replacementVerification);
 
-                return requestCopy;
+                return verificationCopy;
             }
         }
 
-        public VerificationRequest ActivateReplacement(
-            string previousRequestId, string replacementRequestId)
+        public Verification ActivateReplacement(
+            string previousVerificationId, string replacementVerificationId)
         {
-            VerificationRequest previousRequest = GetSavedRequest(previousRequestId);
-            VerificationAccountState accountState = GetRequestState(previousRequest);
+            Verification previousVerification = GetSavedVerification(previousVerificationId);
+            VerificationState accountState = GetVerificationState(previousVerification);
 
-            lock (accountState.Gate)
+            lock (accountState.Queue)
             {
-                previousRequest = GetSavedRequest(previousRequestId);
-                ValidateCurrentRequest(accountState, previousRequest);
+                previousVerification = GetSavedVerification(previousVerificationId);
+                ValidateCurrentVerification(accountState, previousVerification);
 
-                VerificationRequest replacementRequest = GetSavedRequest(replacementRequestId);
+                Verification replacementVerification = GetSavedVerification(replacementVerificationId);
 
-                if (replacementRequest.AccountId != previousRequest.AccountId ||
-                    accountState.ReplacementRequestId != replacementRequestId)
+                if (replacementVerification.AccountId != previousVerification.AccountId ||
+                    accountState.ReplacementVerificationId != replacementVerificationId)
                 {
                     ApplicationLogger.LogWarning(
                         "Verification replacement was rejected because it does not match the current request. Code: {0}",
@@ -128,119 +128,119 @@ namespace Backgammon.Server.Services.Manager
                     throw CreateVerificationFault(ErrorCodes.RequestNotFound);
                 }
 
-                ValidateRequestAccess(
-                    replacementRequest, previousRequest.Purpose, previousRequest.SessionId);
+                ValidateVerificationAccess(
+                    replacementVerification, previousVerification.Purpose, previousVerification.SessionId);
 
-                RemoveRequest(previousRequestId);
+                RemoveVerification(previousVerificationId);
 
-                accountState.CurrentRequestId = replacementRequestId;
-                accountState.ReplacementRequestId = string.Empty;
+                accountState.CurrentVerificationId = replacementVerificationId;
+                accountState.ReplacementVerificationId = string.Empty;
                 accountState.LastEmailSentUtc = DateTime.UtcNow;
 
-                VerificationRequest requestCopy = CopyRequest(replacementRequest);
+                Verification verificationCopy = CopyVerification(replacementVerification);
 
-                return requestCopy;
+                return verificationCopy;
             }
         }
 
-        public void DiscardRequest(string requestId)
+        public void DiscardVerification(string verificationId)
         {
-            if (string.IsNullOrWhiteSpace(requestId))
+            if (string.IsNullOrWhiteSpace(verificationId))
             {
                 return;
             }
 
-            VerificationRequest request;
+            Verification verification;
 
-            if (!PendingRequests.TryGetValue(requestId, out request))
+            if (!PendingVerifications.TryGetValue(verificationId, out verification))
             {
                 return;
             }
 
-            VerificationAccountState requestState = GetRequestState(request);
+            VerificationState verificationState = GetVerificationState(verification);
 
-            lock (requestState.Gate)
+            lock (verificationState.Queue)
             {
-                RemoveRequest(requestId);
+                RemoveVerification(verificationId);
 
-                if (requestState.CurrentRequestId == requestId)
+                if (verificationState.CurrentVerificationId == verificationId)
                 {
-                    requestState.CurrentRequestId = string.Empty;
+                    verificationState.CurrentVerificationId = string.Empty;
                 }
 
-                if (requestState.ReplacementRequestId == requestId)
+                if (verificationState.ReplacementVerificationId == verificationId)
                 {
-                    requestState.ReplacementRequestId = string.Empty;
+                    verificationState.ReplacementVerificationId = string.Empty;
                 }
             }
         }
 
-        public void CancelRequest(string requestId)
+        public void CancelVerification(string verificationId)
         {
-            CancelRequest(requestId, VerificationPurpose.SignIn, string.Empty);
+            CancelVerification(verificationId, VerificationPurpose.SignIn, string.Empty);
         }
 
-        public void CancelPasswordChangeRequest(string requestId, string sessionId)
+        public void CancelPasswordChangeVerification(string verificationId, string sessionId)
         {
-            CancelRequest(requestId, VerificationPurpose.PasswordChange, sessionId);
+            CancelVerification(verificationId, VerificationPurpose.PasswordChange, sessionId);
         }
 
-        public void CancelRegistrationRequest(string requestId)
+        public void CancelRegistrationVerification(string verificationId)
         {
-            CancelRequest(requestId, VerificationPurpose.Registration, string.Empty);
+            CancelVerification(verificationId, VerificationPurpose.Registration, string.Empty);
         }
 
-        public VerificationRequest CreateRequest(int accountId, string code)
+        public Verification CreateVerification(int accountId, string code)
         {
             if (accountId <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(accountId));
             }
 
-            VerificationAccountState accountState = GetAccountState(accountId);
-            VerificationRequest requestCopy;
+            VerificationState accountState = GetAccountState(accountId);
+            Verification verificationCopy;
 
-            lock (accountState.Gate)
+            lock (accountState.Queue)
             {
-                VerificationRequest request = BuildRequest(accountId, code);
-                SaveRequest(request);
-                RemovePreviousRequest(accountState);
-                accountState.CurrentRequestId = request.RequestId;
+                Verification verification = BuildVerification(accountId, code);
+                SaveVerification(verification);
+                RemovePreviousVerification(accountState);
+                accountState.CurrentVerificationId = verification.VerificationId;
                 accountState.LastEmailSentUtc = DateTime.UtcNow;
-                requestCopy = CopyRequest(request);
+                verificationCopy = CopyVerification(verification);
             }
 
-            return requestCopy;
+            return verificationCopy;
         }
 
-        public VerificationRequest CreatePasswordChangeRequest(
-            VerificationRequest passwordChangeRequest, string verificationCode)
+        public Verification CreatePasswordChangeVerification(
+            Verification verification, string verificationCode)
         {
-            ValidatePasswordChangeContext(passwordChangeRequest);
+            ValidatePasswordChangeContext(verification);
 
-            VerificationAccountState accountState = GetAccountState(passwordChangeRequest.AccountId);
+            VerificationState accountState = GetAccountState(verification.AccountId);
 
-            lock (accountState.Gate)
+            lock (accountState.Queue)
             {
-                VerificationRequest pendingRequest = BuildRequest(
-                    passwordChangeRequest.AccountId, verificationCode);
+                Verification pendingVerification = BuildVerification(
+                    verification.AccountId, verificationCode);
 
-                CopyRequestContext(passwordChangeRequest, pendingRequest);
-                pendingRequest.Purpose = VerificationPurpose.PasswordChange;
+                CopyVerificationContext(verification, pendingVerification);
+                pendingVerification.Purpose = VerificationPurpose.PasswordChange;
 
-                SaveRequest(pendingRequest);
-                RemovePreviousRequest(accountState);
+                SaveVerification(pendingVerification);
+                RemovePreviousVerification(accountState);
 
-                accountState.CurrentRequestId = pendingRequest.RequestId;
+                accountState.CurrentVerificationId = pendingVerification.VerificationId;
                 accountState.LastEmailSentUtc = DateTime.UtcNow;
 
-                VerificationRequest requestCopy = CopyRequest(pendingRequest);
+                Verification verificationCopy = CopyVerification(pendingVerification);
 
-                return requestCopy;
+                return verificationCopy;
             }
         }
 
-        public VerificationRequest CreateRegistrationRequest(
+        public Verification CreateRegistrationVerification(
             RegistrationContext registrationContext, string verificationCode)
         {
             ValidateRegistrationContext(registrationContext);
@@ -251,102 +251,102 @@ namespace Backgammon.Server.Services.Manager
                     "The verification code is required.", nameof(verificationCode));
             }
 
-            VerificationRequest pendingRequest = BuildRequest(0, verificationCode);
+            Verification pendingVerification = BuildVerification(0, verificationCode);
 
-            pendingRequest.Purpose = VerificationPurpose.Registration;
-            pendingRequest.RegistrationContext = CopyRegistrationContext(
+            pendingVerification.Purpose = VerificationPurpose.Registration;
+            pendingVerification.RegistrationContext = CopyRegistrationContext(
                 registrationContext);
 
-            VerificationAccountState registrationState = GetRequestState(pendingRequest);
-            VerificationRequest requestCopy;
+            VerificationState registrationState = GetVerificationState(pendingVerification);
+            Verification verificationCopy;
 
-            lock (registrationState.Gate)
+            lock (registrationState.Queue)
             {
                 ValidateResendInterval(registrationState);
 
-                SaveRequest(pendingRequest);
-                RemovePreviousRequest(registrationState);
+                SaveVerification(pendingVerification);
+                RemovePreviousVerification(registrationState);
 
-                registrationState.CurrentRequestId = pendingRequest.RequestId;
+                registrationState.CurrentVerificationId = pendingVerification.VerificationId;
                 registrationState.LastEmailSentUtc = DateTime.UtcNow;
 
-                requestCopy = CopyRequest(pendingRequest);
+                verificationCopy = CopyVerification(pendingVerification);
             }
 
-            return requestCopy;
+            return verificationCopy;
         }
 
-        public VerificationRequest VerifyPasswordChangeRequest(
-            string requestId, string code, string sessionId)
+        public Verification VerifyPasswordChange(
+            string verificationId, string code, string sessionId)
         {
-            VerificationRequest request = GetSavedRequest(requestId);
-            VerificationAccountState accountState = GetRequestState(request);
+            Verification verification = GetSavedVerification(verificationId);
+            VerificationState accountState = GetVerificationState(verification);
 
-            lock (accountState.Gate)
+            lock (accountState.Queue)
             {
-                VerificationRequest currentRequest = GetSavedRequest(requestId);
-                ValidateCurrentRequest(accountState, currentRequest);
-                ValidateRequestPurpose(currentRequest, VerificationPurpose.PasswordChange);
-                ValidateRequestSession(currentRequest, sessionId);
-                ValidateCode(currentRequest, code);
+                Verification currentVerification = GetSavedVerification(verificationId);
+                ValidateCurrentVerification(accountState, currentVerification);
+                ValidateVerificationPurpose(currentVerification, VerificationPurpose.PasswordChange);
+                ValidateVerificationSession(currentVerification, sessionId);
+                ValidateCode(currentVerification, code);
 
-                VerificationRequest verifiedRequest = CopyRequest(currentRequest);
-                CompleteVerification(currentRequest, accountState);
+                Verification verifiedVerification = CopyVerification(currentVerification);
+                CompleteVerification(currentVerification, accountState);
 
-                return verifiedRequest;
+                return verifiedVerification;
             }
         }
 
-        public RegistrationContext VerifyRegistrationRequest(string requestId, string code)
+        public RegistrationContext VerifyRegistration(string verificationId, string code)
         {
-            VerificationRequest request = GetSavedRequest(requestId);
-            VerificationAccountState registrationState = GetRequestState(request);
+            Verification verification = GetSavedVerification(verificationId);
+            VerificationState registrationState = GetVerificationState(verification);
             RegistrationContext verifiedContext;
 
-            lock (registrationState.Gate)
+            lock (registrationState.Queue)
             {
-                VerificationRequest currentRequest = GetSavedRequest(requestId);
+                Verification currentVerification = GetSavedVerification(verificationId);
 
-                ValidateCurrentRequest(registrationState, currentRequest);
-                ValidateRequestPurpose(currentRequest, VerificationPurpose.Registration);
-                ValidateCode(currentRequest, code);
+                ValidateCurrentVerification(registrationState, currentVerification);
+                ValidateVerificationPurpose(currentVerification, VerificationPurpose.Registration);
+                ValidateCode(currentVerification, code);
 
                 verifiedContext = CopyRegistrationContext(
-                    currentRequest.RegistrationContext);
+                    currentVerification.RegistrationContext);
 
-                CompleteVerification(currentRequest, registrationState);
+                CompleteVerification(currentVerification, registrationState);
             }
 
             return verifiedContext;
         }
 
-        private void CancelRequest(
-            string requestId, VerificationPurpose expectedPurpose, string sessionId)
+        private void CancelVerification(
+            string verificationId, VerificationPurpose expectedPurpose, string sessionId)
         {
-            VerificationRequest request = GetSavedRequest(requestId);
-            VerificationAccountState accountState = GetRequestState(request);
+            Verification verification = GetSavedVerification(verificationId);
+            VerificationState accountState = GetVerificationState(verification);
 
-            lock (accountState.Gate)
+            lock (accountState.Queue)
             {
-                VerificationRequest currentRequest = GetSavedRequest(requestId);
-                ValidateCurrentRequest(accountState, currentRequest);
-                ValidateRequestAccess(currentRequest, expectedPurpose, sessionId);
+                Verification currentVerification = GetSavedVerification(verificationId);
+                ValidateCurrentVerification(accountState, currentVerification);
+                ValidateVerificationAccess(currentVerification, expectedPurpose, sessionId);
 
-                RemoveRequest(currentRequest.RequestId);
-                accountState.CurrentRequestId = null;
+                RemoveVerification(currentVerification.VerificationId);
+                accountState.CurrentVerificationId = null;
             }
         }
 
-        private void ValidateExpiration(VerificationRequest request)
+        private void ValidateExpiration(Verification verification)
         {
-            if (request.ExpiresAtUtc <= DateTime.UtcNow)
+            if (verification.ExpiresAtUtc <= DateTime.UtcNow)
             {
-                RemoveRequest(request.RequestId);
-                VerificationAccountState accountState = GetRequestState(request);
+                RemoveVerification(verification.VerificationId);
+                VerificationState accountState = GetVerificationState(verification);
 
-                if (accountState.CurrentRequestId == request.RequestId)
+                if (accountState.CurrentVerificationId == verification.VerificationId)
                 {
-                    accountState.CurrentRequestId = null;
+                    accountState.CurrentVerificationId = null;
                 }
 
                 ApplicationLogger.LogWarning("The verification request was rejected because it has expired.");
@@ -355,35 +355,35 @@ namespace Backgammon.Server.Services.Manager
             }
         }
 
-        private void ValidateCode(VerificationRequest request, string code)
+        private void ValidateCode(Verification verification, string code)
         {
             bool codeMatches = false;
 
             if (code != null)
             {
-                codeMatches = _hashService.VerifyHash(code, request.CodeHash);
+                codeMatches = _hashService.VerifyHash(code, verification.CodeHash);
             }
 
             if (!codeMatches)
             {
-                RejectCode(request);
+                RejectCode(verification);
             }
         }
 
-        private void RejectCode(VerificationRequest request)
+        private void RejectCode(Verification verification)
         {
-            request.RemainingAttempts--;
+            verification.RemainingAttempts--;
 
             string errorCode = ErrorCodes.InvalidCode;
 
-            if (request.RemainingAttempts <= 0)
+            if (verification.RemainingAttempts <= 0)
             {
-                RemoveRequest(request.RequestId);
-                VerificationAccountState accountState = GetRequestState(request);
+                RemoveVerification(verification.VerificationId);
+                VerificationState accountState = GetVerificationState(verification);
 
-                if (accountState.CurrentRequestId == request.RequestId)
+                if (accountState.CurrentVerificationId == verification.VerificationId)
                 {
-                    accountState.CurrentRequestId = null;
+                    accountState.CurrentVerificationId = null;
                 }
 
                 errorCode = ErrorCodes.AttemptsExhausted;
@@ -391,36 +391,36 @@ namespace Backgammon.Server.Services.Manager
 
             ApplicationLogger.LogWarning(
                 "The verification code was rejected. Code: {0}. Remaining attempts: {1}",
-                errorCode, request.RemainingAttempts);
+                errorCode, verification.RemainingAttempts);
 
             throw CreateVerificationFault(errorCode);
         }
 
-        private bool RemoveRequest(string requestId)
+        private bool RemoveVerification(string verificationId)
         {
-            IDictionary<string, VerificationRequest> requests = PendingRequests;
+            IDictionary<string, Verification> verifications = PendingVerifications;
 
-            bool requestRemoved = requests.Remove(requestId);
+            bool verificationRemoved = verifications.Remove(verificationId);
 
-            return requestRemoved;
+            return verificationRemoved;
         }
 
-        private static VerificationAccountState GetAccountState(int accountId)
+        private static VerificationState GetAccountState(int accountId)
         {
-            VerificationAccountState accountState = AccountStates.GetOrAdd(
+            VerificationState accountState = AccountStates.GetOrAdd(
                 accountId,
-                new VerificationAccountState());
+                new VerificationState());
 
             return accountState;
         }
 
-        private VerificationAccountState GetRequestState(VerificationRequest request)
+        private VerificationState GetVerificationState(Verification verification)
         {
-            VerificationAccountState requestState;
+            VerificationState verificationState;
 
-            if (request.Purpose == VerificationPurpose.Registration)
+            if (verification.Purpose == VerificationPurpose.Registration)
             {
-                RegistrationContext registrationContext = request.RegistrationContext;
+                RegistrationContext registrationContext = verification.RegistrationContext;
 
                 if (registrationContext == null || string.IsNullOrWhiteSpace(registrationContext.Email))
                 {
@@ -435,22 +435,22 @@ namespace Backgammon.Server.Services.Manager
 
                 string emailAddress = registrationContext.Email.Trim();
 
-                requestState = RegistrationStates.GetOrAdd(
-                    emailAddress, new VerificationAccountState());
+                verificationState = RegistrationStates.GetOrAdd(
+                    emailAddress, new VerificationState());
             }
             else
             {
-                requestState = GetAccountState(request.AccountId);
+                verificationState = GetAccountState(verification.AccountId);
             }
 
-            return requestState;
+            return verificationState;
         }
 
-        private void ValidateCurrentRequest(
-            VerificationAccountState accountState,
-            VerificationRequest request)
+        private void ValidateCurrentVerification(
+            VerificationState accountState,
+            Verification verification)
         {
-            if (accountState.CurrentRequestId != request.RequestId)
+            if (accountState.CurrentVerificationId != verification.VerificationId)
             {
                 ApplicationLogger.LogWarning(
                     "The verification request was rejected because it is no longer the current request. Code: {0}",
@@ -459,14 +459,14 @@ namespace Backgammon.Server.Services.Manager
                 throw CreateVerificationFault(ErrorCodes.RequestNotFound);
             }
 
-            ValidateExpiration(request);
+            ValidateExpiration(verification);
         }
 
-        private void ValidateResendInterval(VerificationAccountState accountState)
+        private void ValidateResendInterval(VerificationState accountState)
         {
             DateTime currentTimeUtc = DateTime.UtcNow;
             TimeSpan elapsedTime = currentTimeUtc - accountState.LastEmailSentUtc;
-            bool hasPendingReplacement = !string.IsNullOrEmpty(accountState.ReplacementRequestId);
+            bool hasPendingReplacement = !string.IsNullOrEmpty(accountState.ReplacementVerificationId);
 
             if (hasPendingReplacement || elapsedTime < ResendInterval)
             {
@@ -478,52 +478,52 @@ namespace Backgammon.Server.Services.Manager
             }
         }
 
-        private VerificationRequest CopyRequest(VerificationRequest request)
+        private Verification CopyVerification(Verification verification)
         {
-            var requestCopy = new VerificationRequest
+            var verificationCopy = new Verification
             {
-                RequestId = request.RequestId,
-                AccountId = request.AccountId
+                VerificationId = verification.VerificationId,
+                AccountId = verification.AccountId
             };
 
-            CopyRequestContext(request, requestCopy);
+            CopyVerificationContext(verification, verificationCopy);
 
-            return requestCopy;
+            return verificationCopy;
         }
 
-        private void SaveRequest(VerificationRequest request)
+        private void SaveVerification(Verification verification)
         {
-            bool requestStored = PendingRequests.TryAdd(request.RequestId, request);
+            bool verificationStored = PendingVerifications.TryAdd(verification.VerificationId, verification);
 
-            while (!requestStored)
+            while (!verificationStored)
             {
-                request.RequestId = Guid.NewGuid().ToString("N");
+                verification.VerificationId = Guid.NewGuid().ToString("N");
 
-                requestStored = PendingRequests.TryAdd(request.RequestId, request);
+                verificationStored = PendingVerifications.TryAdd(verification.VerificationId, verification);
             }
         }
 
-        private VerificationRequest BuildRequest(int accountId, string code)
+        private Verification BuildVerification(int accountId, string code)
         {
-            string requestId = Guid.NewGuid().ToString("N");
+            string verificationId = Guid.NewGuid().ToString("N");
             byte[] codeHash = _hashService.ComputeHash(code);
-            DateTime expiresAtUtc = DateTime.UtcNow.Add(RequestLifetime);
+            DateTime expiresAtUtc = DateTime.UtcNow.Add(VerificationLifetime);
 
-            var request = new VerificationRequest
+            var verification = new Verification
             {
-                RequestId = requestId,
+                VerificationId = verificationId,
                 AccountId = accountId,
                 CodeHash = codeHash,
                 ExpiresAtUtc = expiresAtUtc,
                 RemainingAttempts = MaximumAttempts
             };
 
-            return request;
+            return verification;
         }
 
-        private VerificationRequest GetSavedRequest(string requestId)
+        private Verification GetSavedVerification(string verificationId)
         {
-            if (string.IsNullOrWhiteSpace(requestId))
+            if (string.IsNullOrWhiteSpace(verificationId))
             {
                 ApplicationLogger.LogWarning(
                     "The verification request was rejected because its identifier is missing.");
@@ -533,16 +533,16 @@ namespace Backgammon.Server.Services.Manager
 
             try
             {
-                VerificationRequest request = PendingRequests[requestId];
+                Verification verification = PendingVerifications[verificationId];
 
-                if (request == null)
+                if (verification == null)
                 {
                     ApplicationLogger.LogWarning("The verification request is unavailable.");
 
                     throw CreateVerificationFault(ErrorCodes.RequestNotFound);
                 }
 
-                return request;
+                return verification;
             }
             catch (KeyNotFoundException)
             {
@@ -566,16 +566,16 @@ namespace Backgammon.Server.Services.Manager
             return faultException;
         }
 
-        private void CopyRequestContext(
-           VerificationRequest sourceRequest, VerificationRequest targetRequest)
+        private void CopyVerificationContext(
+           Verification sourceVerification, Verification targetVerification)
         {
-            targetRequest.Purpose = sourceRequest.Purpose;
-            targetRequest.SessionId = sourceRequest.SessionId;
-            targetRequest.ExpectedPasswordHash = sourceRequest.ExpectedPasswordHash;
-            targetRequest.NewPasswordHash = sourceRequest.NewPasswordHash;
+            targetVerification.Purpose = sourceVerification.Purpose;
+            targetVerification.SessionId = sourceVerification.SessionId;
+            targetVerification.ExpectedPasswordHash = sourceVerification.ExpectedPasswordHash;
+            targetVerification.NewPasswordHash = sourceVerification.NewPasswordHash;
 
-            targetRequest.RegistrationContext = CopyRegistrationContext(
-                sourceRequest.RegistrationContext);
+            targetVerification.RegistrationContext = CopyRegistrationContext(
+                sourceVerification.RegistrationContext);
         }
 
         private RegistrationContext CopyRegistrationContext(RegistrationContext sourceContext)
@@ -598,17 +598,17 @@ namespace Backgammon.Server.Services.Manager
             return contextCopy;
         }
 
-        private void ValidatePasswordChangeContext(VerificationRequest passwordChangeRequest)
+        private void ValidatePasswordChangeContext(Verification verification)
         {
-            if (passwordChangeRequest == null ||
-                passwordChangeRequest.AccountId <= 0 ||
-                string.IsNullOrWhiteSpace(passwordChangeRequest.SessionId) ||
-                string.IsNullOrWhiteSpace(passwordChangeRequest.ExpectedPasswordHash) ||
-                string.IsNullOrWhiteSpace(passwordChangeRequest.NewPasswordHash))
+            if (verification == null ||
+                verification.AccountId <= 0 ||
+                string.IsNullOrWhiteSpace(verification.SessionId) ||
+                string.IsNullOrWhiteSpace(verification.ExpectedPasswordHash) ||
+                string.IsNullOrWhiteSpace(verification.NewPasswordHash))
             {
                 throw new ArgumentException(
                     "The password change context is incomplete.",
-                    nameof(passwordChangeRequest));
+                    nameof(verification));
             }
         }
 
@@ -628,9 +628,9 @@ namespace Backgammon.Server.Services.Manager
             }
         }
 
-        private void ValidateRequestPurpose(VerificationRequest request, VerificationPurpose expectedPurpose)
+        private void ValidateVerificationPurpose(Verification verification, VerificationPurpose expectedPurpose)
         {
-            if (request.Purpose != expectedPurpose)
+            if (verification.Purpose != expectedPurpose)
             {
                 ApplicationLogger.LogWarning(
                     "The verification request purpose does not match the operation.");
@@ -639,10 +639,10 @@ namespace Backgammon.Server.Services.Manager
             }
         }
 
-        private void ValidateRequestSession(VerificationRequest request, string sessionId)
+        private void ValidateVerificationSession(Verification verification, string sessionId)
         {
             if (string.IsNullOrWhiteSpace(sessionId) ||
-                !string.Equals(request.SessionId, sessionId, StringComparison.Ordinal))
+                !string.Equals(verification.SessionId, sessionId, StringComparison.Ordinal))
             {
                 ApplicationLogger.LogWarning(
                     "The verification request does not belong to the supplied session.");
@@ -652,11 +652,11 @@ namespace Backgammon.Server.Services.Manager
         }
 
         private void CompleteVerification(
-            VerificationRequest verifiedRequest, VerificationAccountState accountState)
+            Verification verifiedVerification, VerificationState accountState)
         {
-            bool requestRemoved = RemoveRequest(verifiedRequest.RequestId);
+            bool verificationRemoved = RemoveVerification(verifiedVerification.VerificationId);
 
-            if (!requestRemoved)
+            if (!verificationRemoved)
             {
                 ApplicationLogger.LogWarning(
                     "Verification could not be completed because the request is no longer available.");
@@ -664,45 +664,45 @@ namespace Backgammon.Server.Services.Manager
                 throw CreateVerificationFault(ErrorCodes.RequestNotFound);
             }
 
-            accountState.CurrentRequestId = null;
+            accountState.CurrentVerificationId = null;
         }
 
-        private void ValidateRequestAccess(
-            VerificationRequest request, VerificationPurpose expectedPurpose, string sessionId)
+        private void ValidateVerificationAccess(
+            Verification verification, VerificationPurpose expectedPurpose, string sessionId)
         {
-            ValidateRequestPurpose(request, expectedPurpose);
+            ValidateVerificationPurpose(verification, expectedPurpose);
 
             if (expectedPurpose == VerificationPurpose.PasswordChange)
             {
-                ValidateRequestSession(request, sessionId);
+                ValidateVerificationSession(verification, sessionId);
             }
         }
 
-        private VerificationRequest GetRequestForOperation(
-            string requestId, VerificationPurpose expectedPurpose, string sessionId)
+        private Verification GetVerificationForOperation(
+            string verificationId, VerificationPurpose expectedPurpose, string sessionId)
         {
-            VerificationRequest request = GetSavedRequest(requestId);
-            VerificationAccountState accountState = GetRequestState(request);
+            Verification verification = GetSavedVerification(verificationId);
+            VerificationState accountState = GetVerificationState(verification);
 
-            lock (accountState.Gate)
+            lock (accountState.Queue)
             {
-                VerificationRequest currentRequest = GetSavedRequest(requestId);
-                ValidateCurrentRequest(accountState, currentRequest);
-                ValidateRequestAccess(currentRequest, expectedPurpose, sessionId);
+                Verification currentVerification = GetSavedVerification(verificationId);
+                ValidateCurrentVerification(accountState, currentVerification);
+                ValidateVerificationAccess(currentVerification, expectedPurpose, sessionId);
 
-                VerificationRequest requestCopy = CopyRequest(currentRequest);
+                Verification verificationCopy = CopyVerification(currentVerification);
 
-                return requestCopy;
+                return verificationCopy;
             }
         }
 
-        private void RemovePreviousRequest(VerificationAccountState accountState)
+        private void RemovePreviousVerification(VerificationState accountState)
         {
-            string previousRequestId = accountState.CurrentRequestId;
+            string previousVerificationId = accountState.CurrentVerificationId;
 
-            if (!string.IsNullOrWhiteSpace(previousRequestId))
+            if (!string.IsNullOrWhiteSpace(previousVerificationId))
             {
-                RemoveRequest(previousRequestId);
+                RemoveVerification(previousVerificationId);
             }
         }
     }

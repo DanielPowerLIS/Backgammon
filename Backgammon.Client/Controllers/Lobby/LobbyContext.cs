@@ -1,6 +1,6 @@
 ﻿using System;
 
-using CurrentLobby = Backgammon.Client.PreinitiationReference.Lobby;
+using PreinitiationLobby = Backgammon.Client.PreinitiationReference.Lobby;
 
 namespace Backgammon.Client.Controllers.Lobby
 {
@@ -9,15 +9,15 @@ namespace Backgammon.Client.Controllers.Lobby
         private static string _pendingRoomId = string.Empty;
         private static string _pendingMatchId = string.Empty;
 
-        private static readonly Entrance _queue = new Entrance();
+        private static PreinitiationLobby _currentLobby;
 
-        private static CurrentLobby _currentLobby;
+        public static Entrance Queue { get; } = new Entrance();
 
         public static event Action LobbyUpdated;
 
         public static event Action<bool> LobbyClosed;
 
-        public static void SaveLobby(CurrentLobby lobby)
+        public static void SaveLobby(PreinitiationLobby lobby)
         {
             if (lobby == null)
             {
@@ -29,7 +29,7 @@ namespace Backgammon.Client.Controllers.Lobby
             LobbyChanged();
         }
 
-        public static CurrentLobby GetLobby()
+        public static PreinitiationLobby GetLobby()
         {
             if (_currentLobby == null)
             {
@@ -51,7 +51,7 @@ namespace Backgammon.Client.Controllers.Lobby
 
         public static void RegisterMatchStarted(string roomId, string matchId)
         {
-            lock (_queue)
+            lock (Queue)
             {
                 _pendingRoomId = roomId;
                 _pendingMatchId = matchId;
@@ -62,7 +62,7 @@ namespace Backgammon.Client.Controllers.Lobby
 
         public static string ConsumePendingMatchId(string roomId)
         {
-            lock (_queue)
+            lock (Queue)
             {
                 bool sameRoom = string.Equals(_pendingRoomId, roomId, StringComparison.Ordinal);
 
@@ -84,7 +84,7 @@ namespace Backgammon.Client.Controllers.Lobby
 
         public static void ClearLobby()
         {
-            lock (_queue)
+            lock (Queue)
             {
                 _pendingRoomId = string.Empty;
                 _pendingMatchId = string.Empty;

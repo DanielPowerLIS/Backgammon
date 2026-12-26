@@ -61,16 +61,16 @@ namespace Backgammon.Server.Services.Implementations
             _verificationManager = new VerificationManager();
         }
 
-        public VerificationRequest RegisterAccount(Account accountInformation)
+        public Verification RegisterAccount(Account accountInformation)
         {
             ValidateAccountInformation(accountInformation);
 
             try
             {
-                VerificationRequest verificationRequest =
+                Verification verification =
                     CreateRegistrationVerification(accountInformation);
 
-                return verificationRequest;
+                return verification;
             }
             catch (EntityException entityException)
             {
@@ -95,12 +95,12 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
-        public void ConfirmRegistration(string requestId, string code)
+        public void ConfirmRegistration(string verificationId, string code)
         {
             try
             {
                 RegistrationContext registrationContext =
-                    _verificationManager.VerifyRegistrationRequest(requestId, code);
+                    _verificationManager.VerifyRegistration(verificationId, code);
 
                 RegisterValidatedAccount(registrationContext);
 
@@ -127,23 +127,23 @@ namespace Backgammon.Server.Services.Implementations
             {
                 throw CreateRegistrationConfirmationFault(cryptographicException);
             }
-            catch (AccountCodeUnvailableException accountCodeException)
+            catch (AccountCodeUnavailableException accountCodeException)
             {
                 throw CreateRegistrationConfirmationFault(accountCodeException);
             }
         }
 
-        public VerificationRequest ResendRegistrationVerification(string requestId)
+        public Verification ResendRegistrationVerification(string verificationId)
         {
             try
             {
-                VerificationRequest currentRequest =
-                    _verificationManager.GetRegistrationRequestForResend(requestId);
+                Verification currentVerification =
+                    _verificationManager.GetRegistrationVerificationForResend(verificationId);
 
-                VerificationRequest replacementRequest =
-                    SendRegistrationReplacement(currentRequest);
+                Verification replacementVerification =
+                    SendRegistrationReplacement(currentVerification);
 
-                return replacementRequest;
+                return replacementVerification;
             }
             catch (CryptographicException cryptographicException)
             {
@@ -154,43 +154,43 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
-        public void CancelRegistrationVerification(string requestId)
+        public void CancelRegistrationVerification(string verificationId)
         {
-            _verificationManager.CancelRegistrationRequest(requestId);
+            _verificationManager.CancelRegistrationVerification(verificationId);
 
             ApplicationLogger.LogInformation(
                 "Registration verification was cancelled.");
         }
 
-        private VerificationRequest SendRegistrationReplacement(
-            VerificationRequest currentRequest)
+        private Verification SendRegistrationReplacement(
+            Verification currentVerification)
         {
             string verificationCode = _codeGenerator.Generate(VerificationCodeLength);
 
-            VerificationRequest replacementRequest =
+            Verification replacementVerification =
                 _verificationManager.PrepareReplacement(
-                    currentRequest.RequestId, verificationCode);
+                    currentVerification.VerificationId, verificationCode);
 
             bool replacementActivated = false;
 
             try
             {
                 SendVerificationCode(
-                    currentRequest.RegistrationContext.Email, verificationCode);
+                    currentVerification.RegistrationContext.Email, verificationCode);
 
-                VerificationRequest activatedRequest =
+                Verification activatedVerification =
                     _verificationManager.ActivateReplacement(
-                        currentRequest.RequestId, replacementRequest.RequestId);
+                        currentVerification.VerificationId, replacementVerification.VerificationId);
 
                 replacementActivated = true;
 
-                return activatedRequest;
+                return activatedVerification;
             }
             finally
             {
                 if (!replacementActivated)
                 {
-                    _verificationManager.DiscardRequest(replacementRequest.RequestId);
+                    _verificationManager.DiscardVerification(replacementVerification.VerificationId);
                 }
             }
         }
@@ -528,7 +528,7 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
-        private VerificationRequest CreateRegistrationVerification(Account accountInformation)
+        private Verification CreateRegistrationVerification(Account accountInformation)
         {
             ValidateAvailability(accountInformation.Email, accountInformation.Username);
 
@@ -537,8 +537,8 @@ namespace Backgammon.Server.Services.Implementations
 
             string verificationCode = _codeGenerator.Generate(VerificationCodeLength);
 
-            VerificationRequest verificationRequest =
-                _verificationManager.CreateRegistrationRequest(
+            Verification verification =
+                _verificationManager.CreateRegistrationVerification(
                     registrationContext, verificationCode);
 
             bool verificationSent = false;
@@ -548,13 +548,13 @@ namespace Backgammon.Server.Services.Implementations
                 SendVerificationCode(registrationContext.Email, verificationCode);
                 verificationSent = true;
 
-                return verificationRequest;
+                return verification;
             }
             finally
             {
                 if (!verificationSent)
                 {
-                    _verificationManager.DiscardRequest(verificationRequest.RequestId);
+                    _verificationManager.DiscardVerification(verification.VerificationId);
                 }
             }
         }

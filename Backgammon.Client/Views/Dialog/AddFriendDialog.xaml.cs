@@ -33,17 +33,17 @@ namespace Backgammon.Client.Views.Dialog
             return ShowDialog() == true;
         }
 
-        private async void OnAddByEmailClick(object sender, RoutedEventArgs e)
+        private async void OnAddByEmailClick(object sender, RoutedEventArgs eventArgs)
         {
-            await SendRequestAsync(true);
+            await SendFriendRequestAsync(true);
         }
 
-        private async void OnAddByCodeClick(object sender, RoutedEventArgs e)
+        private async void OnAddByCodeClick(object sender, RoutedEventArgs eventArgs)
         {
-            await SendRequestAsync(false);
+            await SendFriendRequestAsync(false);
         }
 
-        private async Task SendRequestAsync(bool byEmail)
+        private async Task SendFriendRequestAsync(bool byEmail)
         {
             string identifier = textBoxSearchValue.Text.Trim();
 

@@ -12,9 +12,9 @@ namespace Backgammon.Server.Services.Data.Match
         public string RoomId { get; set; }
 
         [DataMember]
-        public int PlayerHostId { get; set; }
+        public int HostPlayerId { get; set; }
 
         [DataMember]
-        public int PlayerGuestId { get; set; }
+        public int GuestPlayerId { get; set; }
     }
 }

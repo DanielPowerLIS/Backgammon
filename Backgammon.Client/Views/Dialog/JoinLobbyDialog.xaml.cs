@@ -13,7 +13,7 @@ namespace Backgammon.Client.Views.Dialog
 
         public bool IsConfirmed { get; private set; }
 
-        private void OnJoinClick(object sender, RoutedEventArgs e)
+        private void OnJoinClick(object sender, RoutedEventArgs eventArgs)
         {
             RoomCode = textBoxRoomCode.Text;
             IsConfirmed = true;

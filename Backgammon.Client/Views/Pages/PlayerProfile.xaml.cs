@@ -55,7 +55,7 @@ namespace Backgammon.Client.Views.Pages
             SetReadOnlyMode();
         }
 
-        private async void OnPageLoaded(object sender, RoutedEventArgs e)
+        private async void OnPageLoaded(object sender, RoutedEventArgs eventArgs)
         {
             try
             {
@@ -209,7 +209,7 @@ namespace Backgammon.Client.Views.Pages
             await ManageSocialLinkAsync("TikTok", "https://www.tiktok.com/", buttonAddTikTok);
         }
 
-        private void OnAvatarClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private void OnAvatarClick(object sender, System.Windows.Input.MouseButtonEventArgs eventArgs)
         {
             if (_isOwnProfile && NavigationService != null)
             {
@@ -302,21 +302,21 @@ namespace Backgammon.Client.Views.Pages
 
                 var facebookLink = new SocialMediaLink
                 {
-                    IdSocialMedia = profileData.FacebookLinkId,
+                    SocialMediaLinkId = profileData.FacebookLinkId,
                     Url = profileData.FacebookLink
                 };
                 AssignSocialLink(textBlockFacebook, buttonAddFacebook, facebookLink);
 
                 var instagramLink = new SocialMediaLink
                 {
-                    IdSocialMedia = profileData.InstagramLinkId,
+                    SocialMediaLinkId = profileData.InstagramLinkId,
                     Url = profileData.InstagramLink
                 };
                 AssignSocialLink(textBlockInstagram, buttonAddInstagram, instagramLink);
 
                 var tikTokLink = new SocialMediaLink
                 {
-                    IdSocialMedia = profileData.TikTokLinkId,
+                    SocialMediaLinkId = profileData.TikTokLinkId,
                     Url = profileData.TikTokLink
                 };
                 AssignSocialLink(textBlockTikTok, buttonAddTikTok, tikTokLink);
@@ -636,7 +636,7 @@ namespace Backgammon.Client.Views.Pages
                     if (socialType != null && string.Equals(socialType.Type, networkName,
                             StringComparison.OrdinalIgnoreCase))
                     {
-                        typeId = socialType.IdType;
+                        typeId = socialType.SocialMediaTypeId;
                         break;
                     }
                 }
@@ -657,9 +657,9 @@ namespace Backgammon.Client.Views.Pages
             else
             {
                 linkText.Text = socialLink.Url;
-                linkButton.Tag = socialLink.IdSocialMedia;
+                linkButton.Tag = socialLink.SocialMediaLinkId;
                 linkButton.Content = Properties.Resources.Button_Remove;
-                linkButton.IsEnabled = socialLink.IdSocialMedia > 0;
+                linkButton.IsEnabled = socialLink.SocialMediaLinkId > 0;
             }
         }
 

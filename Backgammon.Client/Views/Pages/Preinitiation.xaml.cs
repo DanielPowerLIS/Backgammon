@@ -27,7 +27,7 @@ namespace Backgammon.Client.Views.Pages
             _preinitiationController = new PreinitiationController();
         }
 
-        private void OnCreateLobbyClick(object sender, RoutedEventArgs e)
+        private void OnCreateLobbyClick(object sender, RoutedEventArgs eventArgs)
         {
             try
             {
@@ -68,7 +68,7 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private async void OnJoinClick(object sender, RoutedEventArgs e)
+        private async void OnJoinClick(object sender, RoutedEventArgs eventArgs)
         {
             var joinLobbyDialog = new JoinLobbyDialog
             {
@@ -190,7 +190,7 @@ namespace Backgammon.Client.Views.Pages
             dialog.ShowDialog();
         }
 
-        private void OnBackClick(object sender, RoutedEventArgs e)
+        private void OnBackClick(object sender, RoutedEventArgs eventArgs)
         {
             if (NavigationService.CanGoBack) 
             { 

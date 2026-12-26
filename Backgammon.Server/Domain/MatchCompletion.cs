@@ -63,13 +63,13 @@ namespace Backgammon.Server.Domain
 
             int loserPlayerId;
 
-            if (winnerPlayerId == matchSession.PlayerHostId)
+            if (winnerPlayerId == matchSession.HostPlayerId)
             {
-                loserPlayerId = matchSession.PlayerGuestId;
+                loserPlayerId = matchSession.GuestPlayerId;
             }
-            else if (winnerPlayerId == matchSession.PlayerGuestId)
+            else if (winnerPlayerId == matchSession.GuestPlayerId)
             {
-                loserPlayerId = matchSession.PlayerHostId;
+                loserPlayerId = matchSession.HostPlayerId;
             }
             else
             {

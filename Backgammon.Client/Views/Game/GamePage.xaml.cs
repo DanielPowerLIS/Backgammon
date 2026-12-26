@@ -393,7 +393,7 @@ namespace Backgammon.Client.Views.Game
         private void ShowOpeningRollDialog(MatchPreparation preparation)
         {
             int playerId = PlayerSessionContext.GetSession().PlayerId;
-            bool isHost = CurrentMatch.PlayerHostId == playerId;
+            bool isHost = CurrentMatch.HostPlayerId == playerId;
 
             var diceDialog = new DiceRollDialog(isHost);
             _openingRollDialog = diceDialog;
@@ -485,11 +485,11 @@ namespace Backgammon.Client.Views.Game
 
             CheckerColor playerColor = CheckerColor.None;
 
-            if (matchState.Turn.CurrentPlayerId == CurrentMatch.PlayerHostId)
+            if (matchState.Turn.CurrentPlayerId == CurrentMatch.HostPlayerId)
             {
                 playerColor = CheckerColor.Blue;
             }
-            else if (matchState.Turn.CurrentPlayerId == CurrentMatch.PlayerGuestId)
+            else if (matchState.Turn.CurrentPlayerId == CurrentMatch.GuestPlayerId)
             {
                 playerColor = CheckerColor.Pink;
             }
@@ -679,7 +679,7 @@ namespace Backgammon.Client.Views.Game
 
             CheckerColor playerColor = CheckerColor.Pink;
 
-            if (matchState.Turn.CurrentPlayerId == CurrentMatch.PlayerHostId)
+            if (matchState.Turn.CurrentPlayerId == CurrentMatch.HostPlayerId)
             {
                 playerColor = CheckerColor.Blue;
             }
@@ -989,7 +989,7 @@ namespace Backgammon.Client.Views.Game
         {
             int playerId = PlayerSessionContext.GetSession().PlayerId;
 
-            bool isHost = CurrentMatch.PlayerHostId == playerId;
+            bool isHost = CurrentMatch.HostPlayerId == playerId;
             bool isLocalTurn = matchState.Turn.CurrentPlayerId == playerId;
 
             matchClockControlGame.ApplyClock(matchState.Clock, isHost, isLocalTurn);

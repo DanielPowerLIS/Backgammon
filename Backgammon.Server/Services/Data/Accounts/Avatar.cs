@@ -6,7 +6,7 @@ namespace Backgammon.Server.Services.Data.Accounts
     public class Avatar
     {
         [DataMember]
-        public int IdAvatar { get; set; }
+        public int AvatarId { get; set; }
 
         [DataMember]
         public byte[] ImageBytes { get; set; }

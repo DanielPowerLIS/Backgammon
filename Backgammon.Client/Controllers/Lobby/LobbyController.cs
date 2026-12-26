@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using Backgammon.Client.Communication;
 using Backgammon.Client.Controllers.Session;
 
-using CurrentLobby = Backgammon.Client.PreinitiationReference.Lobby;
+using PreinitiationLobby = Backgammon.Client.PreinitiationReference.Lobby;
 
 namespace Backgammon.Client.Controllers.Lobby
 {
@@ -26,7 +26,7 @@ namespace Backgammon.Client.Controllers.Lobby
         {
             string sessionId = PlayerSessionContext.GetSession().SessionId;
 
-            CurrentLobby lobby = LobbyContext.GetLobby();
+            PreinitiationLobby lobby = LobbyContext.GetLobby();
             string roomId = lobby.RoomId;
 
             await _lobbyClient.LeaveLobbyAsync(sessionId, roomId);
@@ -45,7 +45,7 @@ namespace Backgammon.Client.Controllers.Lobby
         {
             string sessionId = PlayerSessionContext.GetSession().SessionId;
 
-            CurrentLobby lobby = LobbyContext.GetLobby();
+            PreinitiationLobby lobby = LobbyContext.GetLobby();
             string roomId = lobby.RoomId;
 
             await _lobbyClient.KickGuestAsync(sessionId, roomId);
@@ -68,7 +68,7 @@ namespace Backgammon.Client.Controllers.Lobby
 
         public string GetHostUsername()
         {
-            CurrentLobby lobby = LobbyContext.GetLobby();
+            PreinitiationLobby lobby = LobbyContext.GetLobby();
             string hostUsername = lobby.HostUsername;
 
             return hostUsername;
@@ -76,7 +76,7 @@ namespace Backgammon.Client.Controllers.Lobby
 
         public string GetGuestUsername()
         {
-            CurrentLobby lobby = LobbyContext.GetLobby();
+            PreinitiationLobby lobby = LobbyContext.GetLobby();
             string guestUsername = lobby.GuestUsername;
 
             return guestUsername;
@@ -84,7 +84,7 @@ namespace Backgammon.Client.Controllers.Lobby
 
         public string GetRoomCode()
         {
-            CurrentLobby lobby = LobbyContext.GetLobby();
+            PreinitiationLobby lobby = LobbyContext.GetLobby();
             string roomCode = lobby.RoomId;
 
             return roomCode;
@@ -117,7 +117,7 @@ namespace Backgammon.Client.Controllers.Lobby
 
         public byte[] GetHostAvatarBytes()
         {
-            CurrentLobby lobby = LobbyContext.GetLobby();
+            PreinitiationLobby lobby = LobbyContext.GetLobby();
             byte[] avatarBytes = lobby.HostAvatarBytes;
 
             if (avatarBytes == null)
@@ -130,7 +130,7 @@ namespace Backgammon.Client.Controllers.Lobby
 
         public byte[] GetGuestAvatarBytes()
         {
-            CurrentLobby lobby = LobbyContext.GetLobby();
+            PreinitiationLobby lobby = LobbyContext.GetLobby();
             byte[] avatarBytes = lobby.GuestAvatarBytes;
 
             if (avatarBytes == null)

@@ -30,7 +30,7 @@ namespace Backgammon.Client.Views.Dialog
             buttonAccept.BorderBrush = redBrush;
         }
 
-        private void OnAcceptClick(object sender, RoutedEventArgs e)
+        private void OnAcceptClick(object sender, RoutedEventArgs eventArgs)
         {
             Close();
         }

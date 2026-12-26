@@ -21,7 +21,7 @@ namespace Backgammon.Client.Communication
             {
                 await serviceClient.LeaveLobbyAsync(sessionId, roomId);
 
-                await ServiceChannelCloser.CloseAfterResponseAsync(
+                await ServiceChannelCloser.CloseChannelAsync(
                     communicationChannel);
             }
             finally
@@ -42,7 +42,7 @@ namespace Backgammon.Client.Communication
             {
                 await serviceClient.KickGuestAsync(sessionId, roomId);
 
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
             }
             finally
             {

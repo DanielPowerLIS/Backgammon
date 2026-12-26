@@ -20,7 +20,7 @@ namespace Backgammon.Client.Communication
             {
                 await serviceClient.LogOutAsync(sessionId);
 
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
             }
             finally
             {

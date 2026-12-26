@@ -12,19 +12,19 @@ namespace Backgammon.Client.Views.Pages
             InitializeComponent();
         }
 
-        private void OnSpanishClick(object sender, RoutedEventArgs e)
+        private void OnSpanishClick(object sender, RoutedEventArgs eventArgs)
         {
             LocalizationService.Current.ChangeLanguage(
                 LanguageOptions.SpanishCultureName);
         }
 
-        private void OnEnglishClick(object sender, RoutedEventArgs e)
+        private void OnEnglishClick(object sender, RoutedEventArgs eventArgs)
         {
             LocalizationService.Current.ChangeLanguage(
                 LanguageOptions.EnglishCultureName);
         }
 
-        private void OnBackClick(object sender, RoutedEventArgs e)
+        private void OnBackClick(object sender, RoutedEventArgs eventArgs)
         {
             NavigationService.Navigate(new Settings());
         }

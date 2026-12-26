@@ -25,7 +25,7 @@ namespace Backgammon.Client.Views.Pages
             Loaded += OnFriendRequestsLoaded;
         }
 
-        private async void OnFriendRequestsLoaded(object sender, RoutedEventArgs e)
+        private async void OnFriendRequestsLoaded(object sender, RoutedEventArgs eventArgs)
         {
             await LoadFriendRequestsAsync();
         }
@@ -34,7 +34,7 @@ namespace Backgammon.Client.Views.Pages
         {
             try
             {
-                FriendRequestPending[] friendRequests = await _friendController.GetFriendRequestsAsync();
+                PendingFriendRequest[] friendRequests = await _friendController.GetFriendRequestsAsync();
                 listViewFriendRequests.ItemsSource = friendRequests;
             }
             catch (FaultException<FriendFault>)
@@ -59,23 +59,23 @@ namespace Backgammon.Client.Views.Pages
 
         }
 
-        private async void OnAcceptClick(object sender, RoutedEventArgs e)
+        private async void OnAcceptClick(object sender, RoutedEventArgs eventArgs)
         {
             Button button = (Button)sender;
-            FriendRequestPending request = (FriendRequestPending)button.DataContext;
+            PendingFriendRequest friendRequest = (PendingFriendRequest)button.DataContext;
 
-            await ProcessRequestAsync(request.RequestId, true);
+            await ProcessFriendRequestAsync(friendRequest.FriendRequestId, true);
         }
 
-        private async void OnRejectClick(object sender, RoutedEventArgs e)
+        private async void OnRejectClick(object sender, RoutedEventArgs eventArgs)
         {
             Button button = (Button)sender;
-            FriendRequestPending request = (FriendRequestPending)button.DataContext;
+            PendingFriendRequest friendRequest = (PendingFriendRequest)button.DataContext;
 
-            await ProcessRequestAsync(request.RequestId, false);
+            await ProcessFriendRequestAsync(friendRequest.FriendRequestId, false);
         }
 
-        private async Task ProcessRequestAsync(int requestId, bool accept)
+        private async Task ProcessFriendRequestAsync(int friendRequestId, bool accept)
         {
             listViewFriendRequests.IsEnabled = false;
 
@@ -83,11 +83,11 @@ namespace Backgammon.Client.Views.Pages
             {
                 if (accept)
                 {
-                    await _friendController.AcceptFriendRequestAsync(requestId);
+                    await _friendController.AcceptFriendRequestAsync(friendRequestId);
                 }
                 else
                 {
-                    await _friendController.RejectFriendRequestAsync(requestId);
+                    await _friendController.RejectFriendRequestAsync(friendRequestId);
                 }
 
                 await LoadFriendRequestsAsync();

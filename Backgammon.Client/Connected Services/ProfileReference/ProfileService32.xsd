@@ -19,7 +19,7 @@
   <xs:element name="PlayerProfile" nillable="true" type="tns:PlayerProfile" />
   <xs:complexType name="Avatar">
     <xs:sequence>
-      <xs:element minOccurs="0" name="IdAvatar" type="xs:int" />
+      <xs:element minOccurs="0" name="AvatarId" type="xs:int" />
       <xs:element minOccurs="0" name="ImageBytes" nillable="true" type="xs:base64Binary" />
     </xs:sequence>
   </xs:complexType>
@@ -44,15 +44,15 @@
   <xs:element name="ArrayOfSocialMediaType" nillable="true" type="tns:ArrayOfSocialMediaType" />
   <xs:complexType name="SocialMediaType">
     <xs:sequence>
-      <xs:element minOccurs="0" name="IdType" type="xs:int" />
+      <xs:element minOccurs="0" name="SocialMediaTypeId" type="xs:int" />
       <xs:element minOccurs="0" name="Type" nillable="true" type="xs:string" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="SocialMediaType" nillable="true" type="tns:SocialMediaType" />
   <xs:complexType name="SocialMediaLink">
     <xs:sequence>
-      <xs:element minOccurs="0" name="IdSocialMedia" type="xs:int" />
-      <xs:element minOccurs="0" name="IdTypeSocialMedia" type="xs:int" />
+      <xs:element minOccurs="0" name="SocialMediaLinkId" type="xs:int" />
+      <xs:element minOccurs="0" name="SocialMediaTypeId" type="xs:int" />
       <xs:element minOccurs="0" name="Url" nillable="true" type="xs:string" />
     </xs:sequence>
   </xs:complexType>

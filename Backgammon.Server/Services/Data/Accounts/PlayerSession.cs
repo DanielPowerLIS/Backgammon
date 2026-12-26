@@ -26,6 +26,6 @@ namespace Backgammon.Server.Services.Data.Accounts
         [DataMember]
         public bool IsPlaying { get; set; }
 
-        internal Entrance Queue { get; } = new Entrance();
+        public Entrance Queue { get; } = new Entrance();
     }
 }
