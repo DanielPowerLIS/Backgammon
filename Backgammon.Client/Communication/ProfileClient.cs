@@ -1,4 +1,4 @@
-﻿using System.ServiceModel;
+using System.ServiceModel;
 using System.Threading.Tasks;
 
 using Backgammon.Client.ProfileReference;
@@ -111,92 +111,6 @@ namespace Backgammon.Client.Communication
                 }
             }
         }
-
-        public async Task<SocialMediaType[]> GetSocialMediaTypesAsync(string sessionId)
-        {
-            var serviceClient = new ProfileServiceClient(EndpointConfigurationName);
-            ICommunicationObject communicationChannel = serviceClient;
-
-            try
-            {
-                var types = await serviceClient.GetSocialMediaTypesAsync(sessionId);
-                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
-
-                return types;
-            }
-            finally
-            {
-                if (communicationChannel.State != CommunicationState.Closed)
-                {
-                    communicationChannel.Abort();
-                }
-            }
-        }
-
-        public async Task<SocialMediaLink> AddSocialMediaLinkAsync(string sessionId, int socialMediaTypeId, string url)
-        {
-            var serviceClient = new ProfileServiceClient(EndpointConfigurationName);
-            ICommunicationObject communicationChannel = serviceClient;
-
-            try
-            {
-                var addedLink = await serviceClient.AddSocialMediaLinkAsync(sessionId, socialMediaTypeId, url);
-                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
-
-                return addedLink;
-            }
-            finally
-            {
-                if (communicationChannel.State != CommunicationState.Closed)
-                {
-                    communicationChannel.Abort();
-                }
-            }
-        }
-
-        public async Task RemoveSocialMediaLinkAsync(string sessionId, int socialMediaLinkId)
-        {
-            var serviceClient = new ProfileServiceClient(EndpointConfigurationName);
-            ICommunicationObject communicationChannel = serviceClient;
-
-            try
-            {
-                await serviceClient.RemoveSocialMediaLinkAsync(sessionId, socialMediaLinkId);
-                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
-            }
-            finally
-            {
-                if (communicationChannel.State != CommunicationState.Closed)
-                {
-                    communicationChannel.Abort();
-                }
-            }
-        }
-
-        public async Task<SocialMediaLink> UpdateSocialMediaLinkAsync(
-                string sessionId,
-                int socialMediaLinkId,
-                string url)
-        {
-            var serviceClient = new ProfileServiceClient(EndpointConfigurationName);
-            ICommunicationObject communicationChannel = serviceClient;
-
-            try
-            {
-                var updatedLink = await serviceClient.UpdateSocialMediaLinkAsync(sessionId, socialMediaLinkId, url);
-                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
-
-                return updatedLink;
-            }
-            finally
-            {
-                if (communicationChannel.State != CommunicationState.Closed)
-                {
-                    communicationChannel.Abort();
-                }
-            }
-        }
-
 
     }
 }

@@ -5,14 +5,8 @@
       <xs:element minOccurs="0" name="AccountCode" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Avatar" nillable="true" type="tns:Avatar" />
       <xs:element minOccurs="0" name="Description" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="FacebookLink" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="FacebookLinkId" type="xs:int" />
-      <xs:element minOccurs="0" name="InstagramLink" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="InstagramLinkId" type="xs:int" />
       <xs:element minOccurs="0" name="Points" type="xs:int" />
       <xs:element minOccurs="0" name="RegistrationDate" type="xs:dateTime" />
-      <xs:element minOccurs="0" name="TikTokLink" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="TikTokLinkId" type="xs:int" />
       <xs:element minOccurs="0" name="Wins" type="xs:int" />
     </xs:sequence>
   </xs:complexType>
@@ -36,25 +30,4 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="ArrayOfAvatar" nillable="true" type="tns:ArrayOfAvatar" />
-  <xs:complexType name="ArrayOfSocialMediaType">
-    <xs:sequence>
-      <xs:element minOccurs="0" maxOccurs="unbounded" name="SocialMediaType" nillable="true" type="tns:SocialMediaType" />
-    </xs:sequence>
-  </xs:complexType>
-  <xs:element name="ArrayOfSocialMediaType" nillable="true" type="tns:ArrayOfSocialMediaType" />
-  <xs:complexType name="SocialMediaType">
-    <xs:sequence>
-      <xs:element minOccurs="0" name="SocialMediaTypeId" type="xs:int" />
-      <xs:element minOccurs="0" name="Type" nillable="true" type="xs:string" />
-    </xs:sequence>
-  </xs:complexType>
-  <xs:element name="SocialMediaType" nillable="true" type="tns:SocialMediaType" />
-  <xs:complexType name="SocialMediaLink">
-    <xs:sequence>
-      <xs:element minOccurs="0" name="SocialMediaLinkId" type="xs:int" />
-      <xs:element minOccurs="0" name="SocialMediaTypeId" type="xs:int" />
-      <xs:element minOccurs="0" name="Url" nillable="true" type="xs:string" />
-    </xs:sequence>
-  </xs:complexType>
-  <xs:element name="SocialMediaLink" nillable="true" type="tns:SocialMediaLink" />
 </xs:schema>

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
   <!-- EF Runtime content -->
   <edmx:Runtime>
@@ -91,28 +91,12 @@
           <Property Name="Description" Type="nvarchar" MaxLength="255" />
           <Property Name="IdProfilePK" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
         </EntityType>
-        <EntityType Name="SocialMedia">
-          <Key>
-            <PropertyRef Name="IdSocialMediaPK" />
-          </Key>
-          <Property Name="Link" Type="nvarchar" MaxLength="255" Nullable="false" />
-          <Property Name="IdProfileFK" Type="int" Nullable="false" />
-          <Property Name="IdTypeSocialMediaFK" Type="int" Nullable="false" />
-          <Property Name="IdSocialMediaPK" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-        </EntityType>
         <EntityType Name="StateLobby">
           <Key>
             <PropertyRef Name="IdStateLobbyPK" />
           </Key>
           <Property Name="StateLobby" Type="nvarchar" MaxLength="100" />
           <Property Name="IdStateLobbyPK" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-        </EntityType>
-        <EntityType Name="TypeSocialMedia">
-          <Key>
-            <PropertyRef Name="IdTypeSocialMediaPK" />
-          </Key>
-          <Property Name="Type" Type="nvarchar" MaxLength="100" Nullable="false" />
-          <Property Name="IdTypeSocialMediaPK" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
         </EntityType>
         <Association Name="FK_Account_Profile">
           <End Role="Profile" Type="Self.Profile" Multiplicity="1" />
@@ -282,30 +266,6 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_SocialMedia_Profile">
-          <End Role="Profile" Type="Self.Profile" Multiplicity="1" />
-          <End Role="SocialMedia" Type="Self.SocialMedia" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Profile">
-              <PropertyRef Name="IdProfilePK" />
-            </Principal>
-            <Dependent Role="SocialMedia">
-              <PropertyRef Name="IdProfileFK" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_SocialMedia_TypeSocialMedia">
-          <End Role="TypeSocialMedia" Type="Self.TypeSocialMedia" Multiplicity="1" />
-          <End Role="SocialMedia" Type="Self.SocialMedia" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="TypeSocialMedia">
-              <PropertyRef Name="IdTypeSocialMediaPK" />
-            </Principal>
-            <Dependent Role="SocialMedia">
-              <PropertyRef Name="IdTypeSocialMediaFK" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         <EntityContainer Name="BackgammonModelStoreContainer">
           <EntitySet Name="Account" EntityType="Self.Account" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Avatar" EntityType="Self.Avatar" Schema="dbo" store:Type="Tables" />
@@ -316,9 +276,7 @@
           <EntitySet Name="Participate" EntityType="Self.Participate" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Play" EntityType="Self.Play" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Profile" EntityType="Self.Profile" Schema="dbo" store:Type="Tables" />
-          <EntitySet Name="SocialMedia" EntityType="Self.SocialMedia" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="StateLobby" EntityType="Self.StateLobby" Schema="dbo" store:Type="Tables" />
-          <EntitySet Name="TypeSocialMedia" EntityType="Self.TypeSocialMedia" Schema="dbo" store:Type="Tables" />
           <AssociationSet Name="FK_Account_Profile" Association="Self.FK_Account_Profile">
             <End Role="Profile" EntitySet="Profile" />
             <End Role="Account" EntitySet="Account" />
@@ -375,14 +333,6 @@
             <End Role="Avatar" EntitySet="Avatar" />
             <End Role="Profile" EntitySet="Profile" />
           </AssociationSet>
-          <AssociationSet Name="FK_SocialMedia_Profile" Association="Self.FK_SocialMedia_Profile">
-            <End Role="Profile" EntitySet="Profile" />
-            <End Role="SocialMedia" EntitySet="SocialMedia" />
-          </AssociationSet>
-          <AssociationSet Name="FK_SocialMedia_TypeSocialMedia" Association="Self.FK_SocialMedia_TypeSocialMedia">
-            <End Role="TypeSocialMedia" EntitySet="TypeSocialMedia" />
-            <End Role="SocialMedia" EntitySet="SocialMedia" />
-          </AssociationSet>
         </EntityContainer>
       </Schema></edmx:StorageModels>
     <!-- CSDL content -->
@@ -398,9 +348,7 @@
           <EntitySet Name="Participates" EntityType="BackgammonModel.Participate" />
           <EntitySet Name="Plays" EntityType="BackgammonModel.Play" />
           <EntitySet Name="Profiles" EntityType="BackgammonModel.Profile" />
-          <EntitySet Name="SocialMedias" EntityType="BackgammonModel.SocialMedia" />
           <EntitySet Name="StateLobbies" EntityType="BackgammonModel.StateLobby" />
-          <EntitySet Name="TypeSocialMedias" EntityType="BackgammonModel.TypeSocialMedia" />
           <AssociationSet Name="FK_Account_Profile" Association="BackgammonModel.FK_Account_Profile">
             <End Role="Profile" EntitySet="Profiles" />
             <End Role="Account" EntitySet="Accounts" />
@@ -456,14 +404,6 @@
           <AssociationSet Name="FK_Play_Match" Association="BackgammonModel.FK_Play_Match">
             <End Role="Match" EntitySet="Matches" />
             <End Role="Play" EntitySet="Plays" />
-          </AssociationSet>
-          <AssociationSet Name="FK_SocialMedia_Profile" Association="BackgammonModel.FK_SocialMedia_Profile">
-            <End Role="Profile" EntitySet="Profiles" />
-            <End Role="SocialMedia" EntitySet="SocialMedias" />
-          </AssociationSet>
-          <AssociationSet Name="FK_SocialMedia_TypeSocialMedia" Association="BackgammonModel.FK_SocialMedia_TypeSocialMedia">
-            <End Role="TypeSocialMedia" EntitySet="TypeSocialMedias" />
-            <End Role="SocialMedia" EntitySet="SocialMedias" />
           </AssociationSet>
         </EntityContainer>
         <EntityType Name="Account">
@@ -578,18 +518,6 @@
           <Property Name="IdProfilePK" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <NavigationProperty Name="Accounts" Relationship="BackgammonModel.FK_Account_Profile" FromRole="Profile" ToRole="Account" />
           <NavigationProperty Name="Avatar" Relationship="BackgammonModel.FK_Profile_Avatar" FromRole="Profile" ToRole="Avatar" />
-          <NavigationProperty Name="SocialMedias" Relationship="BackgammonModel.FK_SocialMedia_Profile" FromRole="Profile" ToRole="SocialMedia" />
-        </EntityType>
-        <EntityType Name="SocialMedia">
-          <Key>
-            <PropertyRef Name="IdSocialMediaPK" />
-          </Key>
-          <Property Name="Link" Type="String" Nullable="false" MaxLength="255" FixedLength="false" Unicode="true" />
-          <Property Name="IdProfileFK" Type="Int32" Nullable="false" />
-          <Property Name="IdTypeSocialMediaFK" Type="Int32" Nullable="false" />
-          <Property Name="IdSocialMediaPK" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <NavigationProperty Name="Profile" Relationship="BackgammonModel.FK_SocialMedia_Profile" FromRole="SocialMedia" ToRole="Profile" />
-          <NavigationProperty Name="TypeSocialMedia" Relationship="BackgammonModel.FK_SocialMedia_TypeSocialMedia" FromRole="SocialMedia" ToRole="TypeSocialMedia" />
         </EntityType>
         <EntityType Name="StateLobby">
           <Key>
@@ -598,14 +526,6 @@
           <Property Name="StateLobby1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
           <Property Name="IdStateLobbyPK" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <NavigationProperty Name="Lobbies" Relationship="BackgammonModel.FK_Lobby_StateLobby" FromRole="StateLobby" ToRole="Lobby" />
-        </EntityType>
-        <EntityType Name="TypeSocialMedia">
-          <Key>
-            <PropertyRef Name="IdTypeSocialMediaPK" />
-          </Key>
-          <Property Name="Type" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
-          <Property Name="IdTypeSocialMediaPK" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <NavigationProperty Name="SocialMedias" Relationship="BackgammonModel.FK_SocialMedia_TypeSocialMedia" FromRole="TypeSocialMedia" ToRole="SocialMedia" />
         </EntityType>
         <Association Name="FK_Account_Profile">
           <End Type="BackgammonModel.Profile" Role="Profile" Multiplicity="1" />
@@ -775,30 +695,6 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_SocialMedia_Profile">
-          <End Type="BackgammonModel.Profile" Role="Profile" Multiplicity="1" />
-          <End Type="BackgammonModel.SocialMedia" Role="SocialMedia" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Profile">
-              <PropertyRef Name="IdProfilePK" />
-            </Principal>
-            <Dependent Role="SocialMedia">
-              <PropertyRef Name="IdProfileFK" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_SocialMedia_TypeSocialMedia">
-          <End Type="BackgammonModel.TypeSocialMedia" Role="TypeSocialMedia" Multiplicity="1" />
-          <End Type="BackgammonModel.SocialMedia" Role="SocialMedia" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="TypeSocialMedia">
-              <PropertyRef Name="IdTypeSocialMediaPK" />
-            </Principal>
-            <Dependent Role="SocialMedia">
-              <PropertyRef Name="IdTypeSocialMediaFK" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -900,29 +796,11 @@
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
-          <EntitySetMapping Name="SocialMedias">
-            <EntityTypeMapping TypeName="BackgammonModel.SocialMedia">
-              <MappingFragment StoreEntitySet="SocialMedia">
-                <ScalarProperty Name="IdSocialMediaPK" ColumnName="IdSocialMediaPK" />
-                <ScalarProperty Name="IdTypeSocialMediaFK" ColumnName="IdTypeSocialMediaFK" />
-                <ScalarProperty Name="IdProfileFK" ColumnName="IdProfileFK" />
-                <ScalarProperty Name="Link" ColumnName="Link" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
           <EntitySetMapping Name="StateLobbies">
             <EntityTypeMapping TypeName="BackgammonModel.StateLobby">
               <MappingFragment StoreEntitySet="StateLobby">
                 <ScalarProperty Name="IdStateLobbyPK" ColumnName="IdStateLobbyPK" />
                 <ScalarProperty Name="StateLobby1" ColumnName="StateLobby" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
-          <EntitySetMapping Name="TypeSocialMedias">
-            <EntityTypeMapping TypeName="BackgammonModel.TypeSocialMedia">
-              <MappingFragment StoreEntitySet="TypeSocialMedia">
-                <ScalarProperty Name="IdTypeSocialMediaPK" ColumnName="IdTypeSocialMediaPK" />
-                <ScalarProperty Name="Type" ColumnName="Type" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

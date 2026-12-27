@@ -1,4 +1,4 @@
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 
 using Backgammon.Client.Communication;
 using Backgammon.Client.ProfileReference;
@@ -54,39 +54,5 @@ namespace Backgammon.Client.Controllers.Profile
             return updateCompleted;
         }
 
-        public async Task<SocialMediaType[]> GetSocialMediaTypesAsync(string sessionId)
-        {
-            SocialMediaType[] socialMediaTypes =
-                await _profileClient.GetSocialMediaTypesAsync(sessionId);
-
-            return socialMediaTypes;
-        }
-
-        public async Task<SocialMediaLink> AddSocialMediaLinkAsync(string sessionId, int socialMediaTypeId, string url)
-        {
-            SocialMediaLink socialMediaLink = await _profileClient.AddSocialMediaLinkAsync(sessionId, socialMediaTypeId,
-                    url);
-
-            return socialMediaLink;
-        }
-
-        public async Task<bool> RemoveSocialMediaLinkAsync(string sessionId, int socialMediaLinkId)
-        {
-            await _profileClient.RemoveSocialMediaLinkAsync(sessionId, socialMediaLinkId);
-
-            bool removalCompleted = true;
-
-            return removalCompleted;
-        }
-
-        public async Task<SocialMediaLink> UpdateSocialMediaLinkAsync(string sessionId, int socialMediaLinkId,
-            string url)
-        {
-            SocialMediaLink socialMediaLink = await _profileClient.UpdateSocialMediaLinkAsync(sessionId, 
-                    socialMediaLinkId,
-                    url);
-
-            return socialMediaLink;
-        }
     }
 }

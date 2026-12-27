@@ -19,9 +19,6 @@ using Backgammon.Server.SupportServices.Logging;
 using AccountEntity = Backgammon.Server.Persistence.Data.Account;
 using AvatarEntity = Backgammon.Server.Persistence.Data.Avatar;
 using ProfileEntity = Backgammon.Server.Persistence.Data.Profile;
-using SocialMediaEntity = Backgammon.Server.Persistence.Data.SocialMedia;
-using SocialMediaLinkEntity = Backgammon.Server.Persistence.Data.SocialMedia;
-using SocialMediaTypeEntity = Backgammon.Server.Persistence.Data.TypeSocialMedia;
 
 namespace Backgammon.Server.Services.Implementations
 {
@@ -31,9 +28,6 @@ namespace Backgammon.Server.Services.Implementations
         private readonly IFriendRepository _friendRepository;
         private readonly PlayerSessionManager _playerSessionManager;
 
-        private static readonly int FacebookTypeId = 1;
-        private static readonly int InstagramTypeId = 2;
-        private static readonly int TikTokTypeId = 3;
 
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(ProfileService));
@@ -104,46 +98,6 @@ namespace Backgammon.Server.Services.Implementations
             int profileId = _playerSessionManager.GetProfileId(sessionId);
 
             ExecuteDescriptionUpdate(profileId, description);
-        }
-
-        public List<SocialMediaType> GetSocialMediaTypes(string sessionId)
-        {
-            List<SocialMediaTypeEntity> storedSocialMediaTypes = FetchSocialMediaTypes();
-
-            List<SocialMediaType> mappedTypes = storedSocialMediaTypes.Select(MapToSocialMediaTypeData).ToList();
-
-            return mappedTypes;
-        }
-
-        public SocialMediaLink AddSocialMediaLink(string sessionId, int socialMediaTypeId, string url)
-        {
-            int profileId = _playerSessionManager.GetProfileId(sessionId);
-
-            SocialMediaLinkEntity storedSocialMediaLink = ExecuteAddSocialMediaLink(profileId, socialMediaTypeId, url);
-
-            SocialMediaLink addedLink = MapToSocialMediaLinkData(storedSocialMediaLink);
-
-            return addedLink;
-        }
-
-        public void RemoveSocialMediaLink(string sessionId, int socialMediaLinkId)
-        {
-            int profileId = _playerSessionManager.GetProfileId(sessionId);
-
-            ExecuteRemoveSocialMediaLink(profileId, socialMediaLinkId);
-        }
-
-        public SocialMediaLink UpdateSocialMediaLink(
-            string sessionId, int socialMediaLinkId, string url)
-        {
-            int profileId = _playerSessionManager.GetProfileId(sessionId);
-
-            SocialMediaLinkEntity updatedSocialMediaLink = ExecuteUpdateSocialMediaLink(
-                profileId, socialMediaLinkId, url);
-
-            SocialMediaLink mappedLink = MapToSocialMediaLinkData(updatedSocialMediaLink);
-
-            return mappedLink;
         }
 
         private int GetFriendProfileId(int ownProfileId, int friendAccountId)
@@ -320,144 +274,6 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
-        private List<SocialMediaTypeEntity> FetchSocialMediaTypes()
-        {
-            try
-            {
-                List<SocialMediaTypeEntity> types = _profileRepository
-                    .GetSocialMediaTypesAsync()
-                    .GetAwaiter()
-                    .GetResult();
-
-                return types;
-            }
-            catch (EntityException entityException) 
-            {
-                ApplicationLogger.LogError(entityException,
-                    "An Entity Framework failure prevented the social media types from loading.");
-
-                throw CreatePlayerProfileFault();
-            }
-            catch (SqlException databaseException)
-            {
-                ApplicationLogger.LogError(databaseException,
-                    "A SQL Server failure prevented the social media types from loading.");
-
-                throw CreatePlayerProfileFault();
-            }
-        }
-
-        private SocialMediaLinkEntity ExecuteAddSocialMediaLink(int profileId, int typeId, string url)
-        {
-            try
-            {
-                SocialMediaLinkEntity link = _profileRepository
-                    .AddSocialMediaLinkAsync(profileId, typeId, url)
-                    .GetAwaiter()
-                    .GetResult();
-
-                return link;
-            }
-            catch (EntityException entityException)
-            {
-                ApplicationLogger.LogError(entityException,
-                    "An Entity Framework failure prevented the social media link from being added.");
-
-                throw CreatePlayerProfileFault();
-            }
-            catch (SqlException databaseException)
-            {
-                ApplicationLogger.LogError(databaseException,
-                    "A SQL Server failure prevented the social media link from being added.");
-
-                throw CreatePlayerProfileFault();
-            }
-            catch (DbUpdateException updateException)
-            {
-                ApplicationLogger.LogError(updateException,
-                    "The new social media link could not be saved to the database.");
-
-                throw CreatePlayerProfileFault();
-            }
-            catch (DbEntityValidationException validationException)
-            {
-                ApplicationLogger.LogError(validationException,
-                    "Entity validation failed while saving the new social media link.");
-
-                throw CreatePlayerProfileFault();
-            }
-        }
-
-        private void ExecuteRemoveSocialMediaLink(int profileId, int linkId)
-        {
-            try
-            {
-                _profileRepository.RemoveSocialMediaLinkAsync(profileId, linkId).GetAwaiter().GetResult();
-            }
-            catch (EntityException entityException)
-            {
-                ApplicationLogger.LogError(entityException,
-                    "An Entity Framework failure prevented the social media link from being removed.");
-
-                throw CreatePlayerProfileFault();
-            }
-            catch (SqlException databaseException)
-            {
-                ApplicationLogger.LogError(databaseException,
-                    "A SQL Server failure prevented the social media link from being removed.");
-
-                throw CreatePlayerProfileFault();
-            }
-            catch (DbUpdateException updateException)
-            {
-                ApplicationLogger.LogError(updateException,
-                    "The social media link deletion could not be saved to the database.");
-
-                throw CreatePlayerProfileFault();
-            }
-        }
-
-        private SocialMediaLinkEntity ExecuteUpdateSocialMediaLink(int profileId, int linkId, string url)
-        {
-            try
-            {
-                SocialMediaLinkEntity link = _profileRepository
-                    .UpdateSocialMediaLinkAsync(profileId, linkId, url)
-                    .GetAwaiter()
-                    .GetResult();
-
-                return link;
-            }
-            catch (EntityException entityException)
-            {
-                ApplicationLogger.LogError(entityException,
-                    "An Entity Framework failure prevented the social media link from being updated.");
-
-                throw CreatePlayerProfileFault();
-            }
-            catch (SqlException databaseException)
-            {
-                ApplicationLogger.LogError(databaseException,
-                    "A SQL Server failure prevented the social media link from being updated.");
-
-                throw CreatePlayerProfileFault();
-            }
-            catch (DbUpdateException updateException)
-            {
-                ApplicationLogger.LogError(updateException,
-                    "The social media link changes could not be saved to the database.");
-
-                throw CreatePlayerProfileFault();
-            }
-            catch (DbEntityValidationException validationException)
-            {
-                ApplicationLogger.LogError(validationException,
-                    "Entity validation failed while saving the social media link changes.");
-
-                throw CreatePlayerProfileFault();
-            }
-        }
-
         private PlayerProfile MapToPlayerProfile(ProfileEntity storedProfile)
         {
             var playerProfile = new PlayerProfile
@@ -480,7 +296,6 @@ namespace Backgammon.Server.Services.Implementations
                 }
             }
 
-            AssignSocialMediaLinks(storedProfile, playerProfile);
 
             if (storedProfile.Avatar != null)
             {
@@ -488,28 +303,6 @@ namespace Backgammon.Server.Services.Implementations
             }
 
             return playerProfile;
-        }
-
-        private void AssignSocialMediaLinks(ProfileEntity storedProfile, PlayerProfile playerProfile)
-        {
-            foreach (SocialMediaEntity social in storedProfile.SocialMedias)
-            {
-                if (social.IdTypeSocialMediaFK == FacebookTypeId)
-                {
-                    playerProfile.FacebookLinkId = social.IdSocialMediaPK;
-                    playerProfile.FacebookLink = social.Link;
-                }
-                else if (social.IdTypeSocialMediaFK == InstagramTypeId)
-                {
-                    playerProfile.InstagramLinkId = social.IdSocialMediaPK;
-                    playerProfile.InstagramLink = social.Link;
-                }
-                else if (social.IdTypeSocialMediaFK == TikTokTypeId)
-                {
-                    playerProfile.TikTokLinkId = social.IdSocialMediaPK;
-                    playerProfile.TikTokLink = social.Link;
-                }
-            }
         }
 
         private Avatar MapToAvatarData(AvatarEntity storedAvatar)
@@ -527,41 +320,6 @@ namespace Backgammon.Server.Services.Implementations
             };
 
             return avatar;
-        }
-
-        private SocialMediaType MapToSocialMediaTypeData(SocialMediaTypeEntity storedSocialMediaType)
-        {
-            if (storedSocialMediaType == null)
-            {
-                var emptyType = new SocialMediaType();
-                return emptyType;
-            }
-
-            var socialMediaType = new SocialMediaType
-            {
-                SocialMediaTypeId = storedSocialMediaType.IdTypeSocialMediaPK,
-                Type = storedSocialMediaType.Type
-            };
-
-            return socialMediaType;
-        }
-
-        private SocialMediaLink MapToSocialMediaLinkData(SocialMediaLinkEntity storedSocialMediaLink)
-        {
-            if (storedSocialMediaLink == null)
-            {
-                var emptyLink = new SocialMediaLink();
-                return emptyLink;
-            }
-
-            var socialMediaLink = new SocialMediaLink
-            {
-                SocialMediaLinkId = storedSocialMediaLink.IdSocialMediaPK,
-                SocialMediaTypeId = storedSocialMediaLink.IdTypeSocialMediaFK,
-                Url = storedSocialMediaLink.Link
-            };
-
-            return socialMediaLink;
         }
 
         private FaultException<PlayerProfileFault> CreatePlayerProfileFault()

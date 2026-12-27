@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -188,9 +188,6 @@ c) Mover cuatro fichas 6 casillas cada una.
   <data name="TextBlock_Label_Description" xml:space="preserve">
     <value>Descripción</value>
   </data>
-  <data name="TextBlock_SocialMedia" xml:space="preserve">
-    <value>Redes sociales</value>
-  </data>
   <data name="Button_Close" xml:space="preserve">
     <value>Cerrar</value>
   </data>
@@ -368,9 +365,6 @@ c) Mover cuatro fichas 6 casillas cada una.
   <data name="TextBlock_AlreadyHaveAccount" xml:space="preserve">
     <value>¿Ya tienes una cuenta?</value>
   </data>
-  <data name="Button_AddLink" xml:space="preserve">
-    <value>Agregar enlace</value>
-  </data>
   <data name="TextBlock_LobbyStartErrorMessage" xml:space="preserve">
     <value>No se puedo iniciar la sala. Intente más tarde.</value>
   </data>
@@ -491,15 +485,6 @@ c) Mover cuatro fichas 6 casillas cada una.
   <data name="Button_Save" xml:space="preserve">
     <value>Guardar</value>
   </data>
-  <data name="TextBlock_AddSocialLinkTitleFormat" xml:space="preserve">
-    <value>Agregar {0}</value>
-  </data>
-  <data name="TextBlock_SocialLinkLabelFormat" xml:space="preserve">
-    <value>Enlace de {0}</value>
-  </data>
-  <data name="TextBlock_SocialLinkLimitMessage" xml:space="preserve">
-    <value>Solo se permite un enlace por red social.</value>
-  </data>
   <data name="TextBox_FriendEmailOrCode" xml:space="preserve">
     <value>Correo/Código de jugador</value>
   </data>
@@ -517,18 +502,6 @@ c) Mover cuatro fichas 6 casillas cada una.
   </data>
   <data name="Button_SendFriendRequest" xml:space="preserve">
     <value>Enviar solicitud</value>
-  </data>
-  <data name="TextBlock_AddSocialNetworkTitle" xml:space="preserve">
-    <value>Agregar red social</value>
-  </data>
-  <data name="TextBlock_SelectSocialNetworkMessage" xml:space="preserve">
-    <value>Selecciona una red social</value>
-  </data>
-  <data name="TextBlock_SocialNetworkAlreadyAdded" xml:space="preserve">
-    <value>Agregada</value>
-  </data>
-  <data name="TextBlock_NoSocialNetworksAvailableMessage" xml:space="preserve">
-    <value>No hay redes sociales disponibles.</value>
   </data>
   <data name="TextBlock_RemoveFriendConfirmationMessage" xml:space="preserve">
     <value>¿Seguro que quieres eliminar a {0} de tus amigos?</value>
@@ -671,23 +644,8 @@ c) Mover cuatro fichas 6 casillas cada una.
   <data name="Message_GameLoadError" xml:space="preserve">
     <value>No fue posible cargar la partida. Inténtalo nuevamente.</value>
   </data>
-  <data name="Message_InvalidSocialLink" xml:space="preserve">
-    <value>Escribe un enlace válido para esta red social.</value>
-  </data>
-  <data name="Title_InvalidSocialLink" xml:space="preserve">
-    <value>Enlace inválido</value>
-  </data>
-  <data name="Title_SocialLinkRemoval" xml:space="preserve">
-    <value>Eliminar enlace</value>
-  </data>
   <data name="Title_FriendRemoval" xml:space="preserve">
     <value>Eliminar amigo</value>
-  </data>
-  <data name="Message_ConfirmSocialLinkRemoval" xml:space="preserve">
-    <value>¿Quieres eliminar este enlace de tu perfil?</value>
-  </data>
-  <data name="Message_SocialLinkUpdateError" xml:space="preserve">
-    <value>No se pudo actualizar el enlace de la red social. Inténtalo nuevamente.</value>
   </data>
   <data name="Message_MatchWaitingForPlayers" xml:space="preserve">
     <value>Esperando al otro jugador…</value>

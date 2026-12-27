@@ -169,7 +169,7 @@ namespace Backgammon.Client.Views.Game.Controls
 
         private static double CalculateCheckerSpacing(int checkerCount) 
         {
-            if (checkerCount <= MaximumCheckersWithoutOverlap) 
+            if (checkerCount <= MaximumCheckersWithoutOverlap)
             {
                 return CheckerSize;
             }
@@ -179,7 +179,7 @@ namespace Backgammon.Client.Views.Game.Controls
 
         private static int GetColumnIndex(int pointNumber) 
         {
-            if (pointNumber >= MinimumTopRowPointNumber) 
+            if (pointNumber >= MinimumTopRowPointNumber)
             {
                 return pointNumber - MinimumTopRowPointNumber;
             }

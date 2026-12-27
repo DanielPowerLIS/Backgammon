@@ -166,13 +166,7 @@
     <Compile Include="Persistence\Data\Profile.cs">
       <DependentUpon>Backgammon_Model.tt</DependentUpon>
     </Compile>
-    <Compile Include="Persistence\Data\SocialMedia.cs">
-      <DependentUpon>Backgammon_Model.tt</DependentUpon>
-    </Compile>
     <Compile Include="Persistence\Data\StateLobby.cs">
-      <DependentUpon>Backgammon_Model.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Persistence\Data\TypeSocialMedia.cs">
       <DependentUpon>Backgammon_Model.tt</DependentUpon>
     </Compile>
     <Compile Include="Persistence\Repositories\AccountRepository.cs" />
@@ -276,8 +270,6 @@
     <Compile Include="Services\Data\Accounts\PlayerProfileFault.cs" />
     <Compile Include="Services\Data\Accounts\RegistrationFault.cs" />
     <Compile Include="Services\Contracts\ILeaderboardService.cs" />
-    <Compile Include="Services\Data\Accounts\SocialMediaLink.cs" />
-    <Compile Include="Services\Data\Accounts\SocialMediaType.cs" />
     <Compile Include="Services\Implementations\GuestAccessService.cs" />
     <Compile Include="Services\Implementations\LeaderboardService.cs" />
     <Compile Include="Services\Data\Accounts\PlayerStanding.cs" />

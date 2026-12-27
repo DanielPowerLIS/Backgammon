@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -188,9 +188,6 @@ c) Move four checkers 6 points each.
   <data name="TextBlock_Label_Description" xml:space="preserve">
     <value>Description</value>
   </data>
-  <data name="TextBlock_SocialMedia" xml:space="preserve">
-    <value>Social media</value>
-  </data>
   <data name="Button_Close" xml:space="preserve">
     <value>Close</value>
   </data>
@@ -368,9 +365,6 @@ c) Move four checkers 6 points each.
   <data name="TextBlock_AlreadyHaveAccount" xml:space="preserve">
     <value>Already have an account?</value>
   </data>
-  <data name="Button_AddLink" xml:space="preserve">
-    <value>Add Link</value>
-  </data>
   <data name="TextBlock_LobbyStartErrorMessage" xml:space="preserve">
     <value>The lobby could not be started. Please try again later.</value>
   </data>
@@ -491,15 +485,6 @@ c) Move four checkers 6 points each.
   <data name="Button_Save" xml:space="preserve">
     <value>Save</value>
   </data>
-  <data name="TextBlock_AddSocialLinkTitleFormat" xml:space="preserve">
-    <value>Add {0}</value>
-  </data>
-  <data name="TextBlock_SocialLinkLabelFormat" xml:space="preserve">
-    <value>{0} link</value>
-  </data>
-  <data name="TextBlock_SocialLinkLimitMessage" xml:space="preserve">
-    <value>Only one link per social network is allowed.</value>
-  </data>
   <data name="TextBox_FriendEmailOrCode" xml:space="preserve">
     <value>Email/Player code</value>
   </data>
@@ -517,18 +502,6 @@ c) Move four checkers 6 points each.
   </data>
   <data name="Button_SendFriendRequest" xml:space="preserve">
     <value>Send request</value>
-  </data>
-  <data name="TextBlock_AddSocialNetworkTitle" xml:space="preserve">
-    <value>Add social network</value>
-  </data>
-  <data name="TextBlock_SelectSocialNetworkMessage" xml:space="preserve">
-    <value>Select a social network</value>
-  </data>
-  <data name="TextBlock_SocialNetworkAlreadyAdded" xml:space="preserve">
-    <value>Added</value>
-  </data>
-  <data name="TextBlock_NoSocialNetworksAvailableMessage" xml:space="preserve">
-    <value>No social networks are available.</value>
   </data>
   <data name="TextBlock_RemoveFriendConfirmationMessage" xml:space="preserve">
     <value>Are you sure you want to remove {0} from your friends?</value>
@@ -671,23 +644,8 @@ c) Move four checkers 6 points each.
   <data name="Message_GameLoadError" xml:space="preserve">
     <value>The match could not be loaded. Please try again.</value>
   </data>
-  <data name="Message_InvalidSocialLink" xml:space="preserve">
-    <value>Enter a valid link for this social network.</value>
-  </data>
-  <data name="Title_InvalidSocialLink" xml:space="preserve">
-    <value>Invalid link</value>
-  </data>
-  <data name="Title_SocialLinkRemoval" xml:space="preserve">
-    <value>Remove link</value>
-  </data>
   <data name="Title_FriendRemoval" xml:space="preserve">
     <value>Remove friend</value>
-  </data>
-  <data name="Message_ConfirmSocialLinkRemoval" xml:space="preserve">
-    <value>Do you want to remove this link from your profile?</value>
-  </data>
-  <data name="Message_SocialLinkUpdateError" xml:space="preserve">
-    <value>The social media link could not be updated. Please try again.</value>
   </data>
   <data name="Message_MatchWaitingForPlayers" xml:space="preserve">
     <value>Waiting for the other player…</value>
