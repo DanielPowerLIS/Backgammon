@@ -116,6 +116,7 @@
     <Compile Include="Log4NetApplicationLoggerTests.cs" />
     <Compile Include="Domain\MatchBearingOffTests.cs" />
     <Compile Include="Domain\MatchBoardFactoryTests.cs" />
+    <Compile Include="Domain\MatchClockTests.cs" />
     <Compile Include="Domain\MatchMovementTests.cs" />
     <Compile Include="Domain\MatchPreparationFactoryTests.cs" />
     <Compile Include="Domain\MatchStateFactoryTests.cs" />
