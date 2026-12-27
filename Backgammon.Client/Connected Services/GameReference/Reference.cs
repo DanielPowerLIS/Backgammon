@@ -433,6 +433,12 @@ namespace Backgammon.Client.GameReference {
         private int LoserPlayerIdField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private int PointsAwardedField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private bool PointsCreditedField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
         private Backgammon.Client.GameReference.MatchEndReason ReasonField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
@@ -457,6 +463,32 @@ namespace Backgammon.Client.GameReference {
                 if ((this.LoserPlayerIdField.Equals(value) != true)) {
                     this.LoserPlayerIdField = value;
                     this.RaisePropertyChanged("LoserPlayerId");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public int PointsAwarded {
+            get {
+                return this.PointsAwardedField;
+            }
+            set {
+                if ((this.PointsAwardedField.Equals(value) != true)) {
+                    this.PointsAwardedField = value;
+                    this.RaisePropertyChanged("PointsAwarded");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public bool PointsCredited {
+            get {
+                return this.PointsCreditedField;
+            }
+            set {
+                if ((this.PointsCreditedField.Equals(value) != true)) {
+                    this.PointsCreditedField = value;
+                    this.RaisePropertyChanged("PointsCredited");
                 }
             }
         }

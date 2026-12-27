@@ -782,6 +782,12 @@ c) Mover cuatro fichas 6 casillas cada una.
   <data name="Message_MatchLostByCheckers" xml:space="preserve">
     <value>Tu rival retiró todas sus fichas del tablero.</value>
   </data>
+  <data name="Message_MatchPointsCredited" xml:space="preserve">
+    <value>Recibiste {0} puntos.</value>
+  </data>
+  <data name="Message_MatchPointsPending" xml:space="preserve">
+    <value>Tus puntos están pendientes de acreditación.</value>
+  </data>
   <data name="TextBlock_BlueBorneOffCount" xml:space="preserve">
     <value>Azules retiradas: {0}</value>
   </data>

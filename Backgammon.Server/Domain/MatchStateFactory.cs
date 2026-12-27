@@ -227,7 +227,9 @@ namespace Backgammon.Server.Domain
             {
                 WinnerPlayerId = matchResult.WinnerPlayerId,
                 LoserPlayerId = matchResult.LoserPlayerId,
-                Reason = matchResult.Reason
+                Reason = matchResult.Reason,
+                PointsCredited = matchResult.PointsCredited,
+                PointsAwarded = matchResult.PointsAwarded
             };
 
             return resultCopy;
