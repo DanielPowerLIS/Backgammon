@@ -329,6 +329,14 @@ namespace Backgammon.Server.Domain
         {
             int sourcePointNumber = GetBarPointNumber();
 
+            int firstEntryPoint = sourcePointNumber + _direction * _diceState.FirstDieValue;
+            int secondEntryPoint = sourcePointNumber + _direction * _diceState.SecondDieValue;
+
+            if (!CanEnterPoint(firstEntryPoint) && !CanEnterPoint(secondEntryPoint))
+            {
+                return;
+            }
+
             int combinedValue = _diceState.FirstDieValue + _diceState.SecondDieValue;
 
             int destinationNumber = sourcePointNumber + _direction * combinedValue;
