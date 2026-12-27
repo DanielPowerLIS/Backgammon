@@ -14,12 +14,6 @@ namespace Backgammon.Server.Persistence.Data
     
     public partial class Match
     {
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
-        public Match()
-        {
-            this.Plays = new ObservableCollection<Play>();
-        }
-    
         public System.DateTime StartTime { get; set; }
         public System.DateTime EndTime { get; set; }
         public int WinnerPlayer { get; set; }
@@ -28,7 +22,5 @@ namespace Backgammon.Server.Persistence.Data
         public Nullable<System.Guid> MatchId { get; set; }
     
         public virtual Account Account { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ObservableCollection<Play> Plays { get; set; }
     }
 }

@@ -151,22 +151,10 @@
     <Compile Include="Persistence\Data\FriendShip.cs">
       <DependentUpon>Backgammon_Model.tt</DependentUpon>
     </Compile>
-    <Compile Include="Persistence\Data\Lobby.cs">
-      <DependentUpon>Backgammon_Model.tt</DependentUpon>
-    </Compile>
     <Compile Include="Persistence\Data\Match.cs">
       <DependentUpon>Backgammon_Model.tt</DependentUpon>
     </Compile>
-    <Compile Include="Persistence\Data\Participate.cs">
-      <DependentUpon>Backgammon_Model.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Persistence\Data\Play.cs">
-      <DependentUpon>Backgammon_Model.tt</DependentUpon>
-    </Compile>
     <Compile Include="Persistence\Data\Profile.cs">
-      <DependentUpon>Backgammon_Model.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Persistence\Data\StateLobby.cs">
       <DependentUpon>Backgammon_Model.tt</DependentUpon>
     </Compile>
     <Compile Include="Persistence\Repositories\AccountRepository.cs" />

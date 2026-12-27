@@ -22,10 +22,6 @@ namespace Backgammon.Server.Persistence.Data
             this.FriendShips = new ObservableCollection<FriendShip>();
             this.FriendShips1 = new ObservableCollection<FriendShip>();
             this.Matches = new ObservableCollection<Match>();
-            this.Participates = new ObservableCollection<Participate>();
-            this.Participates1 = new ObservableCollection<Participate>();
-            this.Plays = new ObservableCollection<Play>();
-            this.Plays1 = new ObservableCollection<Play>();
         }
     
         public string Email { get; set; }
@@ -50,13 +46,5 @@ namespace Backgammon.Server.Persistence.Data
         public virtual ObservableCollection<FriendShip> FriendShips1 { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ObservableCollection<Match> Matches { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ObservableCollection<Participate> Participates { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ObservableCollection<Participate> Participates1 { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ObservableCollection<Play> Plays { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ObservableCollection<Play> Plays1 { get; set; }
     }
 }
