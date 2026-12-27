@@ -728,7 +728,16 @@ namespace Backgammon.Client.Properties {
                 return ResourceManager.GetString("Message_MatchLostByCheckers", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Recibiste {0} puntos..
+        /// </summary>
+        public static string Message_MatchPointsCredited {
+            get {
+                return ResourceManager.GetString("Message_MatchPointsCredited", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Se agotó tu tiempo global..
         /// </summary>

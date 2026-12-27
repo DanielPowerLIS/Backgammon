@@ -17,6 +17,12 @@ namespace Backgammon.Server.Services.Data.Match
         public MatchEndReason Reason { get; set; }
 
         [DataMember]
+        public bool PointsCredited { get; set; }
+
+        [DataMember]
+        public int PointsAwarded { get; set; }
+
+        [DataMember]
         public bool IsSavePending { get; set; }
 
         public MatchResult()
