@@ -41,9 +41,13 @@
     </Page.Resources>
 
     <Grid Background="{StaticResource PageBackgroundBrush}">
-        <Viewbox Stretch="Uniform">
+        <Viewbox Stretch="Uniform"
+                 MaxWidth="1150"
+                 MaxHeight="650"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center">
             <Grid Width="900"
-                  Height="500">
+                  Height="440">
 
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="250"/>
@@ -56,14 +60,14 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
                     <Ellipse Grid.Row="0"
                              x:Name="ellipseAvatar"
                              Width="107"
                              Height="111"
-                             Margin="0,50,0,15"
+                             Margin="0,35,0,15"
                              HorizontalAlignment="Center"
                              Stroke="{StaticResource CyanAccentBrush}"
                              StrokeThickness="2"
@@ -106,14 +110,19 @@
                         Background="{StaticResource CyanAccentBrush}"
                         Margin="0,35"/>
 
-                <Grid Grid.Column="2"
-                      Margin="30,20,30,20">
+                <Border Grid.Column="2"
+                        Margin="30,30,20,30"
+                        Padding="18"
+                        BorderBrush="{StaticResource CyanAccentBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Background="{StaticResource ControlBackgroundBrush}">
+                <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
                     <Grid Grid.Row="0"
@@ -238,115 +247,17 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <StackPanel Grid.Row="3">
-                        <TextBlock Text="{x:Static properties:Resources.TextBlock_SocialMedia}"
-                                   FontSize="20"
-                                   Foreground="{StaticResource CyanAccentBrush}"
-                                   Margin="0,0,0,5"/>
-
-                        <Grid Margin="0,3">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="110"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition x:Name="facebookActionColumn" Width="160"/>
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock Grid.Column="0"
-                                       Text="Facebook:"
-                                       FontSize="18"
-                                       Foreground="{StaticResource CyanAccentBrush}"
-                                       VerticalAlignment="Center"/>
-
-                            <TextBlock Grid.Column="1"
-                                       x:Name="textBlockFacebook"
-                                       FontSize="18"
-                                       Foreground="{StaticResource PinkAccentBrush}"
-                                       VerticalAlignment="Center"
-                                       TextTrimming="CharacterEllipsis"
-                                       ToolTip="{Binding Text, ElementName=textBlockFacebook}"/>
-
-                            <Button x:Name="buttonAddFacebook"
-                                    Grid.Column="2"
-                                    Content="{x:Static properties:Resources.Button_AddLink}"
-                                    Style="{StaticResource ProfileButtonStyle}"
-                                    Width="150"
-                                    Height="36"
-                                    HorizontalAlignment="Right"
-                                    Click="OnAddFacebookClick"/>
-                        </Grid>
-
-                        <Grid Margin="0,3">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="110"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition x:Name="instagramActionColumn" Width="160"/>
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock Grid.Column="0"
-                                       Text="Instagram:"
-                                       FontSize="18"
-                                       Foreground="{StaticResource CyanAccentBrush}"
-                                       VerticalAlignment="Center"/>
-
-                            <TextBlock Grid.Column="1"
-                                       x:Name="textBlockInstagram"
-                                       FontSize="18"
-                                       Foreground="{StaticResource PinkAccentBrush}"
-                                       VerticalAlignment="Center"
-                                       TextTrimming="CharacterEllipsis"
-                                       ToolTip="{Binding Text, ElementName=textBlockInstagram}"/>
-
-                            <Button x:Name="buttonAddInstagram"
-                                    Grid.Column="2"
-                                    Content="{x:Static properties:Resources.Button_AddLink}"
-                                    Style="{StaticResource ProfileButtonStyle}"
-                                    Width="150"
-                                    Height="36"
-                                    HorizontalAlignment="Right"
-                                    Click="OnAddInstagramClick"/>
-                        </Grid>
-
-                        <Grid Margin="0,3">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="110"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition x:Name="tikTokActionColumn" Width="160"/>
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock Grid.Column="0"
-                                       Text="TikTok:"
-                                       FontSize="18"
-                                       Foreground="{StaticResource CyanAccentBrush}"
-                                       VerticalAlignment="Center"/>
-
-                            <TextBlock Grid.Column="1"
-                                       x:Name="textBlockTikTok"
-                                       FontSize="18"
-                                       Foreground="{StaticResource PinkAccentBrush}"
-                                       VerticalAlignment="Center"
-                                       TextTrimming="CharacterEllipsis"
-                                       ToolTip="{Binding Text, ElementName=textBlockTikTok}"/>
-
-                            <Button x:Name="buttonAddTikTok"
-                                    Grid.Column="2"
-                                    Content="{x:Static properties:Resources.Button_AddLink}"
-                                    Style="{StaticResource ProfileButtonStyle}"
-                                    Width="150"
-                                    Height="36"
-                                    HorizontalAlignment="Right"
-                                    Click="OnAddTikTokClick"/>
-                        </Grid>
-                    </StackPanel>
-
-                    <Button Grid.Row="4"
+                    <Button Grid.Row="3"
                             Content="{x:Static properties:Resources.Button_Back}"
                             Style="{StaticResource ProfileButtonStyle}"
                             Width="100"
                             Height="35"
                             HorizontalAlignment="Right"
+                            VerticalAlignment="Bottom"
                             Margin="0,5,0,0"
                             Click="OnBackClick"/>
                 </Grid>
+                </Border>
             </Grid>
         </Viewbox>
     </Grid>

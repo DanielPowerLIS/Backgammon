@@ -29,21 +29,5 @@ namespace Backgammon.Server.Services.Contracts
         [FaultContract(typeof(PlayerProfileFault))]
         void UpdateDescription(string sessionId, string description);
 
-        [OperationContract]
-        [FaultContract(typeof(PlayerProfileFault))]
-        List<SocialMediaType> GetSocialMediaTypes(string sessionId);
-
-        [OperationContract]
-        [FaultContract(typeof(PlayerProfileFault))]
-        SocialMediaLink AddSocialMediaLink(string sessionId, int socialMediaTypeId, string url);
-
-        [OperationContract]
-        [FaultContract(typeof(PlayerProfileFault))]
-        void RemoveSocialMediaLink(string sessionId, int socialMediaLinkId);
-
-        [OperationContract]
-        [FaultContract(typeof(PlayerProfileFault))]
-        SocialMediaLink UpdateSocialMediaLink(string sessionId, int socialMediaLinkId, string url);
-
     }
 }

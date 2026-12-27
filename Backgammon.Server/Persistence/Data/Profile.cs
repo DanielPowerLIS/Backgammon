@@ -18,7 +18,6 @@ namespace Backgammon.Server.Persistence.Data
         public Profile()
         {
             this.Accounts = new ObservableCollection<Account>();
-            this.SocialMedias = new ObservableCollection<SocialMedia>();
         }
     
         public int Wins { get; set; }
@@ -31,7 +30,5 @@ namespace Backgammon.Server.Persistence.Data
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ObservableCollection<Account> Accounts { get; set; }
         public virtual Avatar Avatar { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ObservableCollection<SocialMedia> SocialMedias { get; set; }
     }
 }

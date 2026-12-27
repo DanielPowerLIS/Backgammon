@@ -14,9 +14,7 @@
         <EntityTypeShape EntityType="BackgammonModel.Participate" Width="1.5" PointX="17.125" PointY="13" />
         <EntityTypeShape EntityType="BackgammonModel.Play" Width="1.5" PointX="16.375" PointY="9.25" />
         <EntityTypeShape EntityType="BackgammonModel.Profile" Width="1.5" PointX="9.5" PointY="7" />
-        <EntityTypeShape EntityType="BackgammonModel.SocialMedia" Width="1.5" PointX="11.875" PointY="5.125" />
         <EntityTypeShape EntityType="BackgammonModel.StateLobby" Width="1.5" PointX="12.625" PointY="19.375" />
-        <EntityTypeShape EntityType="BackgammonModel.TypeSocialMedia" Width="1.5" PointX="9.625" PointY="3.375" />
         <AssociationConnector Association="BackgammonModel.FK_Account_Profile" />
         <AssociationConnector Association="BackgammonModel.FK_FriendRequest_Account" />
         <AssociationConnector Association="BackgammonModel.FK_FriendRequest_Account1" />
@@ -31,8 +29,6 @@
         <AssociationConnector Association="BackgammonModel.FK_Lobby_StateLobby" />
         <AssociationConnector Association="BackgammonModel.FK_Participate_Lobby" />
         <AssociationConnector Association="BackgammonModel.FK_Play_Match" />
-        <AssociationConnector Association="BackgammonModel.FK_SocialMedia_Profile" />
-        <AssociationConnector Association="BackgammonModel.FK_SocialMedia_TypeSocialMedia" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

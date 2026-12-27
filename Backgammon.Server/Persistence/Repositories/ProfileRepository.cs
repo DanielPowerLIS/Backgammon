@@ -28,7 +28,6 @@ namespace Backgammon.Server.Persistence.Repositories
                 Profile targetProfile = await databaseContext.Profiles
                     .Include(profile => profile.Avatar)
                     .Include(profile => profile.Accounts)
-                    .Include(profile => profile.SocialMedias)
                     .AsNoTracking()
                     .FirstOrDefaultAsync(profile => profile.IdProfilePK == profileId)
                     .ConfigureAwait(false);
@@ -78,71 +77,6 @@ namespace Backgammon.Server.Persistence.Repositories
                     targetProfile.Description = description;
                     await databaseContext.SaveChangesAsync().ConfigureAwait(false);
                 }
-            }
-        }
-
-        public async Task<List<TypeSocialMedia>> GetSocialMediaTypesAsync()
-        {
-            using (var databaseContext = new BackgammonEntities())
-            {
-                List<TypeSocialMedia> socialMediaTypes = await databaseContext.TypeSocialMedias
-                    .AsNoTracking()
-                    .ToListAsync()
-                    .ConfigureAwait(false);
-
-                return socialMediaTypes;
-            }
-        }
-
-        public async Task<SocialMedia> AddSocialMediaLinkAsync(int profileId, int typeId, string url)
-        {
-            using (var databaseContext = new BackgammonEntities())
-            {
-                var newSocialMedia = new SocialMedia
-                {
-                    IdProfileFK = profileId,
-                    IdTypeSocialMediaFK = typeId,
-                    Link = url
-                };
-
-                databaseContext.SocialMedias.Add(newSocialMedia);
-                await databaseContext.SaveChangesAsync().ConfigureAwait(false);
-
-                return newSocialMedia;
-            }
-        }
-
-        public async Task RemoveSocialMediaLinkAsync(int profileId, int linkId)
-        {
-            using (var databaseContext = new BackgammonEntities())
-            {
-                SocialMedia targetLink = await databaseContext.SocialMedias
-                    .FirstOrDefaultAsync(link => link.IdSocialMediaPK == linkId && link.IdProfileFK == profileId)
-                    .ConfigureAwait(false);
-
-                if (targetLink != null)
-                {
-                    databaseContext.SocialMedias.Remove(targetLink);
-                    await databaseContext.SaveChangesAsync().ConfigureAwait(false);
-                }
-            }
-        }
-
-        public async Task<SocialMedia> UpdateSocialMediaLinkAsync(int profileId, int linkId, string url)
-        {
-            using (var databaseContext = new BackgammonEntities())
-            {
-                SocialMedia targetLink = await databaseContext.SocialMedias
-                    .FirstOrDefaultAsync(link => link.IdSocialMediaPK == linkId && link.IdProfileFK == profileId)
-                    .ConfigureAwait(false);
-
-                if (targetLink != null)
-                {
-                    targetLink.Link = url;
-                    await databaseContext.SaveChangesAsync().ConfigureAwait(false);
-                }
-
-                return targetLink;
             }
         }
 

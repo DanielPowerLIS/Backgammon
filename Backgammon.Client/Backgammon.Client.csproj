@@ -201,7 +201,6 @@
     <Compile Include="Views\Models\AvatarOption.cs" />
     <Compile Include="Controllers\Registration\RegistrationLimits.cs" />
     <Compile Include="Controllers\Data\InputValidationResult.cs" />
-    <Compile Include="Views\Models\SocialNetworkOption.cs" />
     <Compile Include="Settings\Logging\IApplicationLogger.cs" />
     <Compile Include="Settings\Logging\Log4NetApplicationLogger.cs" />
     <Compile Include="Views\Models\AlertType.cs" />
@@ -210,9 +209,6 @@
     </Compile>
     <Compile Include="Views\Dialog\AddFriendDialog.xaml.cs">
       <DependentUpon>AddFriendDialog.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\Dialog\AddSocialLinkDialog.xaml.cs">
-      <DependentUpon>AddSocialLinkDialog.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\Dialog\AlertDialog.xaml.cs">
       <DependentUpon>AlertDialog.xaml</DependentUpon>
@@ -228,9 +224,6 @@
     </Compile>
     <Compile Include="Views\Dialog\FriendProfileDialog.xaml.cs">
       <DependentUpon>FriendProfileDialog.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\Dialog\SelectSocialNetworkDialog.xaml.cs">
-      <DependentUpon>SelectSocialNetworkDialog.xaml</DependentUpon>
     </Compile>
     <Compile Include="Controllers\Game\BoardPoint.cs" />
     <Compile Include="Controllers\Game\BoardState.cs" />
@@ -303,10 +296,6 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\Dialog\AddSocialLinkDialog.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
     <Page Include="Views\Dialog\AlertDialog.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -336,10 +325,6 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Dialog\InvitationWindow.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\Dialog\SelectSocialNetworkDialog.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -638,12 +623,6 @@
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
     <None Include="Connected Services\ProfileReference\Backgammon.Client.ProfileReference.PlayerProfile.datasource">
-      <DependentUpon>Reference.svcmap</DependentUpon>
-    </None>
-    <None Include="Connected Services\ProfileReference\Backgammon.Client.ProfileReference.SocialMediaLink.datasource">
-      <DependentUpon>Reference.svcmap</DependentUpon>
-    </None>
-    <None Include="Connected Services\ProfileReference\Backgammon.Client.ProfileReference.SocialMediaType.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
     <None Include="Connected Services\ProfileReference\ProfileService1.wsdl" />

@@ -60,42 +60,6 @@
   <wsdl:message name="IProfileService_UpdateDescription_PlayerProfileFaultFault_FaultMessage">
     <wsdl:part xmlns:q5="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q5:PlayerProfileFault" />
   </wsdl:message>
-  <wsdl:message name="IProfileService_GetSocialMediaTypes_InputMessage">
-    <wsdl:part name="parameters" element="tns:GetSocialMediaTypes" />
-  </wsdl:message>
-  <wsdl:message name="IProfileService_GetSocialMediaTypes_OutputMessage">
-    <wsdl:part name="parameters" element="tns:GetSocialMediaTypesResponse" />
-  </wsdl:message>
-  <wsdl:message name="IProfileService_GetSocialMediaTypes_PlayerProfileFaultFault_FaultMessage">
-    <wsdl:part xmlns:q6="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q6:PlayerProfileFault" />
-  </wsdl:message>
-  <wsdl:message name="IProfileService_AddSocialMediaLink_InputMessage">
-    <wsdl:part name="parameters" element="tns:AddSocialMediaLink" />
-  </wsdl:message>
-  <wsdl:message name="IProfileService_AddSocialMediaLink_OutputMessage">
-    <wsdl:part name="parameters" element="tns:AddSocialMediaLinkResponse" />
-  </wsdl:message>
-  <wsdl:message name="IProfileService_AddSocialMediaLink_PlayerProfileFaultFault_FaultMessage">
-    <wsdl:part xmlns:q7="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q7:PlayerProfileFault" />
-  </wsdl:message>
-  <wsdl:message name="IProfileService_RemoveSocialMediaLink_InputMessage">
-    <wsdl:part name="parameters" element="tns:RemoveSocialMediaLink" />
-  </wsdl:message>
-  <wsdl:message name="IProfileService_RemoveSocialMediaLink_OutputMessage">
-    <wsdl:part name="parameters" element="tns:RemoveSocialMediaLinkResponse" />
-  </wsdl:message>
-  <wsdl:message name="IProfileService_RemoveSocialMediaLink_PlayerProfileFaultFault_FaultMessage">
-    <wsdl:part xmlns:q8="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q8:PlayerProfileFault" />
-  </wsdl:message>
-  <wsdl:message name="IProfileService_UpdateSocialMediaLink_InputMessage">
-    <wsdl:part name="parameters" element="tns:UpdateSocialMediaLink" />
-  </wsdl:message>
-  <wsdl:message name="IProfileService_UpdateSocialMediaLink_OutputMessage">
-    <wsdl:part name="parameters" element="tns:UpdateSocialMediaLinkResponse" />
-  </wsdl:message>
-  <wsdl:message name="IProfileService_UpdateSocialMediaLink_PlayerProfileFaultFault_FaultMessage">
-    <wsdl:part xmlns:q9="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" name="detail" element="q9:PlayerProfileFault" />
-  </wsdl:message>
   <wsdl:portType name="IProfileService">
     <wsdl:operation name="GetPlayerProfile">
       <wsdl:input wsaw:Action="http://tempuri.org/IProfileService/GetPlayerProfile" message="tns:IProfileService_GetPlayerProfile_InputMessage" />
@@ -121,26 +85,6 @@
       <wsdl:input wsaw:Action="http://tempuri.org/IProfileService/UpdateDescription" message="tns:IProfileService_UpdateDescription_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/IProfileService/UpdateDescriptionResponse" message="tns:IProfileService_UpdateDescription_OutputMessage" />
       <wsdl:fault wsaw:Action="http://tempuri.org/IProfileService/UpdateDescriptionPlayerProfileFaultFault" name="PlayerProfileFaultFault" message="tns:IProfileService_UpdateDescription_PlayerProfileFaultFault_FaultMessage" />
-    </wsdl:operation>
-    <wsdl:operation name="GetSocialMediaTypes">
-      <wsdl:input wsaw:Action="http://tempuri.org/IProfileService/GetSocialMediaTypes" message="tns:IProfileService_GetSocialMediaTypes_InputMessage" />
-      <wsdl:output wsaw:Action="http://tempuri.org/IProfileService/GetSocialMediaTypesResponse" message="tns:IProfileService_GetSocialMediaTypes_OutputMessage" />
-      <wsdl:fault wsaw:Action="http://tempuri.org/IProfileService/GetSocialMediaTypesPlayerProfileFaultFault" name="PlayerProfileFaultFault" message="tns:IProfileService_GetSocialMediaTypes_PlayerProfileFaultFault_FaultMessage" />
-    </wsdl:operation>
-    <wsdl:operation name="AddSocialMediaLink">
-      <wsdl:input wsaw:Action="http://tempuri.org/IProfileService/AddSocialMediaLink" message="tns:IProfileService_AddSocialMediaLink_InputMessage" />
-      <wsdl:output wsaw:Action="http://tempuri.org/IProfileService/AddSocialMediaLinkResponse" message="tns:IProfileService_AddSocialMediaLink_OutputMessage" />
-      <wsdl:fault wsaw:Action="http://tempuri.org/IProfileService/AddSocialMediaLinkPlayerProfileFaultFault" name="PlayerProfileFaultFault" message="tns:IProfileService_AddSocialMediaLink_PlayerProfileFaultFault_FaultMessage" />
-    </wsdl:operation>
-    <wsdl:operation name="RemoveSocialMediaLink">
-      <wsdl:input wsaw:Action="http://tempuri.org/IProfileService/RemoveSocialMediaLink" message="tns:IProfileService_RemoveSocialMediaLink_InputMessage" />
-      <wsdl:output wsaw:Action="http://tempuri.org/IProfileService/RemoveSocialMediaLinkResponse" message="tns:IProfileService_RemoveSocialMediaLink_OutputMessage" />
-      <wsdl:fault wsaw:Action="http://tempuri.org/IProfileService/RemoveSocialMediaLinkPlayerProfileFaultFault" name="PlayerProfileFaultFault" message="tns:IProfileService_RemoveSocialMediaLink_PlayerProfileFaultFault_FaultMessage" />
-    </wsdl:operation>
-    <wsdl:operation name="UpdateSocialMediaLink">
-      <wsdl:input wsaw:Action="http://tempuri.org/IProfileService/UpdateSocialMediaLink" message="tns:IProfileService_UpdateSocialMediaLink_InputMessage" />
-      <wsdl:output wsaw:Action="http://tempuri.org/IProfileService/UpdateSocialMediaLinkResponse" message="tns:IProfileService_UpdateSocialMediaLink_OutputMessage" />
-      <wsdl:fault wsaw:Action="http://tempuri.org/IProfileService/UpdateSocialMediaLinkPlayerProfileFaultFault" name="PlayerProfileFaultFault" message="tns:IProfileService_UpdateSocialMediaLink_PlayerProfileFaultFault_FaultMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="NetTcpBinding_IProfileService" type="tns:IProfileService">
@@ -196,54 +140,6 @@
     </wsdl:operation>
     <wsdl:operation name="UpdateDescription">
       <soap12:operation soapAction="http://tempuri.org/IProfileService/UpdateDescription" style="document" />
-      <wsdl:input>
-        <soap12:body use="literal" />
-      </wsdl:input>
-      <wsdl:output>
-        <soap12:body use="literal" />
-      </wsdl:output>
-      <wsdl:fault name="PlayerProfileFaultFault">
-        <soap12:fault use="literal" name="PlayerProfileFaultFault" namespace="" />
-      </wsdl:fault>
-    </wsdl:operation>
-    <wsdl:operation name="GetSocialMediaTypes">
-      <soap12:operation soapAction="http://tempuri.org/IProfileService/GetSocialMediaTypes" style="document" />
-      <wsdl:input>
-        <soap12:body use="literal" />
-      </wsdl:input>
-      <wsdl:output>
-        <soap12:body use="literal" />
-      </wsdl:output>
-      <wsdl:fault name="PlayerProfileFaultFault">
-        <soap12:fault use="literal" name="PlayerProfileFaultFault" namespace="" />
-      </wsdl:fault>
-    </wsdl:operation>
-    <wsdl:operation name="AddSocialMediaLink">
-      <soap12:operation soapAction="http://tempuri.org/IProfileService/AddSocialMediaLink" style="document" />
-      <wsdl:input>
-        <soap12:body use="literal" />
-      </wsdl:input>
-      <wsdl:output>
-        <soap12:body use="literal" />
-      </wsdl:output>
-      <wsdl:fault name="PlayerProfileFaultFault">
-        <soap12:fault use="literal" name="PlayerProfileFaultFault" namespace="" />
-      </wsdl:fault>
-    </wsdl:operation>
-    <wsdl:operation name="RemoveSocialMediaLink">
-      <soap12:operation soapAction="http://tempuri.org/IProfileService/RemoveSocialMediaLink" style="document" />
-      <wsdl:input>
-        <soap12:body use="literal" />
-      </wsdl:input>
-      <wsdl:output>
-        <soap12:body use="literal" />
-      </wsdl:output>
-      <wsdl:fault name="PlayerProfileFaultFault">
-        <soap12:fault use="literal" name="PlayerProfileFaultFault" namespace="" />
-      </wsdl:fault>
-    </wsdl:operation>
-    <wsdl:operation name="UpdateSocialMediaLink">
-      <soap12:operation soapAction="http://tempuri.org/IProfileService/UpdateSocialMediaLink" style="document" />
       <wsdl:input>
         <soap12:body use="literal" />
       </wsdl:input>

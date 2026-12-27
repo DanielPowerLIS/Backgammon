@@ -1,0 +1,17 @@
+USE [backgammon];
+GO
+
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+
+IF OBJECT_ID(N'dbo.SocialMedia', N'U') IS NOT NULL
+BEGIN
+    DROP TABLE dbo.SocialMedia;
+END;
+
+IF OBJECT_ID(N'dbo.TypeSocialMedia', N'U') IS NOT NULL
+BEGIN
+    DROP TABLE dbo.TypeSocialMedia;
+END;
+
+COMMIT TRANSACTION;
