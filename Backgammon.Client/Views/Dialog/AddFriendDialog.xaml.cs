@@ -3,6 +3,7 @@ using System.ServiceModel;
 using System.Threading.Tasks;
 using System.Windows;
 
+using Backgammon.Client.Controllers;
 using Backgammon.Client.Controllers.Friends;
 using Backgammon.Client.FriendReference;
 using Backgammon.Client.Settings.Logging;
@@ -62,23 +63,27 @@ namespace Backgammon.Client.Views.Dialog
                 await _friendController.SendFriendRequestAsync(identifier, byEmail);
                 DialogResult = true;
             }
-            catch (FaultException<FriendFault>)
+            catch (FaultException<FriendFault> friendException)
             {
-                ShowSendError();
+                ShowSendError(GetSendErrorMessage(friendException.Detail?.ErrorCode));
+            }
+            catch (FaultException)
+            {
+                ShowSendError(Properties.Resources.TextBlock_FriendRequestSendErrorMessage);
             }
             catch (CommunicationException communicationException)
             {
                 ApplicationLogger.LogError(
                     communicationException, "A communication failure prevented the friend request.");
 
-                ShowSendError();
+                ShowSendError(Properties.Resources.Message_FriendRequestCommunicationError);
             }
             catch (TimeoutException timeoutException)
             {
                 ApplicationLogger.LogError(
                     timeoutException, "The friend request exceeded the time limit.");
 
-                ShowSendError();
+                ShowSendError(Properties.Resources.Message_FriendRequestTimeout);
             }
             finally
             {
@@ -87,11 +92,41 @@ namespace Backgammon.Client.Views.Dialog
             }
         }
 
-        private void ShowSendError()
+        private static string GetSendErrorMessage(string errorCode)
+        {
+            string message = Properties.Resources.TextBlock_FriendRequestSendErrorMessage;
+            switch (errorCode)
+            {
+                case ErrorCodes.InvalidInput:
+                    message = Properties.Resources.Message_FriendRequestInvalidInput;
+                    break;
+                case ErrorCodes.FriendRecipientNotFound:
+                    message = Properties.Resources.Message_FriendRequestRecipientNotFound;
+                    break;
+                case ErrorCodes.CannotAddSelf:
+                    message = Properties.Resources.Message_FriendRequestToSelf;
+                    break;
+                case ErrorCodes.AlreadyFriends:
+                    message = Properties.Resources.Message_FriendRequestAlreadyFriends;
+                    break;
+                case ErrorCodes.FriendRequestAlreadyPending:
+                    message = Properties.Resources.Message_FriendRequestAlreadyPending;
+                    break;
+                case ErrorCodes.SessionExpired:
+                    message = Properties.Resources.Message_FriendRequestSessionExpired;
+                    break;
+                case ErrorCodes.ServiceUnavailable:
+                    message = Properties.Resources.Message_FriendRequestServiceUnavailable;
+                    break;
+            }
+            return message;
+        }
+
+        private void ShowSendError(string message)
         {
             var dialog = new AlertDialog(
                 Properties.Resources.TextBlock_FriendRequestSendErrorTitle,
-                Properties.Resources.TextBlock_FriendRequestSendErrorMessage,
+                message,
                 AlertType.Error);
 
             dialog.Owner = this;

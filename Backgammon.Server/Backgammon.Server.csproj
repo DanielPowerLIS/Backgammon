@@ -269,6 +269,8 @@
     <Compile Include="SupportServices\Services\EmailService.cs" />
     <Compile Include="SupportServices\Entrance.cs" />
     <Compile Include="SupportServices\Exceptions\AccountCodeUnavailableException.cs" />
+    <Compile Include="SupportServices\Exceptions\FriendRequestRejectedException.cs" />
+    <Compile Include="SupportServices\Exceptions\LobbyFullException.cs" />
     <Compile Include="SupportServices\GuestUsernameGenerator.cs" />
     <Compile Include="SupportServices\Services\HashService.cs" />
     <Compile Include="Services\Manager\LobbyManager.cs" />

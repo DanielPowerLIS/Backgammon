@@ -101,31 +101,36 @@ namespace Backgammon.Client
                 {
                     await CloseInvitationAsync(controller);
                 }
+                return;
             }
             catch (FaultException<InvitationFault>)
             {
-                DisableInvitations(version);
-                
-
-                await CloseInvitationAsync(controller);
+                // The service logs the rejection.
             }
             catch (CommunicationException communicationException)
             {
-                DisableInvitations(version);
                 ApplicationLogger.LogError(
                     communicationException,
                     "The invitation channel could not be registered.");
-
-                await CloseInvitationAsync(controller);
             }
             catch (TimeoutException timeoutException)
             {
-                DisableInvitations(version);
                 ApplicationLogger.LogError(
                     timeoutException,
                     "Invitation registration exceeded the time limit.");
+            }
 
-                await CloseInvitationAsync(controller);
+            DisableInvitations(version);
+            await CloseInvitationAsync(controller);
+
+            if (version == _sessionVersion)
+            {
+                var dialog = new AlertDialog(Properties.Resources.Title_InvitationReception,
+                    Properties.Resources.Message_InvitationReceptionError, AlertType.Error)
+                {
+                    Owner = this
+                };
+                dialog.ShowDialog();
             }
         }
 
