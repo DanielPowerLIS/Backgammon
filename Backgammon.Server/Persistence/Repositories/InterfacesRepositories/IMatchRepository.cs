@@ -4,6 +4,6 @@ namespace Backgammon.Server.Persistence.Repositories.InterfacesRepositories
 {
     internal interface IMatchRepository
     {
-        void SaveWinner(CompletedMatch completedMatch);
+        int SaveWinner(CompletedMatch completedMatch);
     }
 }

@@ -1050,6 +1050,17 @@ namespace Backgammon.Client.Views.Game
             }
 
             string message = GetMatchResultMessage(result, hasWon);
+            bool isRegisteredWinner = hasWon &&
+                !PlayerSessionContext.GetSession().IsGuest;
+
+            if (isRegisteredWinner && result.PointsCredited)
+            {
+                string pointsMessage = string.Format(
+                    Properties.Resources.Message_MatchPointsCredited,
+                    result.PointsAwarded);
+
+                message = message + "\n" + pointsMessage;
+            }
 
             var dialog = new AccountDialog(heading, message);
 

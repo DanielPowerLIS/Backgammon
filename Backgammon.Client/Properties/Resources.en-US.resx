@@ -845,6 +845,9 @@ c) Move four checkers 6 points each.
   <data name="Message_MatchLostByCheckers" xml:space="preserve">
     <value>Your opponent removed all their checkers from the board.</value>
   </data>
+  <data name="Message_MatchPointsCredited" xml:space="preserve">
+    <value>You earned {0} points.</value>
+  </data>
   <data name="TextBlock_BlueBorneOffCount" xml:space="preserve">
     <value>Blue checkers removed: {0}</value>
   </data>

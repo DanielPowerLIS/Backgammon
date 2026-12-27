@@ -14,7 +14,7 @@ namespace Backgammon.Server.Persistence.Repositories
     {
         private const int VictoryBonus = 100;
 
-        public void SaveWinner(CompletedMatch completedMatch)
+        public int SaveWinner(CompletedMatch completedMatch)
         {
             if (completedMatch == null)
             {
@@ -23,7 +23,7 @@ namespace Backgammon.Server.Persistence.Repositories
 
             if (completedMatch.WinnerProfileId <= 0)
             {
-                return;
+                return 0;
             }
 
             int earnedPoints = checked(completedMatch.SharedPot + VictoryBonus);
@@ -31,20 +31,29 @@ namespace Backgammon.Server.Persistence.Repositories
             using (var databaseContext = new BackgammonEntities())
             using (var transaction = databaseContext.Database.BeginTransaction())
             {
-                bool resultExists = databaseContext.Matches.Any(match => match.MatchId == completedMatch.MatchId);
-                if (resultExists) 
+                Match existingMatch = databaseContext.Matches
+                    .AsNoTracking()
+                    .FirstOrDefault(match => match.MatchId == completedMatch.MatchId);
+
+                if (existingMatch != null)
                 {
-                    return;
+                    transaction.Commit();
+                    return existingMatch.WinnerPoints;
                 }
 
                 PersistenceAccount winnerAccount = FindWinnerAccount(databaseContext, completedMatch.WinnerProfileId);
 
                 winnerAccount.Profile.Points = checked(winnerAccount.Profile.Points + earnedPoints);
                 winnerAccount.Profile.Wins = checked(winnerAccount.Profile.Wins + 1);
-                Match savedMatch = CreateMatch(completedMatch,winnerAccount.IdAccountPK,earnedPoints);
+                Match savedMatch = CreateMatch(
+                    completedMatch,
+                    winnerAccount.IdAccountPK,
+                    earnedPoints);
                 databaseContext.Matches.Add(savedMatch);
                 databaseContext.SaveChanges();
                 transaction.Commit();
+
+                return earnedPoints;
             }
         }
 

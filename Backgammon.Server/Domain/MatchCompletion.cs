@@ -46,8 +46,12 @@ namespace Backgammon.Server.Domain
             matchState.Turn.AvailableMoves = Array.Empty<CheckerMove>();
 
             activeMatch.TurnHistory.Clear();
-            activeMatch.PendingCompletedMatch = CreateCompletedMatch(activeMatch, result);
-            TrySavePendingResult(activeMatch);
+
+            if (winnerPlayerId > 0)
+            {
+                activeMatch.PendingCompletedMatch = CreateCompletedMatch(activeMatch, result);
+                TrySavePendingResult(activeMatch);
+            }
 
             completed = true;
 
@@ -113,8 +117,12 @@ namespace Backgammon.Server.Domain
 
             try
             {
-                matchRepository.SaveWinner(pendingResult);
+                int awardedPoints = matchRepository.SaveWinner(pendingResult);
+
+                activeMatch.State.Result.PointsAwarded = awardedPoints;
+                activeMatch.State.Result.PointsCredited = true;
                 activeMatch.PendingCompletedMatch = null;
+                activeMatch.State.Version++;
             }
             catch (DbUpdateException databaseException)
             {
