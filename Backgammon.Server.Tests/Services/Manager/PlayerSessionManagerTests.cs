@@ -1,7 +1,8 @@
-﻿using System;
+using System;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using Backgammon.Server.Services.Data.Accounts;
 using Backgammon.Server.Services.Manager;
 
 namespace Backgammon.Server.Tests.Services.Manager
@@ -9,63 +10,80 @@ namespace Backgammon.Server.Tests.Services.Manager
     [TestClass]
     public class PlayerSessionManagerTests
     {
-        /* TODO: Implement tests for PlayerSessionManager class
         [TestMethod]
-        public void GetSession_UnknownId_ThrowsUnauthorizedAccessException()
+        public void GetSession_Unknown_ThrowsUnauthorizedAccess()
         {
-            var sessionManager = new PlayerSessionManager();
-            string badSessionId = "invalid-session-id";
-            bool wasCatched = false;
+            var manager = new PlayerSessionManager();
+            string sessionId = "invalid-session-id";
+
+            Assert.Throws<UnauthorizedAccessException>(
+                () => manager.GetSession(sessionId, false));
+        }
+
+        [TestMethod]
+        public void CreateSession_Valid_StoresId()
+        {
+            var manager = new PlayerSessionManager();
+            PlayerSession session = manager.CreateSession(1, "TestUser");
 
             try
             {
-                sessionManager.GetSession(badSessionId, false);
+                PlayerSession stored = manager.GetSession(session.SessionId, false);
+
+                Assert.AreEqual(session.SessionId, stored.SessionId);
             }
-            catch (UnauthorizedAccessException)
+            finally
             {
-                wasCatched = true;
+                manager.RemoveSession(session.SessionId);
             }
-
-            Assert.IsTrue(wasCatched);
         }
 
         [TestMethod]
-        public void CreateSession_ValidPlayer_ReturnsStoredSession()
-        { 
-            var sessionManager = new PlayerSessionManager();
-            var playerSession = sessionManager.CreateSession(1, "TestUser");
-
-            var storedSession = sessionManager.GetSession(playerSession.SessionId, false);
-
-            Assert.IsNotNull(storedSession);
-            Assert.AreEqual(playerSession.PlayerId, storedSession.PlayerId);
-            Assert.AreEqual(playerSession.Username, storedSession.Username);
-            Assert.AreEqual(playerSession.SessionId, storedSession.SessionId);
-
-            sessionManager.RemoveSession(playerSession.SessionId);
-           
-        }
-
-        [TestMethod]
-        public void RemoveSession_ExistingSession_CannotBeRetrieved()
+        public void CreateSession_Valid_StoresPlayerId()
         {
-            var sessionManager = new PlayerSessionManager();
-            var createdSession = sessionManager.CreateSession(1, "TestUser");
-            bool wasDeleted = false;
+            var manager = new PlayerSessionManager();
+            PlayerSession session = manager.CreateSession(1, "TestUser");
 
             try
             {
-                sessionManager.RemoveSession(createdSession.SessionId);
-                sessionManager.GetSession(createdSession.SessionId, false);
+                PlayerSession stored = manager.GetSession(session.SessionId, false);
+
+                Assert.AreEqual(1, stored.PlayerId);
             }
-            catch (UnauthorizedAccessException)
+            finally
             {
-                wasDeleted= true;
+                manager.RemoveSession(session.SessionId);
             }
-
-            Assert.IsTrue(wasDeleted);
-
         }
-        */
+
+        [TestMethod]
+        public void CreateSession_Valid_StoresName()
+        {
+            var manager = new PlayerSessionManager();
+            PlayerSession session = manager.CreateSession(1, "TestUser");
+
+            try
+            {
+                PlayerSession stored = manager.GetSession(session.SessionId, false);
+
+                Assert.AreEqual("TestUser", stored.Username);
+            }
+            finally
+            {
+                manager.RemoveSession(session.SessionId);
+            }
+        }
+
+        [TestMethod]
+        public void RemoveSession_Existing_RejectsReuse()
+        {
+            var manager = new PlayerSessionManager();
+            PlayerSession session = manager.CreateSession(1, "TestUser");
+
+            manager.RemoveSession(session.SessionId);
+
+            Assert.Throws<UnauthorizedAccessException>(
+                () => manager.GetSession(session.SessionId, false));
+        }
     }
 }
