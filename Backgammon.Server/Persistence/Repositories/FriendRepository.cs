@@ -7,6 +7,8 @@ using System.Threading.Tasks;
 
 using Backgammon.Server.Persistence.Data;
 using Backgammon.Server.Persistence.Repositories.InterfacesRepositories;
+using Backgammon.Server.SupportServices;
+using Backgammon.Server.SupportServices.Exceptions;
 
 namespace Backgammon.Server.Persistence.Repositories
 {
@@ -287,21 +289,21 @@ namespace Backgammon.Server.Persistence.Repositories
         {
             if (string.IsNullOrWhiteSpace(identifier))
             {
-                throw new ArgumentException("An account identifier is required.", nameof(identifier));
+                throw new FriendRequestRejectedException(ErrorCodes.InvalidInput);
             }
 
             string value = identifier.Trim();
 
             if (byEmail && (value.Length > 100 || !value.Contains("@")))
             {
-                throw new ArgumentException("The email identifier is invalid.", nameof(identifier));
+                throw new FriendRequestRejectedException(ErrorCodes.InvalidInput);
             }
 
             if (!byEmail)
             {
                 if (value.Length != 8)
                 {
-                    throw new ArgumentException("The account code is invalid.", nameof(identifier));
+                    throw new FriendRequestRejectedException(ErrorCodes.InvalidInput);
                 }
 
                 value = value.ToUpperInvariant();
@@ -328,7 +330,7 @@ namespace Backgammon.Server.Persistence.Repositories
 
             if (recipient == null)
             {
-                throw new KeyNotFoundException("The recipient account was not found.");
+                throw new FriendRequestRejectedException(ErrorCodes.FriendRecipientNotFound);
             }
 
             return recipient;
@@ -338,7 +340,7 @@ namespace Backgammon.Server.Persistence.Repositories
         {
             if (senderId == recipientId)
             {
-                throw new ArgumentException("A player cannot send a request to their own account.", nameof(recipientId));
+                throw new FriendRequestRejectedException(ErrorCodes.CannotAddSelf);
             }
 
             int firstAccountId = Math.Min(senderId, recipientId);
@@ -348,14 +350,19 @@ namespace Backgammon.Server.Persistence.Repositories
                 friendship.AccountOneId == firstAccountId &&
                 friendship.AccountTwoId == secondAccountId).ConfigureAwait(false);
 
+            if (areFriends)
+            {
+                throw new FriendRequestRejectedException(ErrorCodes.AlreadyFriends);
+            }
+
             bool friendRequestExists = await databaseContext.FriendRequests.AnyAsync(friendRequest =>
                 (friendRequest.IssuingAccountFK == senderId && friendRequest.ReceivingAccountFK == recipientId) ||
                 (friendRequest.IssuingAccountFK == recipientId && friendRequest.ReceivingAccountFK == senderId))
                 .ConfigureAwait(false);
 
-            if (areFriends || friendRequestExists)
+            if (friendRequestExists)
             {
-                throw new ArgumentException("A friendship or request already exists.", nameof(recipientId));
+                throw new FriendRequestRejectedException(ErrorCodes.FriendRequestAlreadyPending);
             }
         }
 

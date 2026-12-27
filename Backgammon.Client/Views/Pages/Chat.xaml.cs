@@ -5,6 +5,8 @@ using System.Windows.Input;
 
 using Backgammon.Client.ChatReference;
 using Backgammon.Client.Controllers.Chat;
+using Backgammon.Client.Views.Dialog;
+using Backgammon.Client.Views.Models;
 
 namespace Backgammon.Client.Views.Pages
 {
@@ -27,7 +29,16 @@ namespace Backgammon.Client.Views.Pages
 
         private void OnChatLoaded(object sender, RoutedEventArgs routedEventArgs)
         {
-            ChatMessage[] previousMessages = _chatController.JoinChat();
+            if (!_chatController.TryJoinChat(out ChatMessage[] previousMessages))
+            {
+                ShowChatAlert(Properties.Resources.Button_OpenChat,
+                    Properties.Resources.Message_ChatOpenError, AlertType.Error);
+                if (IsVisible)
+                {
+                    Close();
+                }
+                return;
+            }
 
             foreach (ChatMessage message in previousMessages)
             {
@@ -38,6 +49,47 @@ namespace Backgammon.Client.Views.Pages
         private async void OnSendMessage(object sender, RoutedEventArgs routedEventArgs)
         {
             await SendCurrentMessageAsync();
+        }
+
+        private void OnMessageTextInput(object sender, TextCompositionEventArgs eventArgs)
+        {
+            if (WouldExceedMessageLimit(eventArgs.Text))
+            {
+                eventArgs.Handled = true;
+                ShowMessageLengthAlert();
+            }
+        }
+
+        private void OnMessagePasting(object sender, DataObjectPastingEventArgs eventArgs)
+        {
+            string pastedText = eventArgs.DataObject.GetData(DataFormats.UnicodeText) as string;
+            if (pastedText != null && WouldExceedMessageLimit(pastedText))
+            {
+                eventArgs.CancelCommand();
+                ShowMessageLengthAlert();
+            }
+        }
+
+        private bool WouldExceedMessageLimit(string insertedText)
+        {
+            int retainedLength = textBoxMessage.Text.Length - textBoxMessage.SelectionLength;
+            bool exceedsLimit = insertedText.Length > textBoxMessage.MaxLength - retainedLength;
+            return exceedsLimit;
+        }
+
+        private void ShowMessageLengthAlert()
+        {
+            ShowChatAlert(Properties.Resources.Title_ChatMessageLength,
+                Properties.Resources.Message_ChatMessageTooLong, AlertType.Normal);
+        }
+
+        private void ShowChatAlert(string title, string message, AlertType alertType)
+        {
+            var dialog = new AlertDialog(title, message, alertType)
+            {
+                Owner = this
+            };
+            dialog.ShowDialog();
         }
 
         private async void OnMessageKeyDown(object sender, KeyEventArgs keyEventArgs)
@@ -59,6 +111,12 @@ namespace Backgammon.Client.Views.Pages
             }
 
             string message = textBoxMessage.Text;
+
+            if (message.Length > textBoxMessage.MaxLength)
+            {
+                ShowMessageLengthAlert();
+                return;
+            }
 
             _isSendingMessage = true;
 

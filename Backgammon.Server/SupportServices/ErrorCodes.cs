@@ -20,10 +20,17 @@ namespace Backgammon.Server.SupportServices
         internal const string EmailAlreadyRegistered = "EmailAlreadyRegistered";
         internal const string UsernameAlreadyTaken = "UsernameAlreadyTaken";
         internal const string LobbyJoinFailed = "LobbyJoinFailed";
+        internal const string LobbyNotFound = "LobbyNotFound";
+        internal const string LobbyFull = "LobbyFull";
+        internal const string HostCannotJoinAsGuest = "HostCannotJoinAsGuest";
         internal const string InvalidRoomCode = "InvalidRoomCode";
         internal const string ProfileNotFound = "ProfileNotFound";
         internal const string RequestNotFound = "RequestNotFound";
         internal const string FriendshipNotFound = "FriendshipNotFound";
+        internal const string FriendRecipientNotFound = "FriendRecipientNotFound";
+        internal const string CannotAddSelf = "CannotAddSelf";
+        internal const string AlreadyFriends = "AlreadyFriends";
+        internal const string FriendRequestAlreadyPending = "FriendRequestAlreadyPending";
         internal const string RequestExpired = "RequestExpired";
         internal const string InvalidCode = "InvalidCode";
         internal const string AttemptsExhausted = "AttemptsExhausted";

@@ -11,6 +11,7 @@ using Backgammon.Client.MatchReference;
 using Backgammon.Client.Settings.Logging;
 using Backgammon.Client.Views.Dialog;
 using Backgammon.Client.Views.Game;
+using Backgammon.Client.Views.Models;
 
 namespace Backgammon.Client.Views.Pages
 {
@@ -19,6 +20,7 @@ namespace Backgammon.Client.Views.Pages
         private readonly LogOutController _logOutController;
         private readonly MatchController _matchController;
         private MatchSession _activeMatch;
+        private int _menuLoadVersion;
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(MainMenu));
 
@@ -137,6 +139,7 @@ namespace Backgammon.Client.Views.Pages
             }
 
             bool accountFeaturesEnabled = !PlayerSessionContext.GetSession().IsGuest;
+            int loadVersion = ++_menuLoadVersion;
 
             buttonLeaderboard.IsEnabled = accountFeaturesEnabled;
             buttonProfile.IsEnabled = accountFeaturesEnabled;
@@ -155,26 +158,23 @@ namespace Backgammon.Client.Views.Pages
             {
                 MatchSession activeMatch = await _matchController.FindActiveMatchAsync();
 
-                if (!IsLoaded)
+                if (!IsLoaded || loadVersion != _menuLoadVersion)
                 {
                     return;
                 }
 
                 _activeMatch = activeMatch;
 
-                if (activeMatch == null)
-                {
-                    buttonContinueMatch.Visibility = Visibility.Collapsed;
-                }
-                else
+                if (activeMatch != null)
                 {
                     buttonContinueMatch.Visibility = Visibility.Visible;
                     buttonContinueMatch.IsEnabled = true;
                 }
+                return;
             }
             catch (FaultException<MatchFault>)
             {
-                // The service records this rejection; local cleanup continues.
+                // The service logs the rejection.
             }
             catch (CommunicationException communicationException)
             {
@@ -186,6 +186,21 @@ namespace Backgammon.Client.Views.Pages
                 ApplicationLogger.LogError(timeoutException,
                     "Checking the active match exceeded the time limit.");
             }
+
+            if (IsLoaded && loadVersion == _menuLoadVersion)
+            {
+                ShowActiveMatchLookupError();
+            }
+        }
+
+        private void ShowActiveMatchLookupError()
+        {
+            var dialog = new AlertDialog(Properties.Resources.Button_ContinueMatch,
+                Properties.Resources.Message_ActiveMatchLookupError, AlertType.Error)
+            {
+                Owner = Window.GetWindow(this)
+            };
+            dialog.ShowDialog();
         }
     }
 }

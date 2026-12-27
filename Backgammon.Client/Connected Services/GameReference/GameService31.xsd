@@ -71,6 +71,7 @@
   <xs:element name="MatchPhase" nillable="true" type="tns:MatchPhase" />
   <xs:complexType name="MatchResult">
     <xs:sequence>
+      <xs:element minOccurs="0" name="IsSavePending" type="xs:boolean" />
       <xs:element minOccurs="0" name="LoserPlayerId" type="xs:int" />
       <xs:element minOccurs="0" name="Reason" type="tns:MatchEndReason" />
       <xs:element minOccurs="0" name="WinnerPlayerId" type="xs:int" />

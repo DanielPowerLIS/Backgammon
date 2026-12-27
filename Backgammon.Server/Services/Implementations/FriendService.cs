@@ -14,6 +14,7 @@ using Backgammon.Server.Services.Data.Accounts;
 using Backgammon.Server.Services.Data.Friends;
 using Backgammon.Server.Services.Manager;
 using Backgammon.Server.SupportServices;
+using Backgammon.Server.SupportServices.Exceptions;
 using Backgammon.Server.SupportServices.Logging;
 
 using PersistenceAccount = Backgammon.Server.Persistence.Data.Account;
@@ -96,6 +97,11 @@ namespace Backgammon.Server.Services.Implementations
             {
                 _friendRepository.SendFriendRequestAsync(profileId, identifier, byEmail)
                     .GetAwaiter().GetResult();
+            }
+            catch (FriendRequestRejectedException rejection)
+            {
+                ApplicationLogger.LogWarning("Friend request rejected. Code: {0}", rejection.ErrorCode);
+                throw CreateFriendFault(rejection.ErrorCode);
             }
             catch (KeyNotFoundException)
             {

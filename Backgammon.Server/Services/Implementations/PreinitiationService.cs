@@ -13,6 +13,7 @@ using Backgammon.Server.Services.Data.Accounts;
 using Backgammon.Server.Services.Data.Lobby;
 using Backgammon.Server.Services.Manager;
 using Backgammon.Server.SupportServices;
+using Backgammon.Server.SupportServices.Exceptions;
 using Backgammon.Server.SupportServices.Logging;
 
 namespace Backgammon.Server.Services.Implementations
@@ -57,28 +58,39 @@ namespace Backgammon.Server.Services.Implementations
             IPreinitiationCallback guestCallback = 
                 OperationContext.Current.GetCallbackChannel<IPreinitiationCallback>();
 
+            Lobby lobby = JoinRoom(player, roomId, guestCallback);
+
+            return lobby;
+        }
+
+        private Lobby JoinRoom(LobbyPlayer player, string roomId, IPreinitiationCallback guestCallback)
+        {
             try
             {
                 LobbySession lobbySession = LobbyManager.JoinRoom(player, roomId, guestCallback);
                 Lobby lobby = lobbySession.RoomData;
                 UpdateHost(lobbySession, lobby);
-
                 return lobby;
             }
             catch (KeyNotFoundException)
             {
                 ApplicationLogger.LogWarning(
                     "The player could not join the lobby because it no longer exists. Code: {0}",
-                    ErrorCodes.LobbyJoinFailed);
+                    ErrorCodes.LobbyNotFound);
 
-                throw CreatePreinitiationFault(ErrorCodes.LobbyJoinFailed);
+                throw CreatePreinitiationFault(ErrorCodes.LobbyNotFound);
             }
             catch (UnauthorizedAccessException)
             {
                 ApplicationLogger.LogWarning(
-                    "The player was not allowed to join the lobby. Code: {0}", ErrorCodes.LobbyJoinFailed);
+                    "The host cannot join their own lobby as a guest. Code: {0}", ErrorCodes.HostCannotJoinAsGuest);
 
-                throw CreatePreinitiationFault(ErrorCodes.LobbyJoinFailed);
+                throw CreatePreinitiationFault(ErrorCodes.HostCannotJoinAsGuest);
+            }
+            catch (LobbyFullException)
+            {
+                ApplicationLogger.LogWarning("The lobby is already full. Code: {0}", ErrorCodes.LobbyFull);
+                throw CreatePreinitiationFault(ErrorCodes.LobbyFull);
             }
             catch (ArgumentException)
             {
