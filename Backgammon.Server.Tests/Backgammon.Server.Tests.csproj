@@ -115,6 +115,9 @@
   <ItemGroup>
     <Compile Include="Log4NetApplicationLoggerTests.cs" />
     <Compile Include="Domain\MatchBearingOffTests.cs" />
+    <Compile Include="Domain\MatchMovementTests.cs" />
+    <Compile Include="Domain\MatchStateFactoryTests.cs" />
+    <Compile Include="Domain\MatchTurnTests.cs" />
     <Compile Include="Services\Manager\PlayerSessionManagerTests.cs" />
     <Compile Include="SupportServices\GuestUsernameGeneratorTests.cs" />
     <Compile Include="TestAssemblySetup.cs" />
