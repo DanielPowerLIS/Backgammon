@@ -430,6 +430,9 @@ namespace Backgammon.Client.GameReference {
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private bool IsSavePendingField;
+
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
         private int LoserPlayerIdField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
@@ -454,6 +457,19 @@ namespace Backgammon.Client.GameReference {
             }
         }
         
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public bool IsSavePending {
+            get {
+                return this.IsSavePendingField;
+            }
+            set {
+                if ((this.IsSavePendingField.Equals(value) != true)) {
+                    this.IsSavePendingField = value;
+                    this.RaisePropertyChanged("IsSavePending");
+                }
+            }
+        }
+
         [System.Runtime.Serialization.DataMemberAttribute()]
         public int LoserPlayerId {
             get {

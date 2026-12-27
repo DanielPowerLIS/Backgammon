@@ -449,6 +449,195 @@ namespace Backgammon.Client.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to No se pudo comprobar si tienes una partida activa. Inténtalo de nuevo más tarde..
+        /// </summary>
+        public static string Message_ActiveMatchLookupError {
+            get {
+                return ResourceManager.GetString("Message_ActiveMatchLookupError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No se puede enviar más de 200 caracteres, intenta con esa cantidad o menos.
+        /// </summary>
+        public static string Message_ChatMessageTooLong {
+            get {
+                return ResourceManager.GetString("Message_ChatMessageTooLong", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No se pudo abrir el chat de la sala.
+        /// </summary>
+        public static string Message_ChatOpenError {
+            get {
+                return ResourceManager.GetString("Message_ChatOpenError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Este jugador ya está en tu lista de amigos..
+        /// </summary>
+        public static string Message_FriendRequestAlreadyFriends {
+            get {
+                return ResourceManager.GetString("Message_FriendRequestAlreadyFriends", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Ya hay una solicitud de amistad pendiente entre ustedes..
+        /// </summary>
+        public static string Message_FriendRequestAlreadyPending {
+            get {
+                return ResourceManager.GetString("Message_FriendRequestAlreadyPending", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No se pudo confirmar el envío de la solicitud. Comprueba tu conexión e inténtalo de nuevo..
+        /// </summary>
+        public static string Message_FriendRequestCommunicationError {
+            get {
+                return ResourceManager.GetString("Message_FriendRequestCommunicationError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Revisa el formato del correo o código..
+        /// </summary>
+        public static string Message_FriendRequestInvalidInput {
+            get {
+                return ResourceManager.GetString("Message_FriendRequestInvalidInput", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No se encontró una cuenta con ese correo o código..
+        /// </summary>
+        public static string Message_FriendRequestRecipientNotFound {
+            get {
+                return ResourceManager.GetString("Message_FriendRequestRecipientNotFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to El servicio de amistades no está disponible en este momento. Inténtalo más tarde..
+        /// </summary>
+        public static string Message_FriendRequestServiceUnavailable {
+            get {
+                return ResourceManager.GetString("Message_FriendRequestServiceUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Tu sesión ha vencido. Vuelve a iniciar sesión para enviar solicitudes de amistad..
+        /// </summary>
+        public static string Message_FriendRequestSessionExpired {
+            get {
+                return ResourceManager.GetString("Message_FriendRequestSessionExpired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to El servidor tardó demasiado en responder. No se pudo confirmar el envío de la solicitud..
+        /// </summary>
+        public static string Message_FriendRequestTimeout {
+            get {
+                return ResourceManager.GetString("Message_FriendRequestTimeout", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No puedes enviarte una solicitud de amistad..
+        /// </summary>
+        public static string Message_FriendRequestToSelf {
+            get {
+                return ResourceManager.GetString("Message_FriendRequestToSelf", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No se pudo activar la recepción de invitaciones. Por el momento no podrás recibir invitaciones a salas..
+        /// </summary>
+        public static string Message_InvitationReceptionError {
+            get {
+                return ResourceManager.GetString("Message_InvitationReceptionError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Ya eres el anfitrión de esta sala..
+        /// </summary>
+        public static string Message_JoinLobbyAsHost {
+            get {
+                return ResourceManager.GetString("Message_JoinLobbyAsHost", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No se pudo confirmar la entrada a la sala. Inténtalo de nuevo..
+        /// </summary>
+        public static string Message_JoinLobbyCommunicationError {
+            get {
+                return ResourceManager.GetString("Message_JoinLobbyCommunicationError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to La sala está llena..
+        /// </summary>
+        public static string Message_JoinLobbyFull {
+            get {
+                return ResourceManager.GetString("Message_JoinLobbyFull", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to El código de la sala debe tener 6 caracteres. Usa letras mayúsculas o números..
+        /// </summary>
+        public static string Message_JoinLobbyInvalidCode {
+            get {
+                return ResourceManager.GetString("Message_JoinLobbyInvalidCode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No se encontró una sala abierta con ese código..
+        /// </summary>
+        public static string Message_JoinLobbyNotFound {
+            get {
+                return ResourceManager.GetString("Message_JoinLobbyNotFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to El servicio de salas no está disponible en este momento. Inténtalo más tarde..
+        /// </summary>
+        public static string Message_JoinLobbyServiceUnavailable {
+            get {
+                return ResourceManager.GetString("Message_JoinLobbyServiceUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Tu sesión ha vencido. Vuelve a iniciar sesión para unirte a una sala..
+        /// </summary>
+        public static string Message_JoinLobbySessionExpired {
+            get {
+                return ResourceManager.GetString("Message_JoinLobbySessionExpired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Por un problema de conexión puede que se guarde correctamente la victoria..
+        /// </summary>
+        public static string Message_MatchWinSavePending {
+            get {
+                return ResourceManager.GetString("Message_MatchWinSavePending", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to No se pudo cambiar el avatar. Inténtalo nuevamente..
         /// </summary>
         public static string Message_AvatarUpdateError {
@@ -549,15 +738,6 @@ namespace Backgammon.Client.Properties {
             }
         }
 
-        /// <summary>
-        ///   Looks up a localized string similar to Tus puntos están pendientes de acreditación..
-        /// </summary>
-        public static string Message_MatchPointsPending {
-            get {
-                return ResourceManager.GetString("Message_MatchPointsPending", resourceCulture);
-            }
-        }
-        
         /// <summary>
         ///   Looks up a localized string similar to Se agotó tu tiempo global..
         /// </summary>
@@ -1021,7 +1201,7 @@ namespace Backgammon.Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No se pudo enviar la solicitud. Verifica el correo o código e inténtalo nuevamente..
+        ///   Looks up a localized string similar to No se pudo enviar la solicitud de amistad..
         /// </summary>
         public static string TextBlock_FriendRequestSendErrorMessage {
             get {
@@ -1228,7 +1408,7 @@ namespace Backgammon.Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No fue posible unirse a la sala. Comprueba el código e inténtalo de nuevo..
+        ///   Looks up a localized string similar to No fue posible unirte a esta sala..
         /// </summary>
         public static string TextBlock_JoinLobbyErrorMessage {
             get {
@@ -2243,6 +2423,24 @@ namespace Backgammon.Client.Properties {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Longitud del mensaje.
+        /// </summary>
+        public static string Title_ChatMessageLength {
+            get {
+                return ResourceManager.GetString("Title_ChatMessageLength", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Recepción de invitaciones.
+        /// </summary>
+        public static string Title_InvitationReception {
+            get {
+                return ResourceManager.GetString("Title_InvitationReception", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Error al cambiar avatar.
         /// </summary>

@@ -10,6 +10,7 @@ using Backgammon.Server.Services.Data.Accounts;
 using Backgammon.Server.Services.Data.Invitations;
 using Backgammon.Server.Services.Data.Lobby;
 using Backgammon.Server.SupportServices;
+using Backgammon.Server.SupportServices.Exceptions;
 using Backgammon.Server.SupportServices.Logging;
 
 namespace Backgammon.Server.Services.Manager
@@ -423,7 +424,7 @@ namespace Backgammon.Server.Services.Manager
 
             if (lobbySession.RoomData.IsFull)
             {
-                throw new ArgumentException(LobbyFullMessage);
+                throw new LobbyFullException(LobbyFullMessage);
             }
         }
 

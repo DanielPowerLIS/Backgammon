@@ -22,6 +22,9 @@ namespace Backgammon.Server.Services.Data.Match
         [DataMember]
         public int PointsAwarded { get; set; }
 
+        [DataMember]
+        public bool IsSavePending { get; set; }
+
         public MatchResult()
         {
             WinnerPlayerId = UnassignedPlayerId;

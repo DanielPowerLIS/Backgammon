@@ -1049,7 +1049,7 @@ namespace Backgammon.Client.Views.Game
                 heading = Properties.Resources.TextBlock_MatchWonTitle;
             }
 
-            string message = GetMatchResultMessage(result.Reason, hasWon);
+            string message = GetMatchResultMessage(result, hasWon);
             bool isRegisteredWinner = hasWon &&
                 !PlayerSessionContext.GetSession().IsGuest;
 
@@ -1060,11 +1060,6 @@ namespace Backgammon.Client.Views.Game
                     result.PointsAwarded);
 
                 message = message + "\n" + pointsMessage;
-            }
-            else if (isRegisteredWinner)
-            {
-                message = message + "\n" +
-                    Properties.Resources.Message_MatchPointsPending;
             }
 
             var dialog = new AccountDialog(heading, message);
@@ -1100,9 +1095,10 @@ namespace Backgammon.Client.Views.Game
             }
         }
 
-        private static string GetMatchResultMessage(MatchEndReason reason, bool hasWon)
+        private static string GetMatchResultMessage(MatchResult result, bool hasWon)
         {
             string message;
+            MatchEndReason reason = result.Reason;
 
             if (reason == MatchEndReason.TimeExpired)
             {
@@ -1125,6 +1121,11 @@ namespace Backgammon.Client.Views.Game
             else
             {
                 throw new ArgumentOutOfRangeException(nameof(reason));
+            }
+
+            if (hasWon && result.IsSavePending)
+            {
+                message += Environment.NewLine + Properties.Resources.Message_MatchWinSavePending;
             }
 
             return message;

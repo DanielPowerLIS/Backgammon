@@ -40,58 +40,54 @@ namespace Backgammon.Client.Controllers.Chat
             _chatCallback.LobbyChatClosed += OnLobbyChatClosed;
         }
 
-        public ChatMessage[] JoinChat()
+        public bool TryJoinChat(out ChatMessage[] previousMessages)
         {
-            ChatMessage[] previousMessages = new ChatMessage[0];
+            previousMessages = Array.Empty<ChatMessage>();
 
             if (_chatClient != null)
             {
                 ApplicationLogger.LogWarning("A chat connection already exists for this controller.");
 
-                return previousMessages;
+                return IsJoined();
             }
 
             bool hasLobbyConnectionData = SaveChatConnection();
 
             if (!hasLobbyConnectionData)
             {
-                return previousMessages;
+                return false;
             }
-
-            var callbackContext = new InstanceContext(_chatCallback);
-            _chatClient = new ChatClient(callbackContext);
 
             try
             {
+                var callbackContext = new InstanceContext(_chatCallback);
+                _chatClient = new ChatClient(callbackContext);
                 _chatClient.Open();
 
                 previousMessages = _chatClient.JoinLobbyChat(_sessionId, _roomId);
 
                 _isJoined = true;
 
-                return previousMessages;
+                return true;
             }
             catch (FaultException<ChatFault>)
             {
-                AbortServiceClient();
-
-                return previousMessages;
+                // The service reports the reason for rejecting the request.
             }
             catch (CommunicationException communicationException)
             {
                 ApplicationLogger.LogError(communicationException, "The request to join the lobby chat failed.");
 
-                AbortServiceClient();
-                return previousMessages;
             }
             catch (TimeoutException timeoutException)
             {
                 ApplicationLogger.LogError(timeoutException,
                     "The request to join the lobby chat exceeded the time limit.");
 
-                AbortServiceClient();
-                return previousMessages;
             }
+
+            AbortServiceClient();
+            return false;
         }
 
         public async Task<bool> SendMessageAsync(string message)

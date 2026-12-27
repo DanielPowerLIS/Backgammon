@@ -102,18 +102,7 @@ namespace Backgammon.Client.Views.Pages
             }
             catch (FaultException<PreinitiationFault> lobbyException)
             {
-                string errorCode = lobbyException.Detail.ErrorCode;
-
-                
-
-                if (errorCode == ErrorCodes.PlayerKicked)
-                {
-                    ShowKickedJoinMessage();
-                }
-                else
-                {
-                    ShowJoinMessage();
-                }
+                ShowJoinMessage(GetJoinErrorMessage(lobbyException.Detail?.ErrorCode));
             }
             catch (CommunicationException communicationException)
             {
@@ -121,7 +110,7 @@ namespace Backgammon.Client.Views.Pages
                     communicationException,
                     "A communication failure prevented the player from joining the lobby.");
 
-                ShowJoinMessage();
+                ShowJoinMessage(Properties.Resources.Message_JoinLobbyCommunicationError);
             }
             catch (TimeoutException timeoutException)
             {
@@ -129,7 +118,7 @@ namespace Backgammon.Client.Views.Pages
                     timeoutException,
                     "The lobby join request exceeded the time limit.");
 
-                ShowJoinMessage();
+                ShowJoinMessage(Properties.Resources.Message_JoinLobbyCommunicationError);
             }
             catch (NullReferenceException sessionException)
             {
@@ -137,7 +126,7 @@ namespace Backgammon.Client.Views.Pages
                     sessionException,
                     "A player session was unavailable while joining the lobby.");
 
-                ShowJoinMessage();
+                ShowJoinMessage(Properties.Resources.Message_JoinLobbySessionExpired);
             }
         }
 
@@ -147,7 +136,7 @@ namespace Backgammon.Client.Views.Pages
 
             if (!validationResult.IsValid)
             {
-                ShowJoinMessage();
+                ShowJoinMessage(GetJoinErrorMessage(validationResult.ErrorCode));
                 return;
             }
 
@@ -167,23 +156,44 @@ namespace Backgammon.Client.Views.Pages
             alertDialog.ShowDialog();
         }
 
-        private void ShowJoinMessage()
+        private static string GetJoinErrorMessage(string errorCode)
         {
-            var alertDialog = new AlertDialog(Properties.Resources.TextBlock_JoinLobbyTitle, 
-                Properties.Resources.TextBlock_JoinLobbyErrorMessage,
-                AlertType.Error)
+            string message;
+            switch (errorCode)
             {
-                Owner = Window.GetWindow(this)
-            };
-
-            alertDialog.ShowDialog();
+                case ErrorCodes.InvalidRoomCode:
+                    message = Properties.Resources.Message_JoinLobbyInvalidCode;
+                    break;
+                case ErrorCodes.LobbyNotFound:
+                    message = Properties.Resources.Message_JoinLobbyNotFound;
+                    break;
+                case ErrorCodes.LobbyFull:
+                    message = Properties.Resources.Message_JoinLobbyFull;
+                    break;
+                case ErrorCodes.HostCannotJoinAsGuest:
+                    message = Properties.Resources.Message_JoinLobbyAsHost;
+                    break;
+                case ErrorCodes.SessionExpired:
+                    message = Properties.Resources.Message_JoinLobbySessionExpired;
+                    break;
+                case ErrorCodes.ServiceUnavailable:
+                    message = Properties.Resources.Message_JoinLobbyServiceUnavailable;
+                    break;
+                case ErrorCodes.PlayerKicked:
+                    message = Properties.Resources.TextBlock_JoinLobbyKickedMessage;
+                    break;
+                default:
+                    message = Properties.Resources.TextBlock_JoinLobbyErrorMessage;
+                    break;
+            }
+            return message;
         }
 
-        private void ShowKickedJoinMessage()
+        private void ShowJoinMessage(string message)
         {
             var dialog = new AlertDialog(
                 Properties.Resources.TextBlock_JoinLobbyTitle,
-                Properties.Resources.TextBlock_JoinLobbyKickedMessage,
+                message,
                 AlertType.Error);
 
             dialog.Owner = Window.GetWindow(this);

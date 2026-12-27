@@ -99,7 +99,9 @@
                 <TextBox x:Name="textBoxMessage"
                          Grid.Column="0"
                          Style="{StaticResource MessageInputStyle}"
-                         MaxLength="500"
+                         MaxLength="200"
+                         PreviewTextInput="OnMessageTextInput"
+                         DataObject.Pasting="OnMessagePasting"
                          VerticalContentAlignment="Center"
                          AutomationProperties.Name="Mensaje"
                          KeyDown="OnMessageKeyDown"/>

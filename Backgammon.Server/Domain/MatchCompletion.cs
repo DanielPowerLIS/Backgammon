@@ -142,6 +142,8 @@ namespace Backgammon.Server.Domain
                     databaseException, "The completed match result could not be saved. Match ID: {0}",
                     pendingResult.MatchId);
             }
+
+            activeMatch.State.Result.IsSavePending = activeMatch.PendingCompletedMatch != null;
         }
     }
 }

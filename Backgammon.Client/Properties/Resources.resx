@@ -123,6 +123,9 @@
   <data name="Button_Play" xml:space="preserve">
     <value>Jugar</value>
   </data>
+  <data name="Message_ActiveMatchLookupError" xml:space="preserve">
+    <value>No se pudo comprobar si tienes una partida activa. Inténtalo de nuevo más tarde.</value>
+  </data>
   <data name="Button_ContinueMatch" xml:space="preserve">
     <value>Continuar partida</value>
   </data>
@@ -582,13 +585,43 @@ c) Mover cuatro fichas 6 casillas cada una.
     <value>El código de sala debe contener exactamente 6 caracteres: letras mayúsculas de la A a la Z y números del 0 al 9.</value>
   </data>
   <data name="TextBlock_JoinLobbyErrorMessage" xml:space="preserve">
-    <value>No fue posible unirse a la sala. Comprueba el código e inténtalo de nuevo.</value>
+    <value>No fue posible unirte a esta sala.</value>
+  </data>
+  <data name="Message_JoinLobbyNotFound" xml:space="preserve">
+    <value>No se encontró una sala abierta con ese código.</value>
+  </data>
+  <data name="Message_JoinLobbyFull" xml:space="preserve">
+    <value>La sala está llena.</value>
+  </data>
+  <data name="Message_JoinLobbyAsHost" xml:space="preserve">
+    <value>Ya eres el anfitrión de esta sala.</value>
+  </data>
+  <data name="Message_JoinLobbyInvalidCode" xml:space="preserve">
+    <value>El código de la sala debe tener 6 caracteres. Usa letras mayúsculas o números.</value>
+  </data>
+  <data name="Message_JoinLobbySessionExpired" xml:space="preserve">
+    <value>Tu sesión ha vencido. Vuelve a iniciar sesión para unirte a una sala.</value>
+  </data>
+  <data name="Message_JoinLobbyCommunicationError" xml:space="preserve">
+    <value>No se pudo confirmar la entrada a la sala. Inténtalo de nuevo.</value>
+  </data>
+  <data name="Message_JoinLobbyServiceUnavailable" xml:space="preserve">
+    <value>El servicio de salas no está disponible en este momento. Inténtalo más tarde.</value>
   </data>
   <data name="TextBlock_RoomCodeLabel" xml:space="preserve">
     <value>Código de sala</value>
   </data>
   <data name="Button_SendMessage" xml:space="preserve">
     <value>Enviar</value>
+  </data>
+  <data name="Title_ChatMessageLength" xml:space="preserve">
+    <value>Longitud del mensaje</value>
+  </data>
+  <data name="Message_ChatOpenError" xml:space="preserve">
+    <value>No se pudo abrir el chat de la sala</value>
+  </data>
+  <data name="Message_ChatMessageTooLong" xml:space="preserve">
+    <value>No se puede enviar más de 200 caracteres, intenta con esa cantidad o menos</value>
   </data>
   <data name="TextBlock_VerificationErrorTitle" xml:space="preserve">
     <value>Error de verificación</value>
@@ -750,7 +783,34 @@ c) Mover cuatro fichas 6 casillas cada una.
     <value>Solicitud de amistad</value>
   </data>
   <data name="TextBlock_FriendRequestSendErrorMessage" xml:space="preserve">
-    <value>No se pudo enviar la solicitud. Verifica el correo o código e inténtalo nuevamente.</value>
+    <value>No se pudo enviar la solicitud de amistad.</value>
+  </data>
+  <data name="Message_FriendRequestInvalidInput" xml:space="preserve">
+    <value>Revisa el formato del correo o código.</value>
+  </data>
+  <data name="Message_FriendRequestRecipientNotFound" xml:space="preserve">
+    <value>No se encontró una cuenta con ese correo o código.</value>
+  </data>
+  <data name="Message_FriendRequestToSelf" xml:space="preserve">
+    <value>No puedes enviarte una solicitud de amistad.</value>
+  </data>
+  <data name="Message_FriendRequestAlreadyFriends" xml:space="preserve">
+    <value>Este jugador ya está en tu lista de amigos.</value>
+  </data>
+  <data name="Message_FriendRequestAlreadyPending" xml:space="preserve">
+    <value>Ya hay una solicitud de amistad pendiente entre ustedes.</value>
+  </data>
+  <data name="Message_FriendRequestSessionExpired" xml:space="preserve">
+    <value>Tu sesión ha vencido. Vuelve a iniciar sesión para enviar solicitudes de amistad.</value>
+  </data>
+  <data name="Message_FriendRequestServiceUnavailable" xml:space="preserve">
+    <value>El servicio de amistades no está disponible en este momento. Inténtalo más tarde.</value>
+  </data>
+  <data name="Message_FriendRequestCommunicationError" xml:space="preserve">
+    <value>No se pudo confirmar el envío de la solicitud. Comprueba tu conexión e inténtalo de nuevo.</value>
+  </data>
+  <data name="Message_FriendRequestTimeout" xml:space="preserve">
+    <value>El servidor tardó demasiado en responder. No se pudo confirmar el envío de la solicitud.</value>
   </data>
   <data name="TextBlock_FriendRequestSentTitle" xml:space="preserve">
     <value>Solicitud enviada</value>
@@ -770,6 +830,9 @@ c) Mover cuatro fichas 6 casillas cada una.
   <data name="TextBlock_MatchLostTitle" xml:space="preserve">
     <value>Partida perdida</value>
   </data>
+  <data name="Message_MatchWinSavePending" xml:space="preserve">
+    <value>Por un problema de conexión puede que se guarde correctamente la victoria.</value>
+  </data>
   <data name="Message_MatchWonByTimeout" xml:space="preserve">
     <value>Tu rival agotó su tiempo global.</value>
   </data>
@@ -784,9 +847,6 @@ c) Mover cuatro fichas 6 casillas cada una.
   </data>
   <data name="Message_MatchPointsCredited" xml:space="preserve">
     <value>Recibiste {0} puntos.</value>
-  </data>
-  <data name="Message_MatchPointsPending" xml:space="preserve">
-    <value>Tus puntos están pendientes de acreditación.</value>
   </data>
   <data name="TextBlock_BlueBorneOffCount" xml:space="preserve">
     <value>Azules retiradas: {0}</value>
@@ -817,6 +877,12 @@ c) Mover cuatro fichas 6 casillas cada una.
   </data>
   <data name="TextBlock_JoinLobbyKickedMessage" xml:space="preserve">
     <value>Fuiste expulsado de esta sala y no puedes volver a entrar mientras siga abierta.</value>
+  </data>
+  <data name="Title_InvitationReception" xml:space="preserve">
+    <value>Recepción de invitaciones</value>
+  </data>
+  <data name="Message_InvitationReceptionError" xml:space="preserve">
+    <value>No se pudo activar la recepción de invitaciones. Por el momento no podrás recibir invitaciones a salas.</value>
   </data>
   <data name="Title_LobbyInvitation" xml:space="preserve">
     <value>Invitación a una sala</value>

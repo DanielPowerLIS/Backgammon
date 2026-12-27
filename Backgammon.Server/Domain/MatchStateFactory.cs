@@ -229,7 +229,8 @@ namespace Backgammon.Server.Domain
                 LoserPlayerId = matchResult.LoserPlayerId,
                 Reason = matchResult.Reason,
                 PointsCredited = matchResult.PointsCredited,
-                PointsAwarded = matchResult.PointsAwarded
+                PointsAwarded = matchResult.PointsAwarded,
+                IsSavePending = matchResult.IsSavePending
             };
 
             return resultCopy;
