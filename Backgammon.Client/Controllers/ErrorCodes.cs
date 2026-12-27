@@ -25,6 +25,7 @@
         internal const string PasswordMismatch = "PasswordMismatch";
         internal const string PasswordUnchanged = "PasswordUnchanged";
         internal const string PlayerKicked = "PlayerKicked";
+        internal const string ProfileNotFound = "ProfileNotFound";
         internal const string RequestExpired = "RequestExpired";
         internal const string RequestNotFound = "RequestNotFound";
         internal const string RequiredFields = "RequiredFields";

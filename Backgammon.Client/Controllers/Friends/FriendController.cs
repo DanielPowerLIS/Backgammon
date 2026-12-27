@@ -18,6 +18,12 @@ namespace Backgammon.Client.Controllers.Friends
         public async Task<Friend[]> GetFriendsAsync()
         {
             string sessionId = PlayerSessionContext.GetSession().SessionId;
+            Friend[] friends = await GetFriendsAsync(sessionId);
+            return friends;
+        }
+
+        public async Task<Friend[]> GetFriendsAsync(string sessionId)
+        {
             Friend[] friends = await _friendClient.GetFriendsAsync(sessionId);
 
             return friends;

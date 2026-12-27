@@ -122,12 +122,17 @@ namespace Backgammon.Client.Views.Pages
 
             try
             {
-                bool messageWasSent = await _chatController.SendMessageAsync(message);
+                ChatSendResult sendResult = await _chatController.SendMessageAsync(message);
 
-                if (messageWasSent)
+                if (sendResult == ChatSendResult.Sent)
                 {
                     textBoxMessage.Clear();
                     textBoxMessage.Focus();
+                }
+                else if (sendResult == ChatSendResult.ConnectionError && IsVisible)
+                {
+                    ShowChatAlert(Properties.Resources.TextBlock_SendMessageErrorTitle,
+                        Properties.Resources.TextBlock_SendMessageErrorMessage, AlertType.Error);
                 }
             }
             finally

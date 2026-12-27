@@ -369,22 +369,22 @@ namespace Backgammon.Client.Views.Pages
             }
             catch (FaultException<MatchFault>)
             {
-                ShowStartMatchError();
+                ShowMatchEntryError(isHost: false);
             }
             catch (NullReferenceException exception)
             {
                 ApplicationLogger.LogError(exception, "The player session or lobby is unavailable.");
-                ShowStartMatchError();
+                ShowMatchEntryError(isHost: false);
             }
             catch (CommunicationException exception)
             {
                 ApplicationLogger.LogError(exception, "The request to join the match failed.");
-                ShowStartMatchError();
+                ShowMatchEntryError(isHost: false);
             }
             catch (TimeoutException exception)
             {
                 ApplicationLogger.LogError(exception, "Joining the match timed out.");
-                ShowStartMatchError();
+                ShowMatchEntryError(isHost: false);
             }
         }
 
@@ -414,25 +414,25 @@ namespace Backgammon.Client.Views.Pages
             {
                 ApplicationLogger.LogError(
                     nullReferenceException, "The player session or lobby is unavailable for starting a match.");
-                ShowStartMatchError();
+                ShowMatchEntryError(isHost: true);
             }
             catch (FaultException<MatchFault>)
             {
-                ShowStartMatchError();
+                ShowMatchEntryError(isHost: true);
             }
             catch (CommunicationException communicationException)
             {
                 ApplicationLogger.LogError(
                     communicationException, "The request to initialize the match failed.");
 
-                ShowStartMatchError();
+                ShowMatchEntryError(isHost: true);
             }
             catch (TimeoutException timeoutException)
             {
                 ApplicationLogger.LogError(
                     timeoutException, "Initializing the match exceeded the time limit.");
 
-                ShowStartMatchError();
+                ShowMatchEntryError(isHost: true);
             }
             finally
             {
@@ -442,14 +442,23 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private void ShowStartMatchError()
+        private void ShowMatchEntryError(bool isHost)
         {
-            var alertDialog = new AlertDialog(
-                Properties.Resources.TextBlock_LobbyStartErrorTitle,
-                Properties.Resources.TextBlock_LobbyStartErrorMessage,
-                AlertType.Error)
+            Window owner = Window.GetWindow(this);
+            if (_isLobbyClosed || !IsLoaded || owner == null)
             {
-                Owner = Window.GetWindow(this)
+                return;
+            }
+
+            string title = isHost
+                ? Properties.Resources.Title_MatchStartError
+                : Properties.Resources.Title_MatchJoinError;
+            string message = isHost
+                ? Properties.Resources.Message_MatchStartError
+                : Properties.Resources.Message_MatchJoinError;
+            var alertDialog = new AlertDialog(title, message, AlertType.Error)
+            {
+                Owner = owner
             };
 
             alertDialog.ShowDialog();

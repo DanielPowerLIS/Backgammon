@@ -90,45 +90,43 @@ namespace Backgammon.Client.Controllers.Chat
             return false;
         }
 
-        public async Task<bool> SendMessageAsync(string message)
+        public async Task<ChatSendResult> SendMessageAsync(string message)
         {
             if (String.IsNullOrWhiteSpace(message))
             {
-                return false;
+                return ChatSendResult.NotSent;
             }
 
-            bool isJoined = IsJoined();
-
-            if (!isJoined)
+            if (!_isJoined || _chatClient == null)
             {
-                return false;
+                return ChatSendResult.NotSent;
             }
 
             try
             {
                 await _chatClient.SendMessageAsync(_sessionId, _roomId, message);
 
-                return true;
+                return ChatSendResult.Sent;
             }
-            catch (FaultException<ChatFault>)
+            catch (FaultException)
             {
                 AbortServiceClient();
 
-                return false;
+                return ChatSendResult.NotSent;
             }
             catch (CommunicationException communicationException)
             {
                 ApplicationLogger.LogError(communicationException, "The chat message could not be sent.");
 
                 AbortServiceClient();
-                return false;
+                return ChatSendResult.ConnectionError;
             }
             catch (TimeoutException timeoutException)
             {
                 ApplicationLogger.LogError(timeoutException, "Sending the chat message exceeded the time limit.");
 
                 AbortServiceClient();
-                return false;
+                return ChatSendResult.ConnectionError;
             }
         }
 

@@ -9,6 +9,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 
 using Backgammon.Client.AuthenticationReference;
+using Backgammon.Client.Controllers;
 using Backgammon.Client.Controllers.Profile;
 using Backgammon.Client.Controllers.Session;
 using Backgammon.Client.ProfileReference;
@@ -80,11 +81,11 @@ namespace Backgammon.Client.Views.Pages
                     sessionException,
                     "Invalid session state while attempting to load the player profile.");
 
-                ShowProfileLoadError();
+                ShowProfileLoadError(ErrorCodes.SessionExpired);
             }
-            catch (FaultException<ProfileFault>)
+            catch (FaultException<ProfileFault> profileException)
             {
-                ShowProfileLoadError();
+                ShowProfileLoadError(profileException.Detail?.ErrorCode);
             }
             catch (CommunicationException communicationException)
             {
@@ -246,15 +247,47 @@ namespace Backgammon.Client.Views.Pages
         }
 
 
-        private void ShowProfileLoadError()
+        private void ShowProfileLoadError(string errorCode = null)
         {
+            Window owner = Window.GetWindow(this);
+            if (!IsLoaded || owner == null)
+            {
+                return;
+            }
+
             var dialog = new AlertDialog(
-                Properties.Resources.Title_ConnectionError,
-                Properties.Resources.Message_ProfileLoadError,
+                Properties.Resources.TextBlock_Button_Profile,
+                GetProfileLoadErrorMessage(errorCode, _isOwnProfile),
                 AlertType.Error);
 
-            dialog.Owner = Window.GetWindow(this);
+            dialog.Owner = owner;
             dialog.ShowDialog();
+        }
+
+        private static string GetProfileLoadErrorMessage(string errorCode, bool isOwnProfile)
+        {
+            string message;
+            switch (errorCode)
+            {
+                case ErrorCodes.SessionExpired:
+                    message = Properties.Resources.Message_ProfileLoadSessionExpired;
+                    break;
+                case ErrorCodes.AccessDenied:
+                    message = Properties.Resources.Message_ProfileAccessDenied;
+                    break;
+                case ErrorCodes.ProfileNotFound:
+                    message = isOwnProfile
+                        ? Properties.Resources.Message_OwnProfileNotFound
+                        : Properties.Resources.Message_ProfileNotFound;
+                    break;
+                case ErrorCodes.ServiceUnavailable:
+                    message = Properties.Resources.Message_ProfileServiceUnavailable;
+                    break;
+                default:
+                    message = Properties.Resources.Message_ProfileLoadError;
+                    break;
+            }
+            return message;
         }
 
         private void DisplaySessionData(PlayerSession currentSession)

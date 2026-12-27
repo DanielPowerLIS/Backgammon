@@ -195,7 +195,7 @@ c) Mover cuatro fichas 6 casillas cada una.
     <value>Cerrar</value>
   </data>
   <data name="TextBlock_SendMessageErrorMessage" xml:space="preserve">
-    <value>Su mensaje no ha podido ser enviado. Porfavor verifique su conexión e intente de nuevo</value>
+    <value>No se pudo confirmar el envío del mensaje. Comprueba tu conexión.</value>
   </data>
   <data name="TextBox_EmailAddress" xml:space="preserve">
     <value>Correo electrónico</value>
@@ -267,7 +267,10 @@ c) Mover cuatro fichas 6 casillas cada una.
     <value>No se pueden recuperar amigos</value>
   </data>
   <data name="TextBlock_FriendsRetrievalErrorMessage" xml:space="preserve">
-    <value>No se pudo obtener la información sobre tus amigos. Intente más tarde.</value>
+    <value>No se pudo cargar tu lista de amigos. Inténtalo de nuevo.</value>
+  </data>
+  <data name="Message_FriendsLoadSessionUnavailable" xml:space="preserve">
+    <value>Tu sesión ya no está disponible. Vuelve a iniciar sesión para ver tu lista de amigos.</value>
   </data>
   <data name="TextBlock_PlayerUnavailableTitle" xml:space="preserve">
     <value>Jugador no disponible</value>
@@ -367,6 +370,18 @@ c) Mover cuatro fichas 6 casillas cada una.
   </data>
   <data name="TextBlock_AlreadyHaveAccount" xml:space="preserve">
     <value>¿Ya tienes una cuenta?</value>
+  </data>
+  <data name="Title_MatchStartError" xml:space="preserve">
+    <value>Iniciar partida</value>
+  </data>
+  <data name="Message_MatchStartError" xml:space="preserve">
+    <value>No se pudo iniciar la partida. Inténtalo de nuevo.</value>
+  </data>
+  <data name="Title_MatchJoinError" xml:space="preserve">
+    <value>Entrar a la partida</value>
+  </data>
+  <data name="Message_MatchJoinError" xml:space="preserve">
+    <value>No se pudo entrar a la partida. Inténtalo de nuevo.</value>
   </data>
   <data name="TextBlock_LobbyStartErrorMessage" xml:space="preserve">
     <value>No se puedo iniciar la sala. Intente más tarde.</value>
@@ -558,7 +573,28 @@ c) Mover cuatro fichas 6 casillas cada una.
     <value>No fue posible acceder como invitado. Inténtalo nuevamente más tarde.</value>
   </data>
   <data name="Message_ProfileLoadError" xml:space="preserve">
-    <value>No se pudo cargar la información del perfil. Verifica tu conexión.</value>
+    <value>No se pudo cargar el perfil. Inténtalo de nuevo.</value>
+  </data>
+  <data name="Message_ProfileLoadSessionExpired" xml:space="preserve">
+    <value>Tu sesión ha vencido. Vuelve a iniciar sesión para consultar el perfil.</value>
+  </data>
+  <data name="Message_ProfileAccessDenied" xml:space="preserve">
+    <value>No tienes permiso para ver este perfil.</value>
+  </data>
+  <data name="Message_ProfileNotFound" xml:space="preserve">
+    <value>El perfil de este jugador ya no está disponible.</value>
+  </data>
+  <data name="Message_OwnProfileNotFound" xml:space="preserve">
+    <value>Tu perfil ya no está disponible.</value>
+  </data>
+  <data name="Message_ProfileServiceUnavailable" xml:space="preserve">
+    <value>El servicio de perfiles no está disponible en este momento. Inténtalo más tarde.</value>
+  </data>
+  <data name="Message_AvatarLoadError" xml:space="preserve">
+    <value>No se pudieron cargar los avatares disponibles. Inténtalo de nuevo.</value>
+  </data>
+  <data name="Message_AvatarLoadSessionExpired" xml:space="preserve">
+    <value>Tu sesión ha vencido. Vuelve a iniciar sesión para consultar los avatares.</value>
   </data>
   <data name="Title_ConnectionError" xml:space="preserve">
     <value>Error de conexión</value>

@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 
 using Backgammon.Client.AuthenticationReference;
+using Backgammon.Client.Controllers;
 using Backgammon.Client.Controllers.Profile;
 using Backgammon.Client.Controllers.Session;
 using Backgammon.Client.ProfileReference;
@@ -75,11 +76,11 @@ namespace Backgammon.Client.Views.Pages
                 ApplicationLogger.LogError(sessionException,
                     "The player session was unavailable while loading avatars.");
 
-                ShowAvatarLoadError();
+                ShowAvatarLoadError(ErrorCodes.SessionExpired);
             }
-            catch (FaultException<PlayerProfileFault>)
+            catch (FaultException<PlayerProfileFault> profileException)
             {
-                ShowAvatarLoadError();
+                ShowAvatarLoadError(profileException.Detail?.ErrorCode);
             }
             catch (CommunicationException communicationException)
             {
@@ -168,14 +169,23 @@ namespace Backgammon.Client.Views.Pages
             dialog.ShowDialog();
         }
 
-        private void ShowAvatarLoadError()
+        private void ShowAvatarLoadError(string errorCode = null)
         {
+            Window owner = Window.GetWindow(this);
+            if (!IsLoaded || owner == null)
+            {
+                return;
+            }
+
+            string message = errorCode == ErrorCodes.SessionExpired
+                ? Properties.Resources.Message_AvatarLoadSessionExpired
+                : Properties.Resources.Message_AvatarLoadError;
             var dialog = new AlertDialog(
-                Properties.Resources.Title_ConnectionError,
-                Properties.Resources.Message_ProfileLoadError,
+                Properties.Resources.TextBlock_SelectAvatarTitle,
+                message,
                 AlertType.Error);
 
-            dialog.Owner = Window.GetWindow(this);
+            dialog.Owner = owner;
             dialog.ShowDialog();
         }
 

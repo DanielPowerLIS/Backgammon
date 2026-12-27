@@ -1200,8 +1200,6 @@ namespace Backgammon.Client.Views.Game
             CloseOpeningRollDialog();
             ShowReconnectingDialog();
 
-            bool askToRetry = true;
-
             while (IsLoaded && ReferenceEquals(_gameController, controller))
             {
                 for (int attempt = 1; attempt <= 3; attempt++)
@@ -1281,28 +1279,24 @@ namespace Backgammon.Client.Views.Game
                     }
                 }
 
-                if (askToRetry)
-                {
-                    CloseReconnectingDialog();
-                    var retryDialog = new ConfirmationDialog(
-                        Properties.Resources.Title_ConnectionError,
-                        Properties.Resources.Message_ReconnectRetry);
+                CloseReconnectingDialog();
+                var retryDialog = new ConfirmationDialog(
+                    Properties.Resources.Title_ConnectionError,
+                    Properties.Resources.Message_ReconnectRetry);
 
-                    bool retry = retryDialog.ShowOver(Window.GetWindow(this));
-                    if (!retry)
-                    {
-                        askToRetry = false;
-                    }
+                bool retry = retryDialog.ShowOver(Window.GetWindow(this));
+                if (!IsLoaded || !ReferenceEquals(_gameController, controller))
+                {
+                    return;
                 }
 
-                if (askToRetry)
+                if (!retry)
                 {
-                    ShowReconnectingDialog();
+                    NavigationService?.Navigate(new MainMenu());
+                    return;
                 }
-                else
-                {
-                    await Task.Delay(TimeSpan.FromSeconds(10));
-                }
+
+                ShowReconnectingDialog();
             }
 
             CloseReconnectingDialog();

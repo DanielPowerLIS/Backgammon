@@ -5,7 +5,10 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Navigation;
 
+using Backgammon.Client.AuthenticationReference;
+using Backgammon.Client.Controllers;
 using Backgammon.Client.Controllers.Friends;
+using Backgammon.Client.Controllers.Session;
 using Backgammon.Client.FriendReference;
 using Backgammon.Client.Settings.Logging;
 using Backgammon.Client.Views.Dialog;
@@ -65,14 +68,22 @@ namespace Backgammon.Client.Views.Pages
 
         private async Task LoadFriendsAsync()
         {
+            if (!PlayerSessionContext.TryGetSession(out PlayerSession session) ||
+                string.IsNullOrWhiteSpace(session.SessionId))
+            {
+                ApplicationLogger.LogWarning("The friends list could not load because the local session is unavailable.");
+                ShowFriendsError(ErrorCodes.SessionExpired);
+                return;
+            }
+
             try
             {
-                Friend[] friends = await _friendController.GetFriendsAsync();
+                Friend[] friends = await _friendController.GetFriendsAsync(session.SessionId);
                 listViewFriends.ItemsSource = friends;
             }
-            catch (FaultException<FriendFault>)
+            catch (FaultException<FriendFault> friendException)
             {
-                ShowFriendsError();
+                ShowFriendsError(friendException.Detail?.ErrorCode);
             }
             catch (CommunicationException communicationException)
             {
@@ -166,14 +177,38 @@ namespace Backgammon.Client.Views.Pages
             dialog.ShowDialog();
         }
 
-        private void ShowFriendsError()
+        private static string GetFriendsLoadErrorMessage(string errorCode)
         {
+            string message;
+            switch (errorCode)
+            {
+                case ErrorCodes.SessionExpired:
+                    message = Properties.Resources.Message_FriendsLoadSessionUnavailable;
+                    break;
+                case ErrorCodes.ServiceUnavailable:
+                    message = Properties.Resources.Message_FriendRequestServiceUnavailable;
+                    break;
+                default:
+                    message = Properties.Resources.TextBlock_FriendsRetrievalErrorMessage;
+                    break;
+            }
+            return message;
+        }
+
+        private void ShowFriendsError(string errorCode = null)
+        {
+            Window owner = Window.GetWindow(this);
+            if (!IsLoaded || owner == null)
+            {
+                return;
+            }
+
             var alertDialog = new AlertDialog(
                 Properties.Resources.TextBlock_FriendsRetrievalErrorTitle,
-                Properties.Resources.TextBlock_FriendsRetrievalErrorMessage,
+                GetFriendsLoadErrorMessage(errorCode),
                 AlertType.Error);
 
-            alertDialog.Owner = Window.GetWindow(this);
+            alertDialog.Owner = owner;
             alertDialog.ShowDialog();
         }
     }
