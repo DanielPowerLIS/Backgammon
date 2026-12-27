@@ -1,6 +1,6 @@
 ﻿namespace Backgammon.Server.SupportServices
 {
-    internal class Entrance
+    public class Entrance
     {
     }
 }

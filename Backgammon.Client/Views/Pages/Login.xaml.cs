@@ -29,7 +29,7 @@ namespace Backgammon.Client.Views.Pages
             _authenticationController = new AuthenticationController();
         }
 
-        private void OnPasswordChanged(object sender, RoutedEventArgs e)
+        private void OnPasswordChanged(object sender, RoutedEventArgs eventArgs)
         {
             PasswordBox passwordBox = (PasswordBox)sender;
             bool isPasswordEmpty = string.IsNullOrEmpty(passwordBox.Password);
@@ -44,7 +44,7 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private async void OnSignInClick(object sender, RoutedEventArgs e)
+        private async void OnSignInClick(object sender, RoutedEventArgs eventArgs)
         {
             IsEnabled = false;
 
@@ -139,9 +139,9 @@ namespace Backgammon.Client.Views.Pages
 
         private void OpenVerificationPage()
         {
-            string requestId = _authenticationController.RequestId;
+            string verificationId = _authenticationController.VerificationId;
 
-            var verificationPage = new VerificationCode(requestId, VerificationPurpose.SignIn);
+            var verificationPage = new VerificationCode(verificationId, VerificationPurpose.SignIn);
 
             IsEnabled = true;
             
@@ -161,12 +161,12 @@ namespace Backgammon.Client.Views.Pages
             dialog.ShowOver(Window.GetWindow(this));
         }
 
-        private void OnBackClick(object sender, RoutedEventArgs e)
+        private void OnBackClick(object sender, RoutedEventArgs eventArgs)
         {
             NavigationService.Navigate(new Home());
         }
 
-        private void OnButtonSignUpClick(object sender, RoutedEventArgs e)
+        private void OnButtonSignUpClick(object sender, RoutedEventArgs eventArgs)
         {
             NavigationService.Navigate(new AccountRegistration());
         }

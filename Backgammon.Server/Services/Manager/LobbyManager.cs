@@ -287,11 +287,11 @@ namespace Backgammon.Server.Services.Manager
             return storedLobbySession;
         }
 
-        internal static void ValidateHostMatch(int requestPlayerId, LobbySession lobbySession)
+        internal static void ValidateHostMatch(int playerId, LobbySession lobbySession)
         {
             ValidateLobbyForMatch(lobbySession);
 
-            if (lobbySession.RoomData.HostPlayerId != requestPlayerId)
+            if (lobbySession.RoomData.HostPlayerId != playerId)
             {
                 throw new UnauthorizedAccessException(PlayerNotHostMessage);
             }
@@ -548,11 +548,11 @@ namespace Backgammon.Server.Services.Manager
                 }
             }
 
-            NotifyPreparationClosed(hostCallback, activeMatch.Session.MatchId);
-            NotifyPreparationClosed(guestCallback, activeMatch.Session.MatchId);
+            SendPreparationClosed(hostCallback, activeMatch.Session.MatchId);
+            SendPreparationClosed(guestCallback, activeMatch.Session.MatchId);
         }
 
-        private static void NotifyPreparationClosed(IPreinitiationCallback callback, string matchId)
+        private static void SendPreparationClosed(IPreinitiationCallback callback, string matchId)
         {
             if (callback == null)
             {

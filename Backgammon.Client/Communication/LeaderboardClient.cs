@@ -20,7 +20,7 @@ namespace Backgammon.Client.Communication
                 PlayerStanding[] leaderboardEntries =
                     await serviceClient.GetLeaderboardAsync();
 
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
                 return leaderboardEntries;
             }
             finally

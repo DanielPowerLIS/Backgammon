@@ -34,8 +34,8 @@ namespace Backgammon.Client
         private bool _canReceiveInvitations;
         private bool _isAnsweringInvitation;
         private bool _gameWindowConfigured;
-        private double _minWidthBeforeGame;
-        private double _minHeightBeforeGame;
+        private double _minimumWidthBeforeGame;
+        private double _minimumHeightBeforeGame;
         private WindowState _windowStateBeforeGame;
 
         public MainWindow()
@@ -223,9 +223,9 @@ namespace Backgammon.Client
                 Top = Top + 80
             };
 
-            window.Card.Accepted += OnInvitationAccepted;
-            window.Card.Rejected += OnInvitationRejected;
-            window.Card.Expired += OnInvitationExpired;
+            window.InvitationPage.Accepted += OnInvitationAccepted;
+            window.InvitationPage.Rejected += OnInvitationRejected;
+            window.InvitationPage.Expired += OnInvitationExpired;
 
             _invitationWindow = window;
             window.Show();
@@ -240,7 +240,7 @@ namespace Backgammon.Client
             }
 
             if (_invitationWindow != null &&
-                _invitationWindow.Card.InvitationId == invitationId)
+                _invitationWindow.InvitationPage.InvitationId == invitationId)
             {
                 HideInvitation();
             }
@@ -249,7 +249,7 @@ namespace Backgammon.Client
         private void OnInvitationExpired(string invitationId)
         {
             if (_invitationWindow != null &&
-                _invitationWindow.Card.InvitationId == invitationId)
+                _invitationWindow.InvitationPage.InvitationId == invitationId)
             {
                 HideInvitation();
             }
@@ -261,8 +261,8 @@ namespace Backgammon.Client
 
             if (isGamePage && !_gameWindowConfigured)
             {
-                _minWidthBeforeGame = MinWidth;
-                _minHeightBeforeGame = MinHeight;
+                _minimumWidthBeforeGame = MinWidth;
+                _minimumHeightBeforeGame = MinHeight;
                 _windowStateBeforeGame = WindowState;
 
                 MinWidth = 1100;
@@ -273,8 +273,8 @@ namespace Backgammon.Client
             }
             else if (!isGamePage && _gameWindowConfigured)
             {
-                MinWidth = _minWidthBeforeGame;
-                MinHeight = _minHeightBeforeGame;
+                MinWidth = _minimumWidthBeforeGame;
+                MinHeight = _minimumHeightBeforeGame;
                 WindowState = _windowStateBeforeGame;
 
                 _gameWindowConfigured = false;
@@ -293,9 +293,9 @@ namespace Backgammon.Client
 
             if (window != null)
             {
-                window.Card.Accepted -= OnInvitationAccepted;
-                window.Card.Rejected -= OnInvitationRejected;
-                window.Card.Expired -= OnInvitationExpired;
+                window.InvitationPage.Accepted -= OnInvitationAccepted;
+                window.InvitationPage.Rejected -= OnInvitationRejected;
+                window.InvitationPage.Expired -= OnInvitationExpired;
                 window.Close();
             }
         }

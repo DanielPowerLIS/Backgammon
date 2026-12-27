@@ -34,13 +34,13 @@ namespace Backgammon.Server.Persistence.Repositories
                     throw new KeyNotFoundException("The requesting account was not found.");
                 }
 
-                int firstId = Math.Min(ownAccountId, friendAccountId);
-                int secondId = Math.Max(ownAccountId, friendAccountId);
+                int firstAccountId = Math.Min(ownAccountId, friendAccountId);
+                int secondAccountId = Math.Max(ownAccountId, friendAccountId);
 
                 bool areFriends = await databaseContext.FriendShips
                     .AnyAsync(friendship =>
-                        friendship.AccountOneId == firstId &&
-                        friendship.AccountTwoId == secondId)
+                        friendship.AccountOneId == firstAccountId &&
+                        friendship.AccountTwoId == secondAccountId)
                     .ConfigureAwait(false);
 
                 if (!areFriends)
@@ -123,15 +123,15 @@ namespace Backgammon.Server.Persistence.Repositories
 
                 if (accountId > 0)
                 {
-                    IQueryable<FriendRequest> requestQuery =
-                        from request in databaseContext.FriendRequests
-                        where request.ReceivingAccountFK == accountId
-                        select request;
+                    IQueryable<FriendRequest> friendRequestQuery =
+                        from friendRequest in databaseContext.FriendRequests
+                        where friendRequest.ReceivingAccountFK == accountId
+                        select friendRequest;
 
-                    friendRequests = await requestQuery
+                    friendRequests = await friendRequestQuery
                         .Include("Account.Profile")
                         .AsNoTracking()
-                        .OrderBy(request => request.IdFriendRequestPK)
+                        .OrderBy(friendRequest => friendRequest.IdFriendRequestPK)
                         .ToListAsync()
                         .ConfigureAwait(false);
                 }
@@ -140,16 +140,16 @@ namespace Backgammon.Server.Persistence.Repositories
             return friendRequests;
         }
 
-        public async Task AcceptFriendRequestAsync(int profileId, int requestId)
+        public async Task AcceptFriendRequestAsync(int profileId, int friendRequestId)
         {
             using (var databaseContext = new BackgammonEntities())
             using (var transaction = databaseContext.Database.BeginTransaction())
             {
-                FriendRequest request = await FindIncomingRequestAsync(
-                    databaseContext, profileId, requestId).ConfigureAwait(false);
+                FriendRequest friendRequest = await FindIncomingRequestAsync(
+                    databaseContext, profileId, friendRequestId).ConfigureAwait(false);
 
-                int firstAccountId = Math.Min(request.IssuingAccountFK, request.ReceivingAccountFK);
-                int secondAccountId = Math.Max(request.IssuingAccountFK, request.ReceivingAccountFK);
+                int firstAccountId = Math.Min(friendRequest.IssuingAccountFK, friendRequest.ReceivingAccountFK);
+                int secondAccountId = Math.Max(friendRequest.IssuingAccountFK, friendRequest.ReceivingAccountFK);
 
                 bool friendshipExists = await databaseContext.FriendShips.AnyAsync(friendships =>
                     friendships.AccountOneId == firstAccountId &&
@@ -157,7 +157,7 @@ namespace Backgammon.Server.Persistence.Repositories
 
                 if (friendshipExists)
                 {
-                    throw new ArgumentException("The friendship already exists.", nameof(requestId));
+                    throw new ArgumentException("The friendship already exists.", nameof(friendRequestId));
                 }
 
                 var friendship = new FriendShip
@@ -167,21 +167,21 @@ namespace Backgammon.Server.Persistence.Repositories
                 };
 
                 databaseContext.FriendShips.Add(friendship);
-                databaseContext.FriendRequests.Remove(request);
+                databaseContext.FriendRequests.Remove(friendRequest);
 
                 await databaseContext.SaveChangesAsync().ConfigureAwait(false);
                 transaction.Commit();
             }
         }
 
-        public async Task RejectFriendRequestAsync(int profileId, int requestId)
+        public async Task RejectFriendRequestAsync(int profileId, int friendRequestId)
         {
             using (var databaseContext = new BackgammonEntities())
             {
-                FriendRequest request = await FindIncomingRequestAsync(
-                    databaseContext, profileId, requestId).ConfigureAwait(false);
+                FriendRequest friendRequest = await FindIncomingRequestAsync(
+                    databaseContext, profileId, friendRequestId).ConfigureAwait(false);
 
-                databaseContext.FriendRequests.Remove(request);
+                databaseContext.FriendRequests.Remove(friendRequest);
 
                 await databaseContext.SaveChangesAsync().ConfigureAwait(false);
             }
@@ -207,13 +207,13 @@ namespace Backgammon.Server.Persistence.Repositories
                     throw new KeyNotFoundException("The requesting account was not found.");
                 }
 
-                int firstId = Math.Min(ownAccountId, friendAccountId);
-                int secondId = Math.Max(ownAccountId, friendAccountId);
+                int firstAccountId = Math.Min(ownAccountId, friendAccountId);
+                int secondAccountId = Math.Max(ownAccountId, friendAccountId);
 
                 FriendShip friendship = await databaseContext.FriendShips
                     .FirstOrDefaultAsync(item =>
-                        item.AccountOneId == firstId &&
-                        item.AccountTwoId == secondId)
+                        item.AccountOneId == firstAccountId &&
+                        item.AccountTwoId == secondAccountId)
                     .ConfigureAwait(false);
 
                 if (friendship == null)
@@ -227,25 +227,25 @@ namespace Backgammon.Server.Persistence.Repositories
         }
 
         private async Task<FriendRequest> FindIncomingRequestAsync(
-            BackgammonEntities databaseContext, int profileId, int requestId)
+            BackgammonEntities databaseContext, int profileId, int friendRequestId)
         {
-            if (requestId <= 0)
+            if (friendRequestId <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(requestId));
+                throw new ArgumentOutOfRangeException(nameof(friendRequestId));
             }
 
-            FriendRequest request = await databaseContext.FriendRequests
+            FriendRequest friendRequest = await databaseContext.FriendRequests
                 .FirstOrDefaultAsync(item =>
-                    item.IdFriendRequestPK == requestId &&
+                    item.IdFriendRequestPK == friendRequestId &&
                     item.Account1.IdProfileFK == profileId)
                 .ConfigureAwait(false);
 
-            if (request == null)
+            if (friendRequest == null)
             {
                 throw new KeyNotFoundException("The incoming friend request was not found.");
             }
 
-            return request;
+            return friendRequest;
         }
 
         public async Task SendFriendRequestAsync(int profileId, string identifier, bool byEmail)
@@ -270,13 +270,13 @@ namespace Backgammon.Server.Persistence.Repositories
                 await ValidateRelationshipAsync(
                     databaseContext, sender.IdAccountPK, recipient.IdAccountPK).ConfigureAwait(false);
 
-                var request = new FriendRequest
+                var friendRequest = new FriendRequest
                 {
                     IssuingAccountFK = sender.IdAccountPK,
                     ReceivingAccountFK = recipient.IdAccountPK
                 };
 
-                databaseContext.FriendRequests.Add(request);
+                databaseContext.FriendRequests.Add(friendRequest);
                 await databaseContext.SaveChangesAsync().ConfigureAwait(false);
 
                 transaction.Commit();
@@ -341,19 +341,19 @@ namespace Backgammon.Server.Persistence.Repositories
                 throw new ArgumentException("A player cannot send a request to their own account.", nameof(recipientId));
             }
 
-            int firstId = Math.Min(senderId, recipientId);
-            int secondId = Math.Max(senderId, recipientId);
+            int firstAccountId = Math.Min(senderId, recipientId);
+            int secondAccountId = Math.Max(senderId, recipientId);
 
             bool areFriends = await databaseContext.FriendShips.AnyAsync(friendship =>
-                friendship.AccountOneId == firstId &&
-                friendship.AccountTwoId == secondId).ConfigureAwait(false);
+                friendship.AccountOneId == firstAccountId &&
+                friendship.AccountTwoId == secondAccountId).ConfigureAwait(false);
 
-            bool requestExists = await databaseContext.FriendRequests.AnyAsync(request =>
-                (request.IssuingAccountFK == senderId && request.ReceivingAccountFK == recipientId) ||
-                (request.IssuingAccountFK == recipientId && request.ReceivingAccountFK == senderId))
+            bool friendRequestExists = await databaseContext.FriendRequests.AnyAsync(friendRequest =>
+                (friendRequest.IssuingAccountFK == senderId && friendRequest.ReceivingAccountFK == recipientId) ||
+                (friendRequest.IssuingAccountFK == recipientId && friendRequest.ReceivingAccountFK == senderId))
                 .ConfigureAwait(false);
 
-            if (areFriends || requestExists)
+            if (areFriends || friendRequestExists)
             {
                 throw new ArgumentException("A friendship or request already exists.", nameof(recipientId));
             }

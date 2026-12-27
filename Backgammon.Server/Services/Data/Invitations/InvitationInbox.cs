@@ -7,7 +7,7 @@ namespace Backgammon.Server.Services.Data.Invitations
 {
     internal class InvitationInbox
     {
-        internal Entrance Entrance { get; } = new Entrance();
+        public Entrance Queue { get; } = new Entrance();
 
         internal int PlayerId { get; set; }
 

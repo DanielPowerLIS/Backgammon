@@ -11,8 +11,8 @@ namespace Backgammon.Client.Views.Dialog
 {
     public partial class DiceRollDialog : Window
     {
-        private const int MinDieValue = 1;
-        private const int MaxDieValue = 6;
+        private const int MinimumDieValue = 1;
+        private const int MaximumDieValue = 6;
         private readonly int AnimationIntervalMilliseconds = 100;
         private readonly int AnimationDurationMilliseconds = 1000;
         private const int UnrolledDieValue = 0;
@@ -138,18 +138,18 @@ namespace Backgammon.Client.Views.Dialog
             int hostDisplayValue = _hostDieValue;
             int guestDisplayValue = _guestDieValue;
 
-            int faceCount = MaxDieValue - MinDieValue + 1;
+            int faceCount = MaximumDieValue - MinimumDieValue + 1;
 
             int animationStep = (_elapsedMilliseconds / AnimationIntervalMilliseconds) % faceCount;
 
             if (_animateHost)
             {
-                hostDisplayValue = MinDieValue + animationStep;
+                hostDisplayValue = MinimumDieValue + animationStep;
             }
 
             if (_animateGuest)
             {
-                guestDisplayValue = MaxDieValue - animationStep;
+                guestDisplayValue = MaximumDieValue - animationStep;
             }
 
             RenderDie(dieControlFirst, textBlockFirstDieValue, hostDisplayValue);

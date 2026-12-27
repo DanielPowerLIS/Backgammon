@@ -13,7 +13,7 @@
   <xs:element name="PlayerProfile" nillable="true" type="tns:PlayerProfile" />
   <xs:complexType name="Avatar">
     <xs:sequence>
-      <xs:element minOccurs="0" name="IdAvatar" type="xs:int" />
+      <xs:element minOccurs="0" name="AvatarId" type="xs:int" />
       <xs:element minOccurs="0" name="ImageBytes" nillable="true" type="xs:base64Binary" />
     </xs:sequence>
   </xs:complexType>

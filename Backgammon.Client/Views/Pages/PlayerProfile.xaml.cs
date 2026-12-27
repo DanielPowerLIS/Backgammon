@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.ServiceModel;
 using System.Threading.Tasks;
@@ -55,7 +55,7 @@ namespace Backgammon.Client.Views.Pages
             SetReadOnlyMode();
         }
 
-        private async void OnPageLoaded(object sender, RoutedEventArgs e)
+        private async void OnPageLoaded(object sender, RoutedEventArgs eventArgs)
         {
             try
             {
@@ -194,7 +194,7 @@ namespace Backgammon.Client.Views.Pages
             SetDescriptionEditMode(false);
         }
 
-        private void OnAvatarClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private void OnAvatarClick(object sender, System.Windows.Input.MouseButtonEventArgs eventArgs)
         {
             if (_isOwnProfile && NavigationService != null)
             {
@@ -227,6 +227,8 @@ namespace Backgammon.Client.Views.Pages
             buttonEditDescription.Visibility = Visibility.Collapsed;
             buttonSaveDescription.Visibility = Visibility.Collapsed;
             buttonCancelDescription.Visibility = Visibility.Collapsed;
+
+
 
             ellipseAvatar.IsHitTestVisible = false;
             ellipseAvatar.Cursor = System.Windows.Input.Cursors.Arrow;
@@ -276,6 +278,7 @@ namespace Backgammon.Client.Views.Pages
 
                 AssignProfileDescription(profileData.Description);
                 AssignProfileAvatar(profileData.Avatar);
+
             }
         }
 

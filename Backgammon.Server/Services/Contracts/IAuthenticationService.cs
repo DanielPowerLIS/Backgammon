@@ -9,43 +9,43 @@ namespace Backgammon.Server.Services.Contracts
     {
         [OperationContract]
         [FaultContract(typeof(AuthenticationFault))]
-        VerificationRequest SignIn(Credentials playerCredentials);
+        Verification SignIn(Credentials playerCredentials);
 
         [OperationContract]
         [FaultContract(typeof(VerificationFault))]
         [FaultContract(typeof(AuthenticationFault))]
-        PlayerSession ConfirmVerification(string requestId, string code);
+        PlayerSession ConfirmVerification(string verificationId, string code);
 
         [OperationContract]
         [FaultContract(typeof(VerificationFault))]
         [FaultContract(typeof(AuthenticationFault))]
-        VerificationRequest ResendVerification(string requestId);
+        Verification ResendVerification(string verificationId);
 
         [OperationContract]
         [FaultContract(typeof(VerificationFault))]
-        void CancelVerification(string requestId);
+        void CancelVerification(string verificationId);
 
         [OperationContract]
         [FaultContract(typeof(AuthenticationFault))]
-        VerificationRequest RequestPasswordChange(
+        Verification RequestPasswordChange(
             string sessionId, string currentPassword, string newPassword);
 
         [OperationContract]
         [FaultContract(typeof(AuthenticationFault))]
         [FaultContract(typeof(VerificationFault))]
         void ConfirmPasswordChange(
-            string sessionId, string requestId, string code);
+            string sessionId, string verificationId, string code);
 
         [OperationContract]
         [FaultContract(typeof(AuthenticationFault))]
         [FaultContract(typeof(VerificationFault))]
-        VerificationRequest ResendPasswordChangeVerification(
-            string sessionId, string requestId);
+        Verification ResendPasswordChangeVerification(
+            string sessionId, string verificationId);
 
         [OperationContract]
         [FaultContract(typeof(AuthenticationFault))]
         [FaultContract(typeof(VerificationFault))]
         void CancelPasswordChangeVerification(
-            string sessionId, string requestId);
+            string sessionId, string verificationId);
     }
 }

@@ -1,4 +1,4 @@
-﻿using System.ServiceModel;
+using System.ServiceModel;
 using System.Threading.Tasks;
 
 using Backgammon.Client.ProfileReference;
@@ -18,7 +18,7 @@ namespace Backgammon.Client.Communication
             try
             {
                 PlayerProfile playerProfile = await serviceClient.GetPlayerProfileAsync(sessionId);
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
 
                 return playerProfile;
             }
@@ -40,7 +40,7 @@ namespace Backgammon.Client.Communication
             {
                 PlayerProfile playerProfile =
                     await serviceClient.GetFriendProfileAsync(sessionId, friendAccountId);
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
 
                 return playerProfile;
             }
@@ -61,7 +61,7 @@ namespace Backgammon.Client.Communication
             try
             {
                 var avatars = await serviceClient.GetAvailableAvatarsAsync(sessionId);
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
 
                 return avatars;
             }
@@ -82,7 +82,7 @@ namespace Backgammon.Client.Communication
             try
             {
                 await serviceClient.ChangeAvatarAsync(sessionId, idAvatar);
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
             }
             finally
             {
@@ -101,7 +101,7 @@ namespace Backgammon.Client.Communication
             try
             {
                 await serviceClient.UpdateDescriptionAsync(sessionId, description);
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
             }
             finally
             {

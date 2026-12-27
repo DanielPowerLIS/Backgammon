@@ -223,7 +223,7 @@
     <Compile Include="Services\Data\Accounts\Credentials.cs" />
     <Compile Include="Services\Data\Friends\Friend.cs" />
     <Compile Include="Services\Data\Friends\FriendFault.cs" />
-    <Compile Include="Services\Data\Friends\FriendRequestPending.cs" />
+    <Compile Include="Services\Data\Friends\PendingFriendRequest.cs" />
     <Compile Include="Services\Data\Friends\FriendStatus.cs" />
     <Compile Include="Services\Data\Accounts\GuestAccessFault.cs" />
     <Compile Include="Services\Data\Invitations\Invitation.cs" />
@@ -254,8 +254,8 @@
     <Compile Include="Services\Data\Accounts\PlayerSessionFault.cs" />
     <Compile Include="Services\Data\Lobby\PreinitiationFault.cs" />
     <Compile Include="Services\Data\Accounts\VerificationFault.cs" />
-    <Compile Include="Services\Data\Accounts\VerificationRequest.cs" />
-    <Compile Include="Services\Data\Accounts\VerificationAccountState.cs" />
+    <Compile Include="Services\Data\Accounts\Verification.cs" />
+    <Compile Include="Services\Data\Accounts\VerificationState.cs" />
     <Compile Include="Services\Implementations\FriendService.cs" />
     <Compile Include="Services\Implementations\InvitationService.cs" />
     <Compile Include="Services\Implementations\GameService.cs" />
@@ -280,7 +280,7 @@
     <Compile Include="Services\Manager\ChatManager.cs" />
     <Compile Include="SupportServices\Services\EmailService.cs" />
     <Compile Include="SupportServices\Entrance.cs" />
-    <Compile Include="SupportServices\Exceptions\AccountCodeUnvailableException.cs" />
+    <Compile Include="SupportServices\Exceptions\AccountCodeUnavailableException.cs" />
     <Compile Include="SupportServices\GuestUsernameGenerator.cs" />
     <Compile Include="SupportServices\Services\HashService.cs" />
     <Compile Include="Services\Manager\LobbyManager.cs" />

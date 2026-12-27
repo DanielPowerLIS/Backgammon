@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
@@ -42,9 +42,9 @@ namespace Backgammon.Server.Services.Implementations
         public PlayerProfile GetPlayerProfile(string sessionId)
         {
             int profileId = _playerSessionManager.GetProfileId(sessionId);
-            ProfileEntity dbProfile = FetchProfileDatabaseRecord(profileId);
+            ProfileEntity storedProfile = FetchProfileDatabaseRecord(profileId);
 
-            if (dbProfile == null)
+            if (storedProfile == null)
             {
                 ApplicationLogger.LogError(
                     null, "The profile associated with the active session was not found. Profile ID: {0}",
@@ -52,7 +52,7 @@ namespace Backgammon.Server.Services.Implementations
                 throw CreatePlayerProfileFault();
             } 
 
-            PlayerProfile playerProfile = MapToPlayerProfile(dbProfile);
+            PlayerProfile playerProfile = MapToPlayerProfile(storedProfile);
 
             return playerProfile;
         }
@@ -62,9 +62,9 @@ namespace Backgammon.Server.Services.Implementations
             int ownProfileId = _playerSessionManager.GetProfileId(sessionId);
             int friendProfileId = GetFriendProfileId(ownProfileId, friendAccountId);
 
-            ProfileEntity dbProfile = FetchProfileDatabaseRecord(friendProfileId);
+            ProfileEntity storedProfile = FetchProfileDatabaseRecord(friendProfileId);
 
-            if (dbProfile == null)
+            if (storedProfile == null)
             {
                 ApplicationLogger.LogWarning(
                     "The requested friend profile was not found. Profile ID: {0}. Code: {1}", friendProfileId,
@@ -72,16 +72,16 @@ namespace Backgammon.Server.Services.Implementations
                 throw CreatePlayerProfileFault(ErrorCodes.ProfileNotFound);
             }
 
-            PlayerProfile profile = MapToPlayerProfile(dbProfile);
+            PlayerProfile profile = MapToPlayerProfile(storedProfile);
 
             return profile;
         }
 
         public List<Avatar> GetAvailableAvatars(string sessionId)
         {
-            List<AvatarEntity> dbAvatars = FetchAvatarsFromDatabase();
+            List<AvatarEntity> storedAvatars = FetchAvatarsFromDatabase();
 
-            List<Avatar> mappedAvatars = dbAvatars.Select(MapToAvatarData).ToList();
+            List<Avatar> mappedAvatars = storedAvatars.Select(MapToAvatarData).ToList();
 
             return mappedAvatars;
         }
@@ -274,17 +274,17 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
-        private PlayerProfile MapToPlayerProfile(ProfileEntity dbProfile)
+        private PlayerProfile MapToPlayerProfile(ProfileEntity storedProfile)
         {
             var playerProfile = new PlayerProfile
             {
-                Points = dbProfile.Points,
-                Wins = dbProfile.Wins,
-                Description = dbProfile.Description,
+                Points = storedProfile.Points,
+                Wins = storedProfile.Wins,
+                Description = storedProfile.Description,
                 AccountCode = string.Empty
             };
 
-            AccountEntity primaryAccount = dbProfile.Accounts.FirstOrDefault();
+            AccountEntity primaryAccount = storedProfile.Accounts.FirstOrDefault();
 
             if (primaryAccount != null)
             {
@@ -296,29 +296,30 @@ namespace Backgammon.Server.Services.Implementations
                 }
             }
 
-            if (dbProfile.Avatar != null)
+
+            if (storedProfile.Avatar != null)
             {
-                playerProfile.Avatar = MapToAvatarData(dbProfile.Avatar);
+                playerProfile.Avatar = MapToAvatarData(storedProfile.Avatar);
             }
 
             return playerProfile;
         }
 
-        private Avatar MapToAvatarData(AvatarEntity dbAvatar)
+        private Avatar MapToAvatarData(AvatarEntity storedAvatar)
         {
-            if (dbAvatar == null)
+            if (storedAvatar == null)
             {
                 var emptyAvatar = new Avatar();
                 return emptyAvatar;
             }
 
-            var dataAvatar = new Avatar
+            var avatar = new Avatar
             {
-                IdAvatar = dbAvatar.IdAvatarPK,
-                ImageBytes = dbAvatar.AvailableAvatar
+                AvatarId = storedAvatar.IdAvatarPK,
+                ImageBytes = storedAvatar.AvailableAvatar
             };
 
-            return dataAvatar;
+            return avatar;
         }
 
         private FaultException<PlayerProfileFault> CreatePlayerProfileFault()

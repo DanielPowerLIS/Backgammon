@@ -492,7 +492,7 @@
     <None Include="Connected Services\AuthenticationReference\Backgammon.Client.AuthenticationReference.PlayerSession.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Connected Services\AuthenticationReference\Backgammon.Client.AuthenticationReference.VerificationRequest.datasource">
+    <None Include="Connected Services\AuthenticationReference\Backgammon.Client.AuthenticationReference.Verification.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
     <None Include="Connected Services\ChatReference\Backgammon.Client.ChatReference.ChatMessage.datasource">
@@ -511,7 +511,7 @@
     <None Include="Connected Services\FriendReference\Backgammon.Client.FriendReference.Friend.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Connected Services\FriendReference\Backgammon.Client.FriendReference.FriendRequestPending.datasource">
+    <None Include="Connected Services\FriendReference\Backgammon.Client.FriendReference.PendingFriendRequest.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
     <None Include="Connected Services\FriendReference\FriendService1.wsdl" />
@@ -635,7 +635,7 @@
     <None Include="Connected Services\ProfileReference\ProfileService32.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\RegistrationReference\Backgammon.Client.RegistrationReference.VerificationRequest.datasource">
+    <None Include="Connected Services\RegistrationReference\Backgammon.Client.RegistrationReference.Verification.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
     <None Include="Connected Services\RegistrationReference\RegistrationService.wsdl" />

@@ -11,14 +11,14 @@
   <xs:element name="SignInResponse">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q2="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" minOccurs="0" name="SignInResult" nillable="true" type="q2:VerificationRequest" />
+        <xs:element xmlns:q2="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" minOccurs="0" name="SignInResult" nillable="true" type="q2:Verification" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="ConfirmVerification">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" name="requestId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="verificationId" nillable="true" type="xs:string" />
         <xs:element minOccurs="0" name="code" nillable="true" type="xs:string" />
       </xs:sequence>
     </xs:complexType>
@@ -33,21 +33,21 @@
   <xs:element name="ResendVerification">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" name="requestId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="verificationId" nillable="true" type="xs:string" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="ResendVerificationResponse">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q4="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" minOccurs="0" name="ResendVerificationResult" nillable="true" type="q4:VerificationRequest" />
+        <xs:element xmlns:q4="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" minOccurs="0" name="ResendVerificationResult" nillable="true" type="q4:Verification" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="CancelVerification">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" name="requestId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="verificationId" nillable="true" type="xs:string" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -68,7 +68,7 @@
   <xs:element name="RequestPasswordChangeResponse">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q5="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" minOccurs="0" name="RequestPasswordChangeResult" nillable="true" type="q5:VerificationRequest" />
+        <xs:element xmlns:q5="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" minOccurs="0" name="RequestPasswordChangeResult" nillable="true" type="q5:Verification" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -76,7 +76,7 @@
     <xs:complexType>
       <xs:sequence>
         <xs:element minOccurs="0" name="sessionId" nillable="true" type="xs:string" />
-        <xs:element minOccurs="0" name="requestId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="verificationId" nillable="true" type="xs:string" />
         <xs:element minOccurs="0" name="code" nillable="true" type="xs:string" />
       </xs:sequence>
     </xs:complexType>
@@ -90,14 +90,14 @@
     <xs:complexType>
       <xs:sequence>
         <xs:element minOccurs="0" name="sessionId" nillable="true" type="xs:string" />
-        <xs:element minOccurs="0" name="requestId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="verificationId" nillable="true" type="xs:string" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="ResendPasswordChangeVerificationResponse">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q6="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" minOccurs="0" name="ResendPasswordChangeVerificationResult" nillable="true" type="q6:VerificationRequest" />
+        <xs:element xmlns:q6="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts" minOccurs="0" name="ResendPasswordChangeVerificationResult" nillable="true" type="q6:Verification" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -105,7 +105,7 @@
     <xs:complexType>
       <xs:sequence>
         <xs:element minOccurs="0" name="sessionId" nillable="true" type="xs:string" />
-        <xs:element minOccurs="0" name="requestId" nillable="true" type="xs:string" />
+        <xs:element minOccurs="0" name="verificationId" nillable="true" type="xs:string" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>

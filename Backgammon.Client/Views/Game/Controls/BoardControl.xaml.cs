@@ -22,9 +22,9 @@ namespace Backgammon.Client.Views.Game.Controls
         private static readonly double CheckerSize = 40;
         private static readonly double CheckerMarginFromEdge = 5;
         private static readonly double StackAreaHeight = 140;
-        private static readonly double CheckerOffserWithinPoint = (PointWidth - CheckerSize) / 2;
-        private static readonly int MaxCheckersWithoutOverlap = 3;
-        private static readonly int TopRowMinPointNumber = 13;
+        private static readonly double CheckerOffsetWithinPoint = (PointWidth - CheckerSize) / 2;
+        private static readonly int MaximumCheckersWithoutOverlap = 3;
+        private static readonly int MinimumTopRowPointNumber = 13;
         private static readonly int TotalColumns = 12;
         private static readonly int ColumnsPerHalf = 6;
         private static readonly int FirstPointIndex = 0;
@@ -169,7 +169,7 @@ namespace Backgammon.Client.Views.Game.Controls
 
         private static double CalculateCheckerSpacing(int checkerCount) 
         {
-            if (checkerCount <= MaxCheckersWithoutOverlap) 
+            if (checkerCount <= MaximumCheckersWithoutOverlap)
             {
                 return CheckerSize;
             }
@@ -179,9 +179,9 @@ namespace Backgammon.Client.Views.Game.Controls
 
         private static int GetColumnIndex(int pointNumber) 
         {
-            if (pointNumber >= TopRowMinPointNumber) 
+            if (pointNumber >= MinimumTopRowPointNumber)
             {
-                return pointNumber - TopRowMinPointNumber;
+                return pointNumber - MinimumTopRowPointNumber;
             }
 
             return TotalColumns - pointNumber;
@@ -196,12 +196,12 @@ namespace Backgammon.Client.Views.Game.Controls
                 pointLeft += BarWidth;
             }
 
-            return pointLeft + CheckerOffserWithinPoint;
+            return pointLeft + CheckerOffsetWithinPoint;
         }
 
         private static double CalculateCheckerTop(int pointNumber, int stackIndex, double checkerSpacing) 
         {
-            if (pointNumber >= TopRowMinPointNumber)
+            if (pointNumber >= MinimumTopRowPointNumber)
             {
                 return BoardTop - CheckerMarginFromEdge + stackIndex * checkerSpacing;
             }
@@ -277,7 +277,7 @@ namespace Backgammon.Client.Views.Game.Controls
 
         private static int GetPointNumber(int pointIndex)
         {
-            int pointNumber = TopRowMinPointNumber + pointIndex;
+            int pointNumber = MinimumTopRowPointNumber + pointIndex;
 
             if (pointIndex >= TotalColumns)
             {

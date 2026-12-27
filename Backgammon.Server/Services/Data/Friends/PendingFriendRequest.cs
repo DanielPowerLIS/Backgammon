@@ -8,10 +8,10 @@ using System.Threading.Tasks;
 namespace Backgammon.Server.Services.Data.Friends
 {
     [DataContract]
-    public class FriendRequestPending
+    public class PendingFriendRequest
     {
         [DataMember]
-        public int RequestId { get; set; }
+        public int FriendRequestId { get; set; }
 
         [DataMember]
         public string SenderUsername { get; set; }

@@ -45,7 +45,7 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private async void OnAvatarsLoaded(object sender, RoutedEventArgs e)
+        private async void OnAvatarsLoaded(object sender, RoutedEventArgs eventArgs)
         {
             await LoadAvatarsAsync();
         }
@@ -63,10 +63,10 @@ namespace Backgammon.Client.Views.Pages
 
                 foreach (Avatar avatar in avatars)
                 {
-                    if (avatar != null && avatar.IdAvatar > 0 &&
+                    if (avatar != null && avatar.AvatarId > 0 &&
                         avatar.ImageBytes != null && avatar.ImageBytes.Length > 0)
                     {
-                        AddAvatar(avatar.IdAvatar, avatar.ImageBytes);
+                        AddAvatar(avatar.AvatarId, avatar.ImageBytes);
                     }
                 }
             }
@@ -97,7 +97,7 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private async void OnAvatarSelected(object sender, SelectionChangedEventArgs e)
+        private async void OnAvatarSelected(object sender, SelectionChangedEventArgs eventArgs)
         {
             AvatarOption avatar = listBoxAvatars.SelectedItem as AvatarOption;
 
@@ -179,7 +179,7 @@ namespace Backgammon.Client.Views.Pages
             dialog.ShowDialog();
         }
 
-        private void OnBackClick(object sender, RoutedEventArgs e)
+        private void OnBackClick(object sender, RoutedEventArgs eventArgs)
         {
             if (NavigationService != null && NavigationService.CanGoBack)
             {

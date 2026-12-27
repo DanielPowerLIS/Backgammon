@@ -163,7 +163,7 @@ namespace Backgammon.Server.Persistence.Repositories
                 }
             }
 
-            throw new AccountCodeUnvailableException("Could not generate an available account code.");
+            throw new AccountCodeUnavailableException("Could not generate an available account code.");
         }
 
         private void ValidatePasswordHashes(string expectedPasswordHash, string newPasswordHash)

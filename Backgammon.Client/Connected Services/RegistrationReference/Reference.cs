@@ -140,15 +140,15 @@ namespace Backgammon.Client.RegistrationReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="VerificationRequest", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="Verification", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
     [System.SerializableAttribute()]
-    public partial class VerificationRequest : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+    public partial class Verification : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
         [System.NonSerializedAttribute()]
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private string RequestIdField;
+        private string VerificationIdField;
         
         [global::System.ComponentModel.BrowsableAttribute(false)]
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
@@ -161,14 +161,14 @@ namespace Backgammon.Client.RegistrationReference {
         }
         
         [System.Runtime.Serialization.DataMemberAttribute()]
-        public string RequestId {
+        public string VerificationId {
             get {
-                return this.RequestIdField;
+                return this.VerificationIdField;
             }
             set {
-                if ((object.ReferenceEquals(this.RequestIdField, value) != true)) {
-                    this.RequestIdField = value;
-                    this.RaisePropertyChanged("RequestId");
+                if ((object.ReferenceEquals(this.VerificationIdField, value) != true)) {
+                    this.VerificationIdField = value;
+                    this.RaisePropertyChanged("VerificationId");
                 }
             }
         }
@@ -280,38 +280,38 @@ namespace Backgammon.Client.RegistrationReference {
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRegistrationService/RegisterAccount", ReplyAction="http://tempuri.org/IRegistrationService/RegisterAccountResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.RegistrationReference.RegistrationFault), Action="http://tempuri.org/IRegistrationService/RegisterAccountRegistrationFaultFault", Name="RegistrationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.RegistrationReference.VerificationFault), Action="http://tempuri.org/IRegistrationService/RegisterAccountVerificationFaultFault", Name="VerificationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
-        Backgammon.Client.RegistrationReference.VerificationRequest RegisterAccount(Backgammon.Client.RegistrationReference.Account accountInformation);
+        Backgammon.Client.RegistrationReference.Verification RegisterAccount(Backgammon.Client.RegistrationReference.Account accountInformation);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRegistrationService/RegisterAccount", ReplyAction="http://tempuri.org/IRegistrationService/RegisterAccountResponse")]
-        System.Threading.Tasks.Task<Backgammon.Client.RegistrationReference.VerificationRequest> RegisterAccountAsync(Backgammon.Client.RegistrationReference.Account accountInformation);
+        System.Threading.Tasks.Task<Backgammon.Client.RegistrationReference.Verification> RegisterAccountAsync(Backgammon.Client.RegistrationReference.Account accountInformation);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRegistrationService/ConfirmRegistration", ReplyAction="http://tempuri.org/IRegistrationService/ConfirmRegistrationResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.RegistrationReference.RegistrationFault), Action="http://tempuri.org/IRegistrationService/ConfirmRegistrationRegistrationFaultFault" +
             "", Name="RegistrationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.RegistrationReference.VerificationFault), Action="http://tempuri.org/IRegistrationService/ConfirmRegistrationVerificationFaultFault" +
             "", Name="VerificationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
-        void ConfirmRegistration(string requestId, string code);
+        void ConfirmRegistration(string verificationId, string code);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRegistrationService/ConfirmRegistration", ReplyAction="http://tempuri.org/IRegistrationService/ConfirmRegistrationResponse")]
-        System.Threading.Tasks.Task ConfirmRegistrationAsync(string requestId, string code);
+        System.Threading.Tasks.Task ConfirmRegistrationAsync(string verificationId, string code);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRegistrationService/ResendRegistrationVerification", ReplyAction="http://tempuri.org/IRegistrationService/ResendRegistrationVerificationResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.RegistrationReference.RegistrationFault), Action="http://tempuri.org/IRegistrationService/ResendRegistrationVerificationRegistratio" +
             "nFaultFault", Name="RegistrationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.RegistrationReference.VerificationFault), Action="http://tempuri.org/IRegistrationService/ResendRegistrationVerificationVerificatio" +
             "nFaultFault", Name="VerificationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
-        Backgammon.Client.RegistrationReference.VerificationRequest ResendRegistrationVerification(string requestId);
+        Backgammon.Client.RegistrationReference.Verification ResendRegistrationVerification(string verificationId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRegistrationService/ResendRegistrationVerification", ReplyAction="http://tempuri.org/IRegistrationService/ResendRegistrationVerificationResponse")]
-        System.Threading.Tasks.Task<Backgammon.Client.RegistrationReference.VerificationRequest> ResendRegistrationVerificationAsync(string requestId);
+        System.Threading.Tasks.Task<Backgammon.Client.RegistrationReference.Verification> ResendRegistrationVerificationAsync(string verificationId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRegistrationService/CancelRegistrationVerification", ReplyAction="http://tempuri.org/IRegistrationService/CancelRegistrationVerificationResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.RegistrationReference.VerificationFault), Action="http://tempuri.org/IRegistrationService/CancelRegistrationVerificationVerificatio" +
             "nFaultFault", Name="VerificationFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Accounts")]
-        void CancelRegistrationVerification(string requestId);
+        void CancelRegistrationVerification(string verificationId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRegistrationService/CancelRegistrationVerification", ReplyAction="http://tempuri.org/IRegistrationService/CancelRegistrationVerificationResponse")]
-        System.Threading.Tasks.Task CancelRegistrationVerificationAsync(string requestId);
+        System.Threading.Tasks.Task CancelRegistrationVerificationAsync(string verificationId);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -341,36 +341,36 @@ namespace Backgammon.Client.RegistrationReference {
                 base(binding, remoteAddress) {
         }
         
-        public Backgammon.Client.RegistrationReference.VerificationRequest RegisterAccount(Backgammon.Client.RegistrationReference.Account accountInformation) {
+        public Backgammon.Client.RegistrationReference.Verification RegisterAccount(Backgammon.Client.RegistrationReference.Account accountInformation) {
             return base.Channel.RegisterAccount(accountInformation);
         }
         
-        public System.Threading.Tasks.Task<Backgammon.Client.RegistrationReference.VerificationRequest> RegisterAccountAsync(Backgammon.Client.RegistrationReference.Account accountInformation) {
+        public System.Threading.Tasks.Task<Backgammon.Client.RegistrationReference.Verification> RegisterAccountAsync(Backgammon.Client.RegistrationReference.Account accountInformation) {
             return base.Channel.RegisterAccountAsync(accountInformation);
         }
         
-        public void ConfirmRegistration(string requestId, string code) {
-            base.Channel.ConfirmRegistration(requestId, code);
+        public void ConfirmRegistration(string verificationId, string code) {
+            base.Channel.ConfirmRegistration(verificationId, code);
         }
         
-        public System.Threading.Tasks.Task ConfirmRegistrationAsync(string requestId, string code) {
-            return base.Channel.ConfirmRegistrationAsync(requestId, code);
+        public System.Threading.Tasks.Task ConfirmRegistrationAsync(string verificationId, string code) {
+            return base.Channel.ConfirmRegistrationAsync(verificationId, code);
         }
         
-        public Backgammon.Client.RegistrationReference.VerificationRequest ResendRegistrationVerification(string requestId) {
-            return base.Channel.ResendRegistrationVerification(requestId);
+        public Backgammon.Client.RegistrationReference.Verification ResendRegistrationVerification(string verificationId) {
+            return base.Channel.ResendRegistrationVerification(verificationId);
         }
         
-        public System.Threading.Tasks.Task<Backgammon.Client.RegistrationReference.VerificationRequest> ResendRegistrationVerificationAsync(string requestId) {
-            return base.Channel.ResendRegistrationVerificationAsync(requestId);
+        public System.Threading.Tasks.Task<Backgammon.Client.RegistrationReference.Verification> ResendRegistrationVerificationAsync(string verificationId) {
+            return base.Channel.ResendRegistrationVerificationAsync(verificationId);
         }
         
-        public void CancelRegistrationVerification(string requestId) {
-            base.Channel.CancelRegistrationVerification(requestId);
+        public void CancelRegistrationVerification(string verificationId) {
+            base.Channel.CancelRegistrationVerification(verificationId);
         }
         
-        public System.Threading.Tasks.Task CancelRegistrationVerificationAsync(string requestId) {
-            return base.Channel.CancelRegistrationVerificationAsync(requestId);
+        public System.Threading.Tasks.Task CancelRegistrationVerificationAsync(string verificationId) {
+            return base.Channel.CancelRegistrationVerificationAsync(verificationId);
         }
     }
 }

@@ -9,8 +9,8 @@ using Backgammon.Client.Controllers.Lobby;
 using Backgammon.Client.Controllers.Session;
 using Backgammon.Client.Settings.Logging;
 
-using CurrentLobby = Backgammon.Client.PreinitiationReference.Lobby;
-using CurrentPlayerSession = Backgammon.Client.AuthenticationReference.PlayerSession;
+using AuthenticationPlayerSession = Backgammon.Client.AuthenticationReference.PlayerSession;
+using PreinitiationLobby = Backgammon.Client.PreinitiationReference.Lobby;
 
 namespace Backgammon.Client.Controllers.Chat
 {
@@ -171,8 +171,8 @@ namespace Backgammon.Client.Controllers.Chat
 
         private bool SaveChatConnection()
         {
-            CurrentPlayerSession playerSession;
-            CurrentLobby lobby;
+            AuthenticationPlayerSession playerSession;
+            PreinitiationLobby lobby;
 
             try
             {

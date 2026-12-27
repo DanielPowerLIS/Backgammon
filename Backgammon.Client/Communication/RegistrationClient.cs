@@ -10,7 +10,7 @@ namespace Backgammon.Client.Communication
         private static readonly string EndpointConfigurationName =
             "NetTcpBinding_IRegistrationService";
 
-        public async Task<VerificationRequest> RegisterAccountAsync(Account accountInformation)
+        public async Task<Verification> RegisterAccountAsync(Account accountInformation)
         {
             var serviceClient = new RegistrationServiceClient(EndpointConfigurationName);
 
@@ -18,12 +18,12 @@ namespace Backgammon.Client.Communication
 
             try
             {
-                VerificationRequest verificationRequest =
+                Verification verification =
                     await serviceClient.RegisterAccountAsync(accountInformation);
 
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
 
-                return verificationRequest;
+                return verification;
             }
             finally
             {
@@ -34,7 +34,7 @@ namespace Backgammon.Client.Communication
             }
         }
 
-        public async Task ConfirmRegistrationAsync(string requestId, string code)
+        public async Task ConfirmRegistrationAsync(string verificationId, string code)
         {
             var serviceClient = new RegistrationServiceClient(EndpointConfigurationName);
 
@@ -42,9 +42,9 @@ namespace Backgammon.Client.Communication
 
             try
             {
-                await serviceClient.ConfirmRegistrationAsync(requestId, code);
+                await serviceClient.ConfirmRegistrationAsync(verificationId, code);
 
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
             }
             finally
             {
@@ -55,7 +55,7 @@ namespace Backgammon.Client.Communication
             }
         }
 
-        public async Task<VerificationRequest> ResendRegistrationVerificationAsync(string requestId)
+        public async Task<Verification> ResendRegistrationVerificationAsync(string verificationId)
         {
             var serviceClient = new RegistrationServiceClient(EndpointConfigurationName);
 
@@ -63,12 +63,12 @@ namespace Backgammon.Client.Communication
 
             try
             {
-                VerificationRequest verificationRequest =
-                    await serviceClient.ResendRegistrationVerificationAsync(requestId);
+                Verification verification =
+                    await serviceClient.ResendRegistrationVerificationAsync(verificationId);
 
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
 
-                return verificationRequest;
+                return verification;
             }
             finally
             {
@@ -79,7 +79,7 @@ namespace Backgammon.Client.Communication
             }
         }
 
-        public async Task CancelRegistrationVerificationAsync(string requestId)
+        public async Task CancelRegistrationVerificationAsync(string verificationId)
         {
             var serviceClient = new RegistrationServiceClient(EndpointConfigurationName);
 
@@ -87,9 +87,9 @@ namespace Backgammon.Client.Communication
 
             try
             {
-                await serviceClient.CancelRegistrationVerificationAsync(requestId);
+                await serviceClient.CancelRegistrationVerificationAsync(verificationId);
 
-                await ServiceChannelCloser.CloseAfterResponseAsync(communicationChannel);
+                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
             }
             finally
             {

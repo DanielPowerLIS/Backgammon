@@ -55,15 +55,15 @@ namespace Backgammon.Server.Services.Implementations
             _verificationManager = new VerificationManager();
         }
 
-        public VerificationRequest SignIn(Credentials playerCredentials)
+        public Verification SignIn(Credentials playerCredentials)
         {
             ValidateCredentials(playerCredentials);
 
             try
             {
-                VerificationRequest request = AuthenticatePlayer(playerCredentials);
+                Verification verification = AuthenticatePlayer(playerCredentials);
 
-                return request;
+                return verification;
             }
             catch (EntityException entityException)
             {
@@ -88,11 +88,11 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
-        public PlayerSession ConfirmVerification(string requestId, string code)
+        public PlayerSession ConfirmVerification(string verificationId, string code)
         {
             try
             {
-                int accountId = _verificationManager.VerifyRequest(requestId, code);
+                int accountId = _verificationManager.VerifySignIn(verificationId, code);
 
                 PlayerSession playerSession = CreateAuthenticatedSession(accountId);
 
@@ -132,34 +132,34 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
-        public VerificationRequest ResendVerification(string requestId)
+        public Verification ResendVerification(string verificationId)
         {
-            VerificationRequest currentRequest = _verificationManager.GetRequestForResend(requestId);
+            Verification currentVerification = _verificationManager.GetVerificationForResend(verificationId);
 
-            VerificationRequest replacementRequest = ResendVerificationRequest(currentRequest);
+            Verification replacementVerification = ResendAccountVerification(currentVerification);
 
-            return replacementRequest;
+            return replacementVerification;
         }
 
-        public VerificationRequest ResendPasswordChangeVerification(
-            string sessionId, string requestId)
+        public Verification ResendPasswordChangeVerification(
+            string sessionId, string verificationId)
         {
             PlayerSession playerSession = GetPasswordChangeSession(sessionId);
 
-            VerificationRequest currentRequest = _verificationManager.GetPasswordChangeRequestForResend(
-                requestId, playerSession.SessionId);
+            Verification currentVerification = _verificationManager.GetPasswordChangeVerificationForResend(
+                verificationId, playerSession.SessionId);
 
-            VerificationRequest replacementRequest = ResendVerificationRequest(currentRequest);
+            Verification replacementVerification = ResendAccountVerification(currentVerification);
 
-            return replacementRequest;
+            return replacementVerification;
         }
 
-        public void CancelVerification(string requestId)
+        public void CancelVerification(string verificationId)
         {
-            _verificationManager.CancelRequest(requestId);
+            _verificationManager.CancelVerification(verificationId);
         }
 
-        public VerificationRequest RequestPasswordChange(
+        public Verification RequestPasswordChange(
             string sessionId, string currentPassword, string newPassword)
         {
             ValidatePasswordChangeInput(currentPassword, newPassword);
@@ -168,10 +168,10 @@ namespace Backgammon.Server.Services.Implementations
             {
                 PlayerSession playerSession = GetPasswordChangeSession(sessionId);
 
-                VerificationRequest verificationRequest = CreatePasswordChangeVerification(
+                Verification verification = CreatePasswordChangeVerification(
                     playerSession, currentPassword, newPassword);
 
-                return verificationRequest;
+                return verification;
             }
             catch (EntityException entityException)
             {
@@ -196,11 +196,11 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
-        public void ConfirmPasswordChange(string sessionId, string requestId, string code)
+        public void ConfirmPasswordChange(string sessionId, string verificationId, string code)
         {
             try
             {
-                CompletePasswordChange(sessionId, requestId, code);
+                CompletePasswordChange(sessionId, verificationId, code);
             }
             catch (EntityException entityException)
             {
@@ -247,12 +247,12 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
-        public void CancelPasswordChangeVerification(string sessionId, string requestId)
+        public void CancelPasswordChangeVerification(string sessionId, string verificationId)
         {
             PlayerSession playerSession = GetPasswordChangeSession(sessionId);
 
-            _verificationManager.CancelPasswordChangeRequest(
-                requestId, playerSession.SessionId);
+            _verificationManager.CancelPasswordChangeVerification(
+                verificationId, playerSession.SessionId);
 
             ApplicationLogger.LogInformation(
                 "Password change verification was cancelled for player {0}.",
@@ -279,7 +279,7 @@ namespace Backgammon.Server.Services.Implementations
             return playerSession;
         }
 
-        private VerificationRequest AuthenticatePlayer(Credentials playerCredentials)
+        private Verification AuthenticatePlayer(Credentials playerCredentials)
         {
             string accountIdentifier = playerCredentials.Identifier.Trim();
 
@@ -287,12 +287,12 @@ namespace Backgammon.Server.Services.Implementations
 
             Account authenticatedAccount = GetAuthenticatedAccount(matchingAccounts, playerCredentials.Password);
 
-            VerificationRequest request = CreateVerificationRequest(authenticatedAccount);
+            Verification verification = CreateVerification(authenticatedAccount);
 
             ApplicationLogger.LogInformation("A verification request was created for account {0}.",
                 authenticatedAccount.IdAccountPK);
 
-            return request;
+            return verification;
         }
 
         private List<Account> FindAccounts(string accountIdentifier)
@@ -339,15 +339,15 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
-        private VerificationRequest CreateVerificationRequest(Account account)
+        private Verification CreateVerification(Account account)
         {
             string code = _codeGenerator.Generate(VerificationCodeLength);
 
             SendVerificationCode(account.Email, code);
 
-            VerificationRequest request = _verificationManager.CreateRequest(account.IdAccountPK, code);
+            Verification verification = _verificationManager.CreateVerification(account.IdAccountPK, code);
 
-            return request;
+            return verification;
         }
 
         private void SendVerificationCode(string recipient, string code)
@@ -521,10 +521,10 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
-        private VerificationRequest BuildPasswordChangeContext(
+        private Verification BuildPasswordChangeContext(
             Account playerAccount, string sessionId, string newPassword)
         {
-            var passwordChangeRequest = new VerificationRequest
+            var verification = new Verification
             {
                 AccountId = playerAccount.IdAccountPK,
                 Purpose = VerificationPurpose.PasswordChange,
@@ -533,49 +533,49 @@ namespace Backgammon.Server.Services.Implementations
                 NewPasswordHash = _passwordHashService.HashPassword(newPassword)
             };
 
-            return passwordChangeRequest;
+            return verification;
         }
 
-        private VerificationRequest CreatePasswordChangeVerification(
+        private Verification CreatePasswordChangeVerification(
             PlayerSession playerSession, string currentPassword, string newPassword)
         {
             Account playerAccount = GetPasswordChangeAccount(playerSession.PlayerId);
 
             ValidateCurrentPassword(playerAccount, currentPassword);
 
-            VerificationRequest passwordChangeRequest = BuildPasswordChangeContext(
+            Verification verification = BuildPasswordChangeContext(
                 playerAccount, playerSession.SessionId, newPassword);
 
             string verificationCode = _codeGenerator.Generate(VerificationCodeLength);
 
             SendVerificationCode(playerAccount.Email, verificationCode);
 
-            VerificationRequest verificationRequest = _verificationManager.CreatePasswordChangeRequest(
-                passwordChangeRequest, verificationCode);
+            Verification pendingVerification = _verificationManager.CreatePasswordChangeVerification(
+                verification, verificationCode);
 
-            return verificationRequest;
+            return pendingVerification;
         }
 
-        private void CompletePasswordChange(string sessionId, string requestId, string code)
+        private void CompletePasswordChange(string sessionId, string verificationId, string code)
         {
             PlayerSession playerSession = GetPasswordChangeSession(sessionId);
 
-            VerificationRequest verifiedRequest = _verificationManager.VerifyPasswordChangeRequest(
-                requestId, code, playerSession.SessionId);
+            Verification verifiedVerification = _verificationManager.VerifyPasswordChange(
+                verificationId, code, playerSession.SessionId);
 
-            SavePasswordChange(verifiedRequest);
+            SavePasswordChange(verifiedVerification);
 
             ApplicationLogger.LogInformation(
                 "The password was changed successfully for account {0}.",
-                verifiedRequest.AccountId);
+                verifiedVerification.AccountId);
         }
 
-        private void SavePasswordChange(VerificationRequest verifiedRequest)
+        private void SavePasswordChange(Verification verifiedVerification)
         {
             bool passwordUpdated = _accountRepository.UpdatePasswordAsync(
-                verifiedRequest.AccountId,
-                verifiedRequest.ExpectedPasswordHash,
-                verifiedRequest.NewPasswordHash)
+                verifiedVerification.AccountId,
+                verifiedVerification.ExpectedPasswordHash,
+                verifiedVerification.NewPasswordHash)
                 .GetAwaiter()
                 .GetResult();
 
@@ -589,18 +589,18 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
-        private VerificationRequest ResendVerificationRequest(VerificationRequest currentRequest)
+        private Verification ResendAccountVerification(Verification currentVerification)
         {
             try
             {
-                Account playerAccount = _accountRepository.GetAccountByIdAsync(currentRequest.AccountId)
+                Account playerAccount = _accountRepository.GetAccountByIdAsync(currentVerification.AccountId)
                     .GetAwaiter()
                     .GetResult();
 
-                VerificationRequest replacementRequest = SendReplacementVerification(
-                    currentRequest, playerAccount);
+                Verification replacementVerification = SendReplacementVerification(
+                    currentVerification, playerAccount);
 
-                return replacementRequest;
+                return replacementVerification;
             }
             catch (EntityException entityException)
             {
@@ -633,13 +633,13 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
-        private VerificationRequest SendReplacementVerification(
-            VerificationRequest currentRequest, Account playerAccount)
+        private Verification SendReplacementVerification(
+            Verification currentVerification, Account playerAccount)
         {
             string verificationCode = _codeGenerator.Generate(VerificationCodeLength);
 
-            VerificationRequest replacementRequest = _verificationManager.PrepareReplacement(
-                currentRequest.RequestId, verificationCode);
+            Verification replacementVerification = _verificationManager.PrepareReplacement(
+                currentVerification.VerificationId, verificationCode);
 
             bool replacementActivated = false;
 
@@ -647,18 +647,18 @@ namespace Backgammon.Server.Services.Implementations
             {
                 SendVerificationCode(playerAccount.Email, verificationCode);
 
-                VerificationRequest activatedRequest = _verificationManager.ActivateReplacement(
-                    currentRequest.RequestId, replacementRequest.RequestId);
+                Verification activatedVerification = _verificationManager.ActivateReplacement(
+                    currentVerification.VerificationId, replacementVerification.VerificationId);
 
                 replacementActivated = true;
 
-                return activatedRequest;
+                return activatedVerification;
             }
             finally
             {
                 if (!replacementActivated)
                 {
-                    _verificationManager.DiscardRequest(replacementRequest.RequestId);
+                    _verificationManager.DiscardVerification(replacementVerification.VerificationId);
                 }
             }
         }

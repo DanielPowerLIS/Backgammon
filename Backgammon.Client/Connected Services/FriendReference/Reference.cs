@@ -151,15 +151,15 @@ namespace Backgammon.Client.FriendReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="FriendRequestPending", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Friends")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="PendingFriendRequest", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Friends")]
     [System.SerializableAttribute()]
-    public partial class FriendRequestPending : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+    public partial class PendingFriendRequest : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
         [System.NonSerializedAttribute()]
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private int RequestIdField;
+        private int FriendRequestIdField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private string SenderUsernameField;
@@ -175,14 +175,14 @@ namespace Backgammon.Client.FriendReference {
         }
         
         [System.Runtime.Serialization.DataMemberAttribute()]
-        public int RequestId {
+        public int FriendRequestId {
             get {
-                return this.RequestIdField;
+                return this.FriendRequestIdField;
             }
             set {
-                if ((this.RequestIdField.Equals(value) != true)) {
-                    this.RequestIdField = value;
-                    this.RaisePropertyChanged("RequestId");
+                if ((this.FriendRequestIdField.Equals(value) != true)) {
+                    this.FriendRequestIdField = value;
+                    this.RaisePropertyChanged("FriendRequestId");
                 }
             }
         }
@@ -223,24 +223,24 @@ namespace Backgammon.Client.FriendReference {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendService/GetFriendRequests", ReplyAction="http://tempuri.org/IFriendService/GetFriendRequestsResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.FriendReference.FriendFault), Action="http://tempuri.org/IFriendService/GetFriendRequestsFriendFaultFault", Name="FriendFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Friends")]
-        Backgammon.Client.FriendReference.FriendRequestPending[] GetFriendRequests(string sessionId);
+        Backgammon.Client.FriendReference.PendingFriendRequest[] GetFriendRequests(string sessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendService/GetFriendRequests", ReplyAction="http://tempuri.org/IFriendService/GetFriendRequestsResponse")]
-        System.Threading.Tasks.Task<Backgammon.Client.FriendReference.FriendRequestPending[]> GetFriendRequestsAsync(string sessionId);
+        System.Threading.Tasks.Task<Backgammon.Client.FriendReference.PendingFriendRequest[]> GetFriendRequestsAsync(string sessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendService/AcceptFriendRequest", ReplyAction="http://tempuri.org/IFriendService/AcceptFriendRequestResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.FriendReference.FriendFault), Action="http://tempuri.org/IFriendService/AcceptFriendRequestFriendFaultFault", Name="FriendFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Friends")]
-        void AcceptFriendRequest(string sessionId, int requestId);
+        void AcceptFriendRequest(string sessionId, int friendRequestId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendService/AcceptFriendRequest", ReplyAction="http://tempuri.org/IFriendService/AcceptFriendRequestResponse")]
-        System.Threading.Tasks.Task AcceptFriendRequestAsync(string sessionId, int requestId);
+        System.Threading.Tasks.Task AcceptFriendRequestAsync(string sessionId, int friendRequestId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendService/RejectFriendRequest", ReplyAction="http://tempuri.org/IFriendService/RejectFriendRequestResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.FriendReference.FriendFault), Action="http://tempuri.org/IFriendService/RejectFriendRequestFriendFaultFault", Name="FriendFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Friends")]
-        void RejectFriendRequest(string sessionId, int requestId);
+        void RejectFriendRequest(string sessionId, int friendRequestId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendService/RejectFriendRequest", ReplyAction="http://tempuri.org/IFriendService/RejectFriendRequestResponse")]
-        System.Threading.Tasks.Task RejectFriendRequestAsync(string sessionId, int requestId);
+        System.Threading.Tasks.Task RejectFriendRequestAsync(string sessionId, int friendRequestId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendService/SendFriendRequest", ReplyAction="http://tempuri.org/IFriendService/SendFriendRequestResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(Backgammon.Client.FriendReference.FriendFault), Action="http://tempuri.org/IFriendService/SendFriendRequestFriendFaultFault", Name="FriendFault", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Friends")]
@@ -292,28 +292,28 @@ namespace Backgammon.Client.FriendReference {
             return base.Channel.GetFriendsAsync(sessionId);
         }
         
-        public Backgammon.Client.FriendReference.FriendRequestPending[] GetFriendRequests(string sessionId) {
+        public Backgammon.Client.FriendReference.PendingFriendRequest[] GetFriendRequests(string sessionId) {
             return base.Channel.GetFriendRequests(sessionId);
         }
         
-        public System.Threading.Tasks.Task<Backgammon.Client.FriendReference.FriendRequestPending[]> GetFriendRequestsAsync(string sessionId) {
+        public System.Threading.Tasks.Task<Backgammon.Client.FriendReference.PendingFriendRequest[]> GetFriendRequestsAsync(string sessionId) {
             return base.Channel.GetFriendRequestsAsync(sessionId);
         }
         
-        public void AcceptFriendRequest(string sessionId, int requestId) {
-            base.Channel.AcceptFriendRequest(sessionId, requestId);
+        public void AcceptFriendRequest(string sessionId, int friendRequestId) {
+            base.Channel.AcceptFriendRequest(sessionId, friendRequestId);
         }
         
-        public System.Threading.Tasks.Task AcceptFriendRequestAsync(string sessionId, int requestId) {
-            return base.Channel.AcceptFriendRequestAsync(sessionId, requestId);
+        public System.Threading.Tasks.Task AcceptFriendRequestAsync(string sessionId, int friendRequestId) {
+            return base.Channel.AcceptFriendRequestAsync(sessionId, friendRequestId);
         }
         
-        public void RejectFriendRequest(string sessionId, int requestId) {
-            base.Channel.RejectFriendRequest(sessionId, requestId);
+        public void RejectFriendRequest(string sessionId, int friendRequestId) {
+            base.Channel.RejectFriendRequest(sessionId, friendRequestId);
         }
         
-        public System.Threading.Tasks.Task RejectFriendRequestAsync(string sessionId, int requestId) {
-            return base.Channel.RejectFriendRequestAsync(sessionId, requestId);
+        public System.Threading.Tasks.Task RejectFriendRequestAsync(string sessionId, int friendRequestId) {
+            return base.Channel.RejectFriendRequestAsync(sessionId, friendRequestId);
         }
         
         public void SendFriendRequest(string sessionId, string identifier, bool byEmail) {

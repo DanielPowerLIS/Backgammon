@@ -17,7 +17,7 @@ namespace Backgammon.Client
 
         private static readonly string LoggingConfigurationFileName = "log4net.config";
 
-        protected override void OnStartup(StartupEventArgs e)
+        protected override void OnStartup(StartupEventArgs eventArgs)
         {
             ConfigureLogging();
 
@@ -25,7 +25,7 @@ namespace Backgammon.Client
 
             LocalizationService.Current.LoadPreferredLanguage();
 
-            base.OnStartup(e);
+            base.OnStartup(eventArgs);
         }
 
         private void ConfigureLogging()

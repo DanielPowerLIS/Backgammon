@@ -13,7 +13,7 @@ namespace Backgammon.Client.Views.Game.Controls
     {
         private const int NoCheckers = 0;
         private const int TotalCheckers = 15;
-        private const double RetiredCheckerSize = 28;
+        private const double BorneOffCheckerSize = 28;
         private const double CheckerMargin = 2;
 
         private const string BlueAccentHex = "#00C9F2";
@@ -102,8 +102,8 @@ namespace Backgammon.Client.Views.Game.Controls
                 var checker = new CheckerControl
                 {
                     CheckerColor = AreaColor,
-                    Width = RetiredCheckerSize,
-                    Height = RetiredCheckerSize,
+                    Width = BorneOffCheckerSize,
+                    Height = BorneOffCheckerSize,
                     Margin = new Thickness(CheckerMargin),
                     IsHitTestVisible = false
                 };

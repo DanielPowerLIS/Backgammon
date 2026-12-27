@@ -148,7 +148,7 @@ namespace Backgammon.Client.ProfileReference {
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private int IdAvatarField;
+        private int AvatarIdField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private byte[] ImageBytesField;
@@ -164,14 +164,14 @@ namespace Backgammon.Client.ProfileReference {
         }
         
         [System.Runtime.Serialization.DataMemberAttribute()]
-        public int IdAvatar {
+        public int AvatarId {
             get {
-                return this.IdAvatarField;
+                return this.AvatarIdField;
             }
             set {
-                if ((this.IdAvatarField.Equals(value) != true)) {
-                    this.IdAvatarField = value;
-                    this.RaisePropertyChanged("IdAvatar");
+                if ((this.AvatarIdField.Equals(value) != true)) {
+                    this.AvatarIdField = value;
+                    this.RaisePropertyChanged("AvatarId");
                 }
             }
         }

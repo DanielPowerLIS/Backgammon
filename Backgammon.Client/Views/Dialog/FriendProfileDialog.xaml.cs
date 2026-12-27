@@ -13,12 +13,12 @@ namespace Backgammon.Client.Views.Dialog
 
             InitializeComponent();
 
-            TargetAccountId = accountId;
+            AccountId = accountId;
             textBlockUsername.Text = username;
             imageBrushAvatar.ImageSource = avatarImage;
         }
 
-        public int TargetAccountId { get; }
+        public int AccountId { get; }
 
         public bool ShowFor(Window owner)
         {
@@ -49,7 +49,7 @@ namespace Backgammon.Client.Views.Dialog
             }
         }
 
-        private void OnSendRequestClick(object sender, RoutedEventArgs e)
+        private void OnSendRequestClick(object sender, RoutedEventArgs eventArgs)
         {
             DialogResult = true;
         }
