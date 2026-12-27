@@ -49,7 +49,7 @@ namespace Backgammon.Server.Services.Implementations
                 ApplicationLogger.LogError(
                     null, "The profile associated with the active session was not found. Profile ID: {0}",
                     profileId);
-                throw CreatePlayerProfileFault();
+                throw CreatePlayerProfileFault(ErrorCodes.ProfileNotFound);
             } 
 
             PlayerProfile playerProfile = MapToPlayerProfile(storedProfile);

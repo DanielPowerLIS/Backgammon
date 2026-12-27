@@ -847,13 +847,77 @@ namespace Backgammon.Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No se pudo cargar la información del perfil. Verifica tu conexión..
+        ///   Looks up a localized string similar to No se pudo cargar el perfil. Inténtalo de nuevo..
         /// </summary>
         public static string Message_ProfileLoadError {
             get {
                 return ResourceManager.GetString("Message_ProfileLoadError", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Tu sesión ha vencido. Vuelve a iniciar sesión para consultar el perfil..
+        /// </summary>
+        public static string Message_ProfileLoadSessionExpired {
+            get {
+                return ResourceManager.GetString("Message_ProfileLoadSessionExpired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No tienes permiso para ver este perfil..
+        /// </summary>
+        public static string Message_ProfileAccessDenied {
+            get {
+                return ResourceManager.GetString("Message_ProfileAccessDenied", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Tu perfil ya no está disponible..
+        /// </summary>
+        public static string Message_OwnProfileNotFound {
+            get {
+                return ResourceManager.GetString("Message_OwnProfileNotFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to El perfil de este jugador ya no está disponible..
+        /// </summary>
+        public static string Message_ProfileNotFound {
+            get {
+                return ResourceManager.GetString("Message_ProfileNotFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to El servicio de perfiles no está disponible en este momento. Inténtalo más tarde..
+        /// </summary>
+        public static string Message_ProfileServiceUnavailable {
+            get {
+                return ResourceManager.GetString("Message_ProfileServiceUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No se pudieron cargar los avatares disponibles. Inténtalo de nuevo..
+        /// </summary>
+        public static string Message_AvatarLoadError {
+            get {
+                return ResourceManager.GetString("Message_AvatarLoadError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Tu sesión ha vencido. Vuelve a iniciar sesión para consultar los avatares..
+        /// </summary>
+        public static string Message_AvatarLoadSessionExpired {
+            get {
+                return ResourceManager.GetString("Message_AvatarLoadSessionExpired", resourceCulture);
+            }
+        }
+
         
         /// <summary>
         ///   Looks up a localized string similar to No se pudo actualizar la descripción del perfil. Inténtalo nuevamente..
@@ -1255,7 +1319,16 @@ namespace Backgammon.Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No se pudo obtener la información sobre tus amigos. Intente más tarde..
+        ///   Looks up a localized string similar to Tu sesión ya no está disponible. Vuelve a iniciar sesión para ver tu lista de amigos..
+        /// </summary>
+        public static string Message_FriendsLoadSessionUnavailable {
+            get {
+                return ResourceManager.GetString("Message_FriendsLoadSessionUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No se pudo cargar tu lista de amigos. Inténtalo de nuevo..
         /// </summary>
         public static string TextBlock_FriendsRetrievalErrorMessage {
             get {
@@ -1587,6 +1660,42 @@ namespace Backgammon.Client.Properties {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Iniciar partida.
+        /// </summary>
+        public static string Title_MatchStartError {
+            get {
+                return ResourceManager.GetString("Title_MatchStartError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No se pudo iniciar la partida. Inténtalo de nuevo..
+        /// </summary>
+        public static string Message_MatchStartError {
+            get {
+                return ResourceManager.GetString("Message_MatchStartError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Entrar a la partida.
+        /// </summary>
+        public static string Title_MatchJoinError {
+            get {
+                return ResourceManager.GetString("Title_MatchJoinError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No se pudo entrar a la partida. Inténtalo de nuevo..
+        /// </summary>
+        public static string Message_MatchJoinError {
+            get {
+                return ResourceManager.GetString("Message_MatchJoinError", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to No se puedo iniciar la sala. Intente más tarde..
         /// </summary>
@@ -2159,7 +2268,7 @@ namespace Backgammon.Client.Properties {
         
         
         /// <summary>
-        ///   Looks up a localized string similar to Su mensaje no ha podido ser enviado. Porfavor verifique su conexión e intente de nuevo.
+        ///   Looks up a localized string similar to No se pudo confirmar el envío del mensaje. Comprueba tu conexión..
         /// </summary>
         public static string TextBlock_SendMessageErrorMessage {
             get {

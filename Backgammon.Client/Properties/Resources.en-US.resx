@@ -195,7 +195,7 @@ c) Move four checkers 6 points each.
     <value>Close</value>
   </data>
   <data name="TextBlock_SendMessageErrorMessage" xml:space="preserve">
-    <value>Your message could not be sent. Please check your connection and try again.</value>
+    <value>We couldn't confirm that your message was sent. Check your connection.</value>
   </data>
   <data name="TextBox_EmailAddress" xml:space="preserve">
     <value>Email address</value>
@@ -267,7 +267,10 @@ c) Move four checkers 6 points each.
     <value>Friends retrieval error</value>
   </data>
   <data name="TextBlock_FriendsRetrievalErrorMessage" xml:space="preserve">
-    <value>We couldn't retrieve information about your friends. Check your connection or try again later.</value>
+    <value>Your friends list could not be loaded. Please try again.</value>
+  </data>
+  <data name="Message_FriendsLoadSessionUnavailable" xml:space="preserve">
+    <value>Your session is no longer available. Sign in again to view your friends list.</value>
   </data>
   <data name="TextBlock_PlayerUnavailableTitle" xml:space="preserve">
     <value>Player unavailable</value>
@@ -367,6 +370,18 @@ c) Move four checkers 6 points each.
   </data>
   <data name="TextBlock_AlreadyHaveAccount" xml:space="preserve">
     <value>Already have an account?</value>
+  </data>
+  <data name="Title_MatchStartError" xml:space="preserve">
+    <value>Start match</value>
+  </data>
+  <data name="Message_MatchStartError" xml:space="preserve">
+    <value>The match could not be started. Please try again.</value>
+  </data>
+  <data name="Title_MatchJoinError" xml:space="preserve">
+    <value>Join match</value>
+  </data>
+  <data name="Message_MatchJoinError" xml:space="preserve">
+    <value>You could not join the match. Please try again.</value>
   </data>
   <data name="TextBlock_LobbyStartErrorMessage" xml:space="preserve">
     <value>The lobby could not be started. Please try again later.</value>
@@ -558,7 +573,28 @@ c) Move four checkers 6 points each.
     <value>Guest access could not be completed. Please try again later.</value>
   </data>
   <data name="Message_ProfileLoadError" xml:space="preserve">
-    <value>Could not load profile information. Please check your connection.</value>
+    <value>The profile could not be loaded. Please try again.</value>
+  </data>
+  <data name="Message_ProfileLoadSessionExpired" xml:space="preserve">
+    <value>Your session has expired. Sign in again to view the profile.</value>
+  </data>
+  <data name="Message_ProfileAccessDenied" xml:space="preserve">
+    <value>You do not have permission to view this profile.</value>
+  </data>
+  <data name="Message_OwnProfileNotFound" xml:space="preserve">
+    <value>Your profile is no longer available.</value>
+  </data>
+  <data name="Message_ProfileNotFound" xml:space="preserve">
+    <value>This player's profile is no longer available.</value>
+  </data>
+  <data name="Message_ProfileServiceUnavailable" xml:space="preserve">
+    <value>The profile service is currently unavailable. Please try again later.</value>
+  </data>
+  <data name="Message_AvatarLoadError" xml:space="preserve">
+    <value>The available avatars could not be loaded. Please try again.</value>
+  </data>
+  <data name="Message_AvatarLoadSessionExpired" xml:space="preserve">
+    <value>Your session has expired. Sign in again to view the avatars.</value>
   </data>
   <data name="Title_ConnectionError" xml:space="preserve">
     <value>Connection Error</value>

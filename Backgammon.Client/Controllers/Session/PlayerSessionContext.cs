@@ -30,12 +30,19 @@ namespace Backgammon.Client.Controllers.Session
 
         public static PlayerSession GetSession()
         {
-            if (_currentSession == null)
+            if (!TryGetSession(out PlayerSession session))
             {
                 throw new NullReferenceException("No player session has been stored.");
             }
 
-            return _currentSession;
+            return session;
+        }
+
+        public static bool TryGetSession(out PlayerSession session)
+        {
+            session = _currentSession;
+            bool hasSession = session != null;
+            return hasSession;
         }
 
         public static void ClearSession()
