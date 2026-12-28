@@ -1208,9 +1208,18 @@ namespace Backgammon.Client.Views.Game
             }
         }
 
-        private async Task RecoverConnectionAsync(GameController controller)
+        private Task RecoverConnectionAsync(GameController controller)
         {
-            if (_isReconnecting || !IsLoaded || !ReferenceEquals(_gameController, controller))
+            return RecoverConnectionAsync(
+                () => IsLoaded && ReferenceEquals(_gameController, controller),
+                controller.ReconnectAsync, () => RestoreReconnectedGame(controller),
+                ShowReconnectionProgress, AskToRetryConnection, DelayReconnectAttempt);
+        }
+
+        internal async Task RecoverConnectionAsync(Func<bool> isCurrentGame, Func<Task> reconnect,
+            Action restoreGame, Action<bool> showProgress, Func<bool> askToRetry, Func<int, Task> delayAttempt)
+        {
+            if (_isReconnecting || !isCurrentGame())
             {
                 return;
             }
@@ -1222,59 +1231,29 @@ namespace Backgammon.Client.Views.Game
             buttonUndoMove.IsEnabled = false;
             buttonConfirmTurn.IsEnabled = false;
             CloseOpeningRollDialog();
-            ShowReconnectingDialog();
+            showProgress(true);
 
-            while (IsLoaded && ReferenceEquals(_gameController, controller))
+            while (isCurrentGame())
             {
                 for (int attempt = 1; attempt <= 3; attempt++)
                 {
                     try
                     {
-                        await controller.ReconnectAsync();
-                        if (!IsLoaded || !ReferenceEquals(_gameController, controller))
+                        await reconnect();
+                        if (!isCurrentGame())
                         {
-                            CloseReconnectingDialog();
+                            showProgress(false);
                             return;
                         }
 
                         _isReconnecting = false;
-                        CloseReconnectingDialog();
-                        _isStateLoaded = true;
-                        bool matchIsActive = controller.CurrentState.Phase != MatchPhase.Finished;
-                        if (matchIsActive)
-                        {
-                            _isPreparationLoaded = true;
-                            _isPlayerReady = true;
-                        }
-
-                        boardControlGame.IsEnabled = true;
-                        RefreshBoard();
-                        if (!IsLoaded)
-                        {
-                            return;
-                        }
-
-                        if (matchIsActive)
-                        {
-                            RefreshPreparation();
-                        }
-
-                        if (_renderedState != null)
-                        {
-                            UpdateTurnDice(_renderedState);
-                            UpdateTurnButtons();
-                        }
-
-                        if (matchIsActive)
-                        {
-                            _connectionTimer.Start();
-                        }
+                        showProgress(false);
+                        restoreGame();
                         return;
                     }
                     catch (FaultException<GameMatchFault> exception)
                     {
-                        
-                        CloseReconnectingDialog();
+                        showProgress(false);
                         StopUnavailableMatch(exception.Detail.ErrorCode);
                         return;
                     }
@@ -1291,25 +1270,21 @@ namespace Backgammon.Client.Views.Game
                             exception, "Client reconnection attempt {0} exceeded the time limit.", attempt);
                     }
 
-                    if (!IsLoaded || !ReferenceEquals(_gameController, controller))
+                    if (!isCurrentGame())
                     {
-                        CloseReconnectingDialog();
+                        showProgress(false);
                         return;
                     }
 
                     if (attempt < 3)
                     {
-                        await Task.Delay(TimeSpan.FromSeconds(attempt * 2));
+                        await delayAttempt(attempt);
                     }
                 }
 
-                CloseReconnectingDialog();
-                var retryDialog = new ConfirmationDialog(
-                    Properties.Resources.Title_ConnectionError,
-                    Properties.Resources.Message_ReconnectRetry);
-
-                bool retry = retryDialog.ShowOver(Window.GetWindow(this));
-                if (!IsLoaded || !ReferenceEquals(_gameController, controller))
+                showProgress(false);
+                bool retry = askToRetry();
+                if (!isCurrentGame())
                 {
                     return;
                 }
@@ -1320,10 +1295,68 @@ namespace Backgammon.Client.Views.Game
                     return;
                 }
 
-                ShowReconnectingDialog();
+                showProgress(true);
             }
 
-            CloseReconnectingDialog();
+            showProgress(false);
+        }
+
+        private void RestoreReconnectedGame(GameController controller)
+        {
+            _isStateLoaded = true;
+            bool matchIsActive = controller.CurrentState.Phase != MatchPhase.Finished;
+            if (matchIsActive)
+            {
+                _isPreparationLoaded = true;
+                _isPlayerReady = true;
+            }
+
+            boardControlGame.IsEnabled = true;
+            RefreshBoard();
+            if (!IsLoaded)
+            {
+                return;
+            }
+
+            if (matchIsActive)
+            {
+                RefreshPreparation();
+            }
+
+            if (_renderedState != null)
+            {
+                UpdateTurnDice(_renderedState);
+                UpdateTurnButtons();
+            }
+
+            if (matchIsActive)
+            {
+                _connectionTimer.Start();
+            }
+        }
+
+        private bool AskToRetryConnection()
+        {
+            var retryDialog = new ConfirmationDialog(
+                Properties.Resources.Title_ConnectionError, Properties.Resources.Message_ReconnectRetry);
+            return retryDialog.ShowOver(Window.GetWindow(this));
+        }
+
+        private static Task DelayReconnectAttempt(int attempt)
+        {
+            return Task.Delay(TimeSpan.FromSeconds(attempt * 2));
+        }
+
+        private void ShowReconnectionProgress(bool visible)
+        {
+            if (visible)
+            {
+                ShowReconnectingDialog();
+            }
+            else
+            {
+                CloseReconnectingDialog();
+            }
         }
 
         private void ShowReconnectingDialog()

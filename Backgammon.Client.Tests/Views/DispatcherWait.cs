@@ -25,6 +25,13 @@ namespace Backgammon.Client.Tests.Views
             }
         }
 
+        public static void Complete(Func<Task> operation)
+        {
+            Task task = StartTask(operation);
+            Until(() => task.IsCompleted);
+            task.GetAwaiter().GetResult();
+        }
+
         public static void Until(Func<bool> condition)
         {
             if (condition())

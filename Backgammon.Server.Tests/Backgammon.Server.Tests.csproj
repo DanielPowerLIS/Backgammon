@@ -48,6 +48,9 @@
     <Reference Include="Microsoft.ApplicationInsights, Version=2.23.0.29, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.ApplicationInsights.2.23.0\lib\net46\Microsoft.ApplicationInsights.dll</HintPath>
     </Reference>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.5.2\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="Microsoft.Testing.Extensions.MSBuild, Version=2.5.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Testing.Platform.MSBuild.2.5.3\lib\netstandard2.0\Microsoft.Testing.Extensions.MSBuild.dll</HintPath>
@@ -85,6 +88,7 @@
     </Reference>
     <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
     <Reference Include="System.Diagnostics.DiagnosticSource, Version=11.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Diagnostics.DiagnosticSource.11.0.1\lib\net462\System.Diagnostics.DiagnosticSource.dll</HintPath>
     </Reference>
@@ -129,8 +133,10 @@
     <Compile Include="Services\Implementations\GameServiceTests.cs" />
     <Compile Include="Services\Implementations\GuestAccessServiceTests.cs" />
     <Compile Include="Services\Implementations\InvitationServiceTests.cs" />
+    <Compile Include="Services\Implementations\LeaderboardServiceTests.cs" />
     <Compile Include="Services\Implementations\LogOutServiceTests.cs" />
     <Compile Include="Services\Implementations\MatchServiceTests.cs" />
+    <Compile Include="Services\Implementations\PreinitiationServiceTests.cs" />
     <Compile Include="Services\Implementations\ProfileServiceTests.cs" />
     <Compile Include="Services\Manager\ChatManagerTests.cs" />
     <Compile Include="Services\Manager\InvitationManagerTests.cs" />

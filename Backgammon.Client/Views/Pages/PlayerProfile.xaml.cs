@@ -27,36 +27,60 @@ namespace Backgammon.Client.Views.Pages
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(PlayerProfile));
 
-        private readonly ProfileController _profileController = new ProfileController();
+        private readonly Func<string, Task<PlayerProfileData>> _getOwnProfile;
+        private readonly Func<string, int, Task<PlayerProfileData>> _getFriendProfile;
+        private readonly Func<string, string, Task<bool>> _updateDescription;
+        private readonly Func<bool> _canShowLoadError;
+        private readonly Action<string, string> _showError;
         private readonly bool _isOwnProfile;
         private readonly int _friendAccountId;
-        private readonly string _friendUsername = string.Empty;
+        private readonly string _friendUsername;
         private string _description = string.Empty;
 
         public PlayerProfile()
+            : this(true, 0, null, new ProfileController())
         {
-            InitializeComponent();
-            _isOwnProfile = true;
-            Loaded += OnPageLoaded;
         }
 
         public PlayerProfile(int friendAccountId, string friendUsername)
+            : this(false, friendAccountId, friendUsername, new ProfileController())
+        {
+        }
+
+        private PlayerProfile(bool isOwnProfile, int friendAccountId, string friendUsername, ProfileController controller)
+            : this(isOwnProfile, friendAccountId, friendUsername, controller.GetPlayerProfileAsync,
+                controller.GetFriendProfileAsync, controller.UpdateDescriptionAsync)
+        {
+        }
+
+        internal PlayerProfile(bool isOwnProfile, int friendAccountId, string friendUsername,
+            Func<string, Task<PlayerProfileData>> getOwnProfile, Func<string, int, Task<PlayerProfileData>> getFriendProfile,
+            Func<string, string, Task<bool>> updateDescription, Action<string, string> showError = null,
+            Func<bool> canShowLoadError = null)
         {
             InitializeComponent();
-
-            _isOwnProfile = false;
+            _isOwnProfile = isOwnProfile;
             _friendAccountId = friendAccountId;
-
-            if (!string.IsNullOrWhiteSpace(friendUsername))
-            {
-                _friendUsername = friendUsername;
-            }
+            _friendUsername = string.IsNullOrWhiteSpace(friendUsername) ? string.Empty : friendUsername;
+            _getOwnProfile = getOwnProfile;
+            _getFriendProfile = getFriendProfile;
+            _updateDescription = updateDescription;
+            _showError = showError ?? ShowProfileAlert;
+            _canShowLoadError = canShowLoadError ?? (() => IsLoaded && Window.GetWindow(this) != null);
 
             Loaded += OnPageLoaded;
-            SetReadOnlyMode();
+            if (!_isOwnProfile)
+            {
+                SetReadOnlyMode();
+            }
         }
 
         private async void OnPageLoaded(object sender, RoutedEventArgs eventArgs)
+        {
+            await LoadProfileAsync();
+        }
+
+        internal async Task LoadProfileAsync()
         {
             try
             {
@@ -111,11 +135,11 @@ namespace Backgammon.Client.Views.Pages
 
             if (_isOwnProfile)
             {
-                profile = await _profileController.GetPlayerProfileAsync(sessionId);
+                profile = await _getOwnProfile(sessionId);
             }
             else
             {
-                profile = await _profileController.GetFriendProfileAsync(sessionId, _friendAccountId);
+                profile = await _getFriendProfile(sessionId, _friendAccountId);
             }
 
             return profile;
@@ -138,6 +162,11 @@ namespace Backgammon.Client.Views.Pages
 
         private async void OnSaveDescriptionClick(object sender, RoutedEventArgs routedEventArgs)
         {
+            await SaveDescriptionAsync();
+        }
+
+        internal async Task SaveDescriptionAsync()
+        {
             string description = textBoxDescription.Text.Trim();
             buttonSaveDescription.IsEnabled = false;
 
@@ -145,7 +174,7 @@ namespace Backgammon.Client.Views.Pages
             {
                 PlayerSession currentSession = PlayerSessionContext.GetSession();
 
-                bool updateCompleted = await _profileController.UpdateDescriptionAsync(
+                bool updateCompleted = await _updateDescription(
                     currentSession.SessionId,
                     description);
 
@@ -237,30 +266,30 @@ namespace Backgammon.Client.Views.Pages
 
         private void ShowProfileUpdateError()
         {
-            var dialog = new AlertDialog(
+            _showError(
                 Properties.Resources.Title_ConnectionError,
-                Properties.Resources.Message_ProfileUpdateError,
-                AlertType.Error);
-
-            dialog.Owner = Window.GetWindow(this);
-            dialog.ShowDialog();
+                Properties.Resources.Message_ProfileUpdateError);
         }
 
 
         private void ShowProfileLoadError(string errorCode = null)
         {
-            Window owner = Window.GetWindow(this);
-            if (!IsLoaded || owner == null)
+            if (!_canShowLoadError())
             {
                 return;
             }
 
-            var dialog = new AlertDialog(
+            _showError(
                 Properties.Resources.TextBlock_Button_Profile,
-                GetProfileLoadErrorMessage(errorCode, _isOwnProfile),
-                AlertType.Error);
+                GetProfileLoadErrorMessage(errorCode, _isOwnProfile));
+        }
 
-            dialog.Owner = owner;
+        private void ShowProfileAlert(string title, string message)
+        {
+            var dialog = new AlertDialog(title, message, AlertType.Error)
+            {
+                Owner = Window.GetWindow(this)
+            };
             dialog.ShowDialog();
         }
 

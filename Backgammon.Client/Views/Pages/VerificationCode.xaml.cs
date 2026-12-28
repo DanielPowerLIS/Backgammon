@@ -24,7 +24,11 @@ namespace Backgammon.Client.Views.Pages
     {
         private string _verificationId;
         private readonly TextBox[] _codeTextBoxes;
-        private readonly VerificationController _verificationController;
+        private readonly Func<string, string, Task<InputValidationResult>> _confirmVerification;
+        private readonly Func<string, Task<string>> _resendVerification;
+        private readonly Func<string, Task> _cancelVerification;
+        private readonly Action<string, string> _showMessage;
+        private readonly Func<bool> _isPageLoaded;
         private readonly DispatcherTimer _resendTimer;
 
         private bool _isSessionUnavailable;
@@ -38,13 +42,32 @@ namespace Backgammon.Client.Views.Pages
             new Log4NetApplicationLogger(typeof(VerificationCode));
 
         public VerificationCode(string verificationId, VerificationPurpose verificationPurpose)
+            : this(verificationId, verificationPurpose, new VerificationController(verificationPurpose))
+        {
+        }
+
+        private VerificationCode(string verificationId, VerificationPurpose verificationPurpose,
+            VerificationController controller)
+            : this(verificationId, verificationPurpose, controller.ConfirmVerificationAsync,
+                controller.ResendVerificationAsync, controller.CancelVerificationAsync)
+        {
+        }
+
+        internal VerificationCode(string verificationId, VerificationPurpose verificationPurpose,
+            Func<string, string, Task<InputValidationResult>> confirmVerification,
+            Func<string, Task<string>> resendVerification, Func<string, Task> cancelVerification,
+            Action<string, string> showMessage = null, Func<bool> isPageLoaded = null)
         {
             InitializeComponent();
 
             _verificationId = verificationId;
             _isSessionUnavailable = false;
             _verificationPurpose = verificationPurpose;
-            _verificationController = new VerificationController(verificationPurpose);
+            _confirmVerification = confirmVerification;
+            _resendVerification = resendVerification;
+            _cancelVerification = cancelVerification;
+            _showMessage = showMessage ?? ShowAccountDialog;
+            _isPageLoaded = isPageLoaded ?? (() => IsLoaded);
             _resendTimer = new DispatcherTimer
             {
                 Interval = TimeSpan.FromSeconds(1)
@@ -87,7 +110,7 @@ namespace Backgammon.Client.Views.Pages
 
         private void StartResendCooldown()
         {
-            if (!IsLoaded || _isSessionUnavailable)
+            if (!_isPageLoaded() || _isSessionUnavailable)
             {
                 return;
             }
@@ -99,6 +122,11 @@ namespace Backgammon.Client.Views.Pages
         }
 
         private void OnResendTimerTick(object sender, EventArgs eventArgs)
+        {
+            AdvanceResendCooldown();
+        }
+
+        internal void AdvanceResendCooldown()
         {
             _resendSecondsRemaining--;
 
@@ -210,6 +238,11 @@ namespace Backgammon.Client.Views.Pages
 
         private async void OnVerifyCodeClick(object sender, RoutedEventArgs eventArgs)
         {
+            await VerifyCodeAsync();
+        }
+
+        internal async Task VerifyCodeAsync()
+        {
             IsEnabled = false;
 
             try
@@ -224,6 +257,11 @@ namespace Backgammon.Client.Views.Pages
 
         private async void OnResendClick(object sender, RoutedEventArgs eventArgs)
         {
+            await ResendCodeAsync();
+        }
+
+        internal async Task ResendCodeAsync()
+        {
             IsEnabled = false;
             buttonResend.IsEnabled = false;
 
@@ -235,7 +273,7 @@ namespace Backgammon.Client.Views.Pages
             {
                 IsEnabled = true;
 
-                if (IsLoaded && !_isSessionUnavailable)
+                if (_isPageLoaded() && !_isSessionUnavailable)
                 {
                     FocusCodeInput(0);
                 }
@@ -247,7 +285,7 @@ namespace Backgammon.Client.Views.Pages
             try
             {
                 string verificationId =
-                    await _verificationController.ResendVerificationAsync(_verificationId);
+                    await _resendVerification(_verificationId);
 
                 ApplyVerificationResend(verificationId);
             }
@@ -292,7 +330,7 @@ namespace Backgammon.Client.Views.Pages
 
         private void ApplyVerificationResend(string verificationId)
         {
-            if (!IsLoaded || _isSessionUnavailable)
+            if (!_isPageLoaded() || _isSessionUnavailable)
             {
                 return;
             }
@@ -304,7 +342,7 @@ namespace Backgammon.Client.Views.Pages
 
         private void ResetResendButton()
         {
-            if (!IsLoaded || _isSessionUnavailable)
+            if (!_isPageLoaded() || _isSessionUnavailable)
             {
                 return;
             }
@@ -322,6 +360,11 @@ namespace Backgammon.Client.Views.Pages
         }
 
         private async void OnBackClick(object sender, RoutedEventArgs eventArgs)
+        {
+            await CancelCodeAsync();
+        }
+
+        internal async Task CancelCodeAsync()
         {
             IsEnabled = false;
             _resendTimer.Stop();
@@ -341,7 +384,7 @@ namespace Backgammon.Client.Views.Pages
         {
             try
             {
-                await _verificationController.CancelVerificationAsync(_verificationId);
+                await _cancelVerification(_verificationId);
             }
             catch (FaultException<VerificationFault>)
             {
@@ -380,7 +423,7 @@ namespace Backgammon.Client.Views.Pages
 
         private void NavigateBack()
         {
-            if (!IsLoaded)
+            if (!_isPageLoaded())
             {
                 return;
             }
@@ -427,7 +470,7 @@ namespace Backgammon.Client.Views.Pages
         {
             string code = GetCode();
 
-            InputValidationResult validationResult = await _verificationController.ConfirmVerificationAsync(
+            InputValidationResult validationResult = await _confirmVerification(
                     _verificationId, code);
 
             if (!validationResult.IsValid)
@@ -490,32 +533,26 @@ namespace Backgammon.Client.Views.Pages
 
         private void ShowInvalidFormatMessage()
         {
-            var dialog = new AccountDialog(
+            _showMessage(
                 Properties.Resources.TextBlock_VerificationErrorTitle,
                 Properties.Resources.TextBlock_VerificationInvalidFormatMessage);
-
-            Window owner = Window.GetWindow(this);
-            dialog.ShowOver(owner);
         }
 
         private void ShowVerificationUnavailableMessage()
         {
-            if (!IsLoaded || _isSessionUnavailable)
+            if (!_isPageLoaded() || _isSessionUnavailable)
             {
                 return;
             }
 
-            var dialog = new AccountDialog(
+            _showMessage(
                 Properties.Resources.TextBlock_VerificationErrorTitle,
                 Properties.Resources.TextBlock_VerificationUnavailableMessage);
-
-            Window owner = Window.GetWindow(this);
-            dialog.ShowOver(owner);
         }
 
         private void ShowSuccessfulVerification()
         {
-            if (!IsLoaded || _isSessionUnavailable)
+            if (!_isPageLoaded() || _isSessionUnavailable)
             {
                 return;
             }
@@ -532,9 +569,7 @@ namespace Backgammon.Client.Views.Pages
 
             _resendTimer.Stop();
 
-            var dialog = new AccountDialog(title, message);
-            Window owner = Window.GetWindow(this);
-            dialog.ShowOver(owner);
+            _showMessage(title, message);
 
             IsEnabled = true;
 
@@ -608,24 +643,21 @@ namespace Backgammon.Client.Views.Pages
 
         private void ShowVerificationError(string errorCode)
         {
-            if (!IsLoaded || _isSessionUnavailable)
+            if (!_isPageLoaded() || _isSessionUnavailable)
             {
                 return;
             }
 
             string message = GetVerificationErrorMessage(errorCode);
 
-            var dialog = new AccountDialog(
+            _showMessage(
                 Properties.Resources.TextBlock_VerificationErrorTitle,
                 message);
-
-            Window owner = Window.GetWindow(this);
-            dialog.ShowOver(owner);
         }
 
         private void HandleUnavailableSession()
         {
-            if (!IsLoaded || _isSessionUnavailable)
+            if (!_isPageLoaded() || _isSessionUnavailable)
             {
                 return;
             }
@@ -634,17 +666,14 @@ namespace Backgammon.Client.Views.Pages
             _resendTimer.Stop();
             PlayerSessionContext.ClearSession();
 
-            var dialog = new AccountDialog(
+            _showMessage(
                 Properties.Resources.Title_SessionError,
                 Properties.Resources.TextBlock_VerificationSessionUnavailableMessage);
-
-            Window owner = Window.GetWindow(this);
-            dialog.ShowOver(owner);
         }
 
         private void ShowAuthenticationError(string errorCode)
         {
-            if (!IsLoaded)
+            if (!_isPageLoaded())
             {
                 return;
             }
@@ -682,7 +711,7 @@ namespace Backgammon.Client.Views.Pages
 
         private void ShowRegistrationError(string errorCode)
         {
-            if (!IsLoaded || _isSessionUnavailable)
+            if (!_isPageLoaded() || _isSessionUnavailable)
             {
                 return;
             }
@@ -706,9 +735,13 @@ namespace Backgammon.Client.Views.Pages
                     break;
             }
 
+            _showMessage(title, message);
+        }
+
+        private void ShowAccountDialog(string title, string message)
+        {
             var dialog = new AccountDialog(title, message);
-            Window owner = Window.GetWindow(this);
-            dialog.ShowOver(owner);
+            dialog.ShowOver(Window.GetWindow(this));
         }
 
         private void HandleResendFailure(Exception resendException)

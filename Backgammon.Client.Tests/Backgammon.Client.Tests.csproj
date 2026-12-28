@@ -122,6 +122,7 @@
     <Compile Include="Controllers\Callbacks\PreinitiationCallbackTests.cs" />
     <Compile Include="Controllers\Chat\ChatControllerTests.cs" />
     <Compile Include="Controllers\Game\BoardStateTests.cs" />
+    <Compile Include="Controllers\Game\GameCallbackTests.cs" />
     <Compile Include="Controllers\Match\MatchControllerTests.cs" />
     <Compile Include="Controllers\PasswordChange\PasswordChangeControllerTests.cs" />
     <Compile Include="Controllers\Registration\RegistrationControllerTests.cs" />
@@ -143,6 +144,7 @@
     <Compile Include="Views\Dialog\JoinLobbyDialogTests.cs" />
     <Compile Include="Views\Game\GamePageTests.cs" />
     <Compile Include="Views\Game\GamePageRenderingTests.cs" />
+    <Compile Include="Views\Game\GameReconnectTests.cs" />
     <Compile Include="Views\Game\Controls\BoardControlTests.cs" />
     <Compile Include="Views\Game\Controls\BorneOffAreaControlTests.cs" />
     <Compile Include="Views\Game\Controls\CaptureNoticeControlTests.cs" />
@@ -162,14 +164,17 @@
     <Compile Include="Views\Pages\InvitationPageTests.cs" />
     <Compile Include="Views\Pages\LeaderboardTests.cs" />
     <Compile Include="Views\Pages\LobbyEntryTests.cs" />
+    <Compile Include="Views\Pages\LobbyFlowTests.cs" />
     <Compile Include="Views\Pages\LobbyTests.cs" />
     <Compile Include="Views\Pages\LoginTests.cs" />
     <Compile Include="Views\Pages\MainMenuTests.cs" />
     <Compile Include="Views\Pages\PlayerProfileTests.cs" />
+    <Compile Include="Views\Pages\ProfileFlowTests.cs" />
     <Compile Include="Views\Pages\PreinitiationTests.cs" />
     <Compile Include="Views\Pages\SettingsNavigationTests.cs" />
     <Compile Include="Views\Pages\SettingsTests.cs" />
     <Compile Include="Views\Pages\VerificationCodeTests.cs" />
+    <Compile Include="Views\Pages\VerificationFlowTests.cs" />
     <Compile Include="Views\WpfTestApplication.cs" />
     <Compile Include="Views\ViewServiceFailure.cs" />
     <Compile Include="Views\WpfViewInput.cs" />

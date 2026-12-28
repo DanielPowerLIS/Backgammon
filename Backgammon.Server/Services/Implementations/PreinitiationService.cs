@@ -7,7 +7,6 @@ using System.ServiceModel;
 using System.Text.RegularExpressions;
 
 using Backgammon.Server.Persistence.Repositories;
-using Backgammon.Server.Persistence.Repositories.InterfacesRepositories;
 using Backgammon.Server.Services.Contracts;
 using Backgammon.Server.Services.Data.Accounts;
 using Backgammon.Server.Services.Data.Lobby;
@@ -24,7 +23,8 @@ namespace Backgammon.Server.Services.Implementations
     {
         private readonly PlayerSessionManager _playerSessionManager = new PlayerSessionManager();
 
-        private readonly IProfileRepository _profileRepository = new ProfileRepository();
+        private readonly Func<int, byte[]> _getAvatarBytes;
+        private readonly Func<IPreinitiationCallback> _getCallback;
 
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(PreinitiationService));
@@ -36,12 +36,23 @@ namespace Backgammon.Server.Services.Implementations
         private static readonly Regex RoomCodeExpression = new Regex(RoomCodePattern, RegexOptions.None,
             RoomCodeValidationTimeout);
 
+        public PreinitiationService()
+            : this(new ProfileRepository().GetAvatarBytes, GetCallbackChannel)
+        {
+        }
+
+        internal PreinitiationService(Func<int, byte[]> getAvatarBytes, Func<IPreinitiationCallback> getCallback)
+        {
+            _getAvatarBytes = getAvatarBytes;
+            _getCallback = getCallback;
+        }
+
         public Lobby CreateLobby(string sessionId)
         {
             PlayerSession playerSession = GetPlayerSession(sessionId);
             LobbyPlayer player = GetLobbyPlayer(playerSession);
 
-            IPreinitiationCallback callback = OperationContext.Current.GetCallbackChannel<IPreinitiationCallback>();
+            IPreinitiationCallback callback = _getCallback();
 
             Lobby lobby = LobbyManager.CreateRoom(player, callback);
 
@@ -55,8 +66,7 @@ namespace Backgammon.Server.Services.Implementations
 
             LobbyPlayer player = GetLobbyPlayer(playerSession);
 
-            IPreinitiationCallback guestCallback = 
-                OperationContext.Current.GetCallbackChannel<IPreinitiationCallback>();
+            IPreinitiationCallback guestCallback = _getCallback();
 
             Lobby lobby = JoinRoom(player, roomId, guestCallback);
 
@@ -135,7 +145,7 @@ namespace Backgammon.Server.Services.Implementations
             {
                 try
                 {
-                    avatarBytes = _profileRepository.GetAvatarBytes(session.PlayerId);
+                    avatarBytes = _getAvatarBytes(session.PlayerId);
                 }
                 catch (EntityException entityException)
                 {
@@ -162,6 +172,11 @@ namespace Backgammon.Server.Services.Implementations
             };
 
             return player;
+        }
+
+        private static IPreinitiationCallback GetCallbackChannel()
+        {
+            return OperationContext.Current.GetCallbackChannel<IPreinitiationCallback>();
         }
 
         private void ValidateRoomCode(string roomId)
