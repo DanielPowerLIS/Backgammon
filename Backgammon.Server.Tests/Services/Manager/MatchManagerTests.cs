@@ -12,7 +12,6 @@ namespace Backgammon.Server.Tests.Services.Manager
     [TestClass]
     public sealed class MatchManagerTests : LobbyTestBase
     {
-        // CP-007.
         [TestMethod]
         public void CancelPreparationIfExpired_BeforeDeadline_ReturnsFalse()
         {
@@ -23,7 +22,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.IsFalse(canceled);
         }
 
-        // CP-010.
         [TestMethod]
         public void GetUnavailableMatchErrorCode_ParticipantOfExpiredMatch_ReturnsPreparationTimedOut()
         {
@@ -38,7 +36,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.AreEqual(ErrorCodes.PreparationTimedOut, errorCode);
         }
 
-        // CP-038.
         [TestMethod]
         public void FindActiveMatch_PlayerHasActiveMatch_ReturnsMatchingSession()
         {
@@ -50,7 +47,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.AreEqual(started.MatchId, found?.MatchId);
         }
 
-        // CP-039.
         [TestMethod]
         public void FindActiveMatch_PlayerOutsideActiveMatch_ReturnsNull()
         {
@@ -63,7 +59,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.IsNull(found);
         }
 
-        // CP-040.
         [TestMethod]
         public void FindActiveMatch_PreparationExpired_ReturnsNull()
         {

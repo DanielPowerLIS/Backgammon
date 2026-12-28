@@ -14,7 +14,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
     {
         private const int OverLimitMessageLength = 201;
 
-        // CP-018.
         [TestMethod]
         public void SendMessage_OverLengthLimit_ReturnsInvalidRequest()
         {
@@ -29,7 +28,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.InvalidRequest, errorCode);
         }
 
-        // CP-019.
         [TestMethod]
         public void SendMessage_PlayerOutsideLobby_ReturnsAccessDenied()
         {
@@ -43,7 +41,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.AccessDenied, errorCode);
         }
 
-        // CP-020.
         [TestMethod]
         public void SendMessage_UnknownSession_ReturnsSessionExpired()
         {

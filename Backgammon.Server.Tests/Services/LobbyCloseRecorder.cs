@@ -9,6 +9,8 @@ namespace Backgammon.Server.Tests.Services
     {
         public List<LobbyCloseReason> CloseReasons { get; } = new List<LobbyCloseReason>();
 
+        public List<int> UpdatedGuestPlayerIds { get; } = new List<int>();
+
         public void OnCloseLobby(bool wasKicked, LobbyCloseReason reason)
         {
             CloseReasons.Add(reason);
@@ -16,6 +18,7 @@ namespace Backgammon.Server.Tests.Services
 
         public void OnLobbyUpdated(Lobby lobby)
         {
+            UpdatedGuestPlayerIds.Add(lobby.GuestPlayerId);
         }
 
         public void OnMatchStarted(string roomId, string matchId)

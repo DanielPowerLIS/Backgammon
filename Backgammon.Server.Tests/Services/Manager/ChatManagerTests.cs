@@ -20,7 +20,6 @@ namespace Backgammon.Server.Tests.Services.Manager
 
         private LobbySession Room => LobbyManager.FindSavedLobbySession(TestRoom.RoomId);
 
-        // CP-011.
         [TestMethod]
         public void JoinChat_NewLobby_ReturnsEmptyHistory()
         {
@@ -32,7 +31,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.HasCount(0, history);
         }
 
-        // CP-012.
         [TestMethod]
         public void JoinChat_ExistingMessages_ReturnsHistoryInSendOrder()
         {
@@ -48,7 +46,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             CollectionAssert.AreEqual(new[] { first, second }, history);
         }
 
-        // CP-013.
         [TestMethod]
         public void SendMessage_TrimmedTextAtLengthLimit_ReturnsAcceptedText()
         {
@@ -61,7 +58,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.AreEqual(expected, sent.Message);
         }
 
-        // CP-014.
         [TestMethod]
         public void SendMessage_WhitespaceOnly_ThrowsArgumentException()
         {
@@ -71,7 +67,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.Throws<ArgumentException>(() => ChatManager.SendMessage(room, host, "  \t  "));
         }
 
-        // CP-015.
         [TestMethod]
         public void SendMessage_BothPlayersSubscribed_DeliversOnceToEach()
         {
@@ -87,7 +82,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.AreEqual((sent, sent), (hostCallback.Received.Single(), guestCallback.Received.Single()));
         }
 
-        // CP-016.
         [TestMethod]
         public void SendMessage_GuestCallbackFails_RemovesFailedSubscription()
         {
@@ -103,7 +97,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.AreEqual(1, callback.DeliveryAttempts);
         }
 
-        // CP-017.
         [TestMethod]
         public void LeaveChat_GuestUnsubscribes_StopsReceivingMessages()
         {
