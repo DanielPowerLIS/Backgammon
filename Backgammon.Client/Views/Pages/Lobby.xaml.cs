@@ -32,7 +32,7 @@ namespace Backgammon.Client.Views.Pages
         private readonly LobbyController _lobbyController;
         private readonly FriendController _friendController;
         private readonly MatchController _matchController;
-        private readonly PreinitiationController _preinitiationController;
+        private readonly Action _closePreinitiationConnection;
 
         private bool _isLobbyClosed;
         private bool _isStartingMatch;
@@ -45,15 +45,17 @@ namespace Backgammon.Client.Views.Pages
             new Log4NetApplicationLogger(typeof(Lobby));
 
         internal Lobby(PreinitiationController preinitiationController)
+            : this((preinitiationController ?? throw new ArgumentNullException(nameof(preinitiationController)))
+                .CloseConnection)
         {
-            if (preinitiationController == null)
-            {
-                throw new ArgumentNullException(nameof(preinitiationController));
-            }
+        }
 
+        internal Lobby(Action closePreinitiationConnection)
+        {
+            _closePreinitiationConnection =
+                closePreinitiationConnection ?? throw new ArgumentNullException(nameof(closePreinitiationConnection));
             InitializeComponent();
 
-            _preinitiationController = preinitiationController;
             _lobbyController = new LobbyController();
             _friendController = new FriendController();
             _matchController = new MatchController();
@@ -108,6 +110,11 @@ namespace Backgammon.Client.Views.Pages
                 return;
             }
 
+            RenderPlayers();
+        }
+
+        internal void RenderPlayers()
+        {
             string hostUsername = _lobbyController.GetHostUsername();
             string guestUsername = _lobbyController.GetGuestUsername();
             string roomCode = _lobbyController.GetRoomCode();
@@ -311,7 +318,7 @@ namespace Backgammon.Client.Views.Pages
         {
             try
             {
-                await Task.Run(_preinitiationController.CloseConnection);
+                await Task.Run(_closePreinitiationConnection);
             }
             catch (CommunicationException communicationException)
             {
@@ -578,6 +585,20 @@ namespace Backgammon.Client.Views.Pages
 
         private void ShowLobbyClosedMessage(LobbyCloseReason reason, Window owner)
         {
+            (string title, string message) = GetLobbyClosedMessage(reason);
+            var alertDialog = new AlertDialog(
+                title,
+                message,
+                AlertType.Normal)
+            {
+                Owner = owner
+            };
+
+            alertDialog.ShowDialog();
+        }
+
+        internal static (string Title, string Message) GetLobbyClosedMessage(LobbyCloseReason reason)
+        {
             string title = Properties.Resources.TextBlock_LobbyClosedTitle;
             string message = Properties.Resources.TextBlock_LobbyClosedMessage;
 
@@ -592,15 +613,7 @@ namespace Backgammon.Client.Views.Pages
                 message = Properties.Resources.Message_PreparationTimedOut;
             }
 
-            var alertDialog = new AlertDialog(
-                title,
-                message,
-                AlertType.Normal)
-            {
-                Owner = owner
-            };
-
-            alertDialog.ShowDialog();
+            return (title, message);
         }
 
         private async void OnKickPlayer(object sender, RoutedEventArgs routedEventArgs)

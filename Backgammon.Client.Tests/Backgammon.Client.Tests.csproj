@@ -127,8 +127,11 @@
     <Compile Include="Controllers\Verification\VerificationControllerTests.cs" />
     <Compile Include="Log4NetApplicationLoggerTests.cs" />
     <Compile Include="Settings\Localization\LocalizationServiceTests.cs" />
+    <Compile Include="Views\AvatarImageTestData.cs" />
     <Compile Include="Views\DispatcherWait.cs" />
+    <Compile Include="Views\Dialog\AddFriendDialogTests.cs" />
     <Compile Include="Views\Dialog\DiceRollDialogTests.cs" />
+    <Compile Include="Views\Dialog\InviteFriendDialogTests.cs" />
     <Compile Include="Views\Game\GamePageTests.cs" />
     <Compile Include="Views\Game\Controls\BoardControlTests.cs" />
     <Compile Include="Views\Game\Controls\BorneOffAreaControlTests.cs" />
@@ -138,7 +141,14 @@
     <Compile Include="Views\Game\Controls\MatchClockControlTests.cs" />
     <Compile Include="Views\Game\Controls\MatchStartControlTests.cs" />
     <Compile Include="Views\Game\Controls\TurnDiceControlTests.cs" />
+    <Compile Include="Views\Pages\ChatTests.cs" />
+    <Compile Include="Views\Pages\InvitationPageTests.cs" />
+    <Compile Include="Views\Pages\LobbyTests.cs" />
+    <Compile Include="Views\Pages\PlayerProfileTests.cs" />
+    <Compile Include="Views\Pages\PreinitiationTests.cs" />
+    <Compile Include="Views\Pages\VerificationCodeTests.cs" />
     <Compile Include="Views\WpfTestApplication.cs" />
+    <Compile Include="Views\WpfViewInput.cs" />
     <Compile Include="TestAssemblySetup.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

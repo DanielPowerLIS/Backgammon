@@ -70,7 +70,7 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private bool WouldExceedMessageLimit(string insertedText)
+        internal bool WouldExceedMessageLimit(string insertedText)
         {
             int retainedLength = textBoxMessage.Text.Length - textBoxMessage.SelectionLength;
             bool exceedsLimit = insertedText.Length > textBoxMessage.MaxLength - retainedLength;
@@ -153,7 +153,7 @@ namespace Backgammon.Client.Views.Pages
             AddMessage(message);
         }
 
-        private void AddMessage(ChatMessage message)
+        internal void AddMessage(ChatMessage message)
         {
             if (message == null)
             {

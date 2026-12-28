@@ -10,7 +10,7 @@ namespace Backgammon.Client.Tests.Views
             if (Application.Current == null)
             {
                 var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-                // The dice tests exercise button behavior independently of the application's theme.
+                // View tests exercise button behavior independently of the application's theme.
                 app.Resources["NeonButtonStyle"] = new Style(typeof(Button));
             }
         }

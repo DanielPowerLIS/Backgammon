@@ -92,7 +92,7 @@ namespace Backgammon.Client.Views.Dialog
             }
         }
 
-        private static string GetSendErrorMessage(string errorCode)
+        internal static string GetSendErrorMessage(string errorCode)
         {
             string message = Properties.Resources.TextBlock_FriendRequestSendErrorMessage;
             switch (errorCode)
