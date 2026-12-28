@@ -14,14 +14,38 @@ namespace Backgammon.Client.Views.Pages
 {
     public partial class FriendRequests : Page
     {
-        private readonly FriendController _friendController;
+        private readonly Func<Task<PendingFriendRequest[]>> _getFriendRequests;
+        private readonly Func<int, Task> _acceptFriendRequest;
+        private readonly Func<int, Task> _rejectFriendRequest;
+        private readonly Action _showLoadError;
+        private readonly Action _showUpdateError;
         private static readonly IApplicationLogger ApplicationLogger = 
             new Log4NetApplicationLogger(typeof(FriendRequests));
         public FriendRequests()
+            : this(new FriendController())
         {
+        }
+
+        private FriendRequests(FriendController friendController)
+            : this(friendController.GetFriendRequestsAsync,
+                friendController.AcceptFriendRequestAsync, friendController.RejectFriendRequestAsync)
+        {
+        }
+
+        internal FriendRequests(
+            Func<Task<PendingFriendRequest[]>> getFriendRequests,
+            Func<int, Task> acceptFriendRequest,
+            Func<int, Task> rejectFriendRequest,
+            Action showLoadError = null,
+            Action showUpdateError = null)
+        {
+            _getFriendRequests = getFriendRequests ?? throw new ArgumentNullException(nameof(getFriendRequests));
+            _acceptFriendRequest = acceptFriendRequest ?? throw new ArgumentNullException(nameof(acceptFriendRequest));
+            _rejectFriendRequest = rejectFriendRequest ?? throw new ArgumentNullException(nameof(rejectFriendRequest));
+            _showLoadError = showLoadError ?? ShowFriendRequestsError;
+            _showUpdateError = showUpdateError ?? ShowFriendRequestUpdateError;
             InitializeComponent();
 
-            _friendController = new FriendController();
             Loaded += OnFriendRequestsLoaded;
         }
 
@@ -30,16 +54,16 @@ namespace Backgammon.Client.Views.Pages
             await LoadFriendRequestsAsync();
         }
 
-        private async Task LoadFriendRequestsAsync()
+        internal async Task LoadFriendRequestsAsync()
         {
             try
             {
-                PendingFriendRequest[] friendRequests = await _friendController.GetFriendRequestsAsync();
+                PendingFriendRequest[] friendRequests = await _getFriendRequests();
                 listViewFriendRequests.ItemsSource = friendRequests;
             }
             catch (FaultException<FriendFault>)
             {
-                ShowFriendRequestsError();
+                _showLoadError();
             }
             catch (CommunicationException communicationException)
             {
@@ -47,14 +71,14 @@ namespace Backgammon.Client.Views.Pages
                     communicationException,
                     "A communication failure prevented the client from loading friend requests.");
 
-                ShowFriendRequestsError();
+                _showLoadError();
             }
             catch (TimeoutException timeoutException)
             {
                 ApplicationLogger.LogError(
                     timeoutException, "The client timed out while requesting the friend requests list.");
 
-                ShowFriendRequestsError();
+                _showLoadError();
             }
 
         }
@@ -75,7 +99,7 @@ namespace Backgammon.Client.Views.Pages
             await ProcessFriendRequestAsync(friendRequest.FriendRequestId, false);
         }
 
-        private async Task ProcessFriendRequestAsync(int friendRequestId, bool accept)
+        internal async Task ProcessFriendRequestAsync(int friendRequestId, bool accept)
         {
             listViewFriendRequests.IsEnabled = false;
 
@@ -83,32 +107,32 @@ namespace Backgammon.Client.Views.Pages
             {
                 if (accept)
                 {
-                    await _friendController.AcceptFriendRequestAsync(friendRequestId);
+                    await _acceptFriendRequest(friendRequestId);
                 }
                 else
                 {
-                    await _friendController.RejectFriendRequestAsync(friendRequestId);
+                    await _rejectFriendRequest(friendRequestId);
                 }
 
                 await LoadFriendRequestsAsync();
             }
             catch (FaultException<FriendFault>)
             {
-                ShowFriendRequestUpdateError();
+                _showUpdateError();
             }
             catch (CommunicationException communicationException)
             {
                 ApplicationLogger.LogError(
                     communicationException, "A communication failure prevented the friend request update.");
 
-                ShowFriendRequestUpdateError();
+                _showUpdateError();
             }
             catch (TimeoutException timeoutException)
             {
                 ApplicationLogger.LogError(
                     timeoutException, "The friend request update exceeded the time limit.");
 
-                ShowFriendRequestUpdateError();
+                _showUpdateError();
             }
             finally
             {

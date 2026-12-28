@@ -52,6 +52,7 @@
                 TextAlignment="Center" />
             <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Button
+                    x:Name="buttonCreateLobby"
                     Style="{StaticResource PreinitiationButtonStyle}"
                     Content="{x:Static properties:Resources.Button_CreateLobby}"
                     Click="OnCreateLobbyClick" />

@@ -20,15 +20,27 @@ namespace Backgammon.Client.Views.Pages
     {
         private static readonly IApplicationLogger ApplicationLogger = new Log4NetApplicationLogger(typeof(Avatars));
 
-        private readonly ProfileController _profileController;
+        private readonly Func<string, Task<Avatar[]>> _getAvatars;
+        private readonly Func<string, int, Task<bool>> _changeAvatar;
         private string _sessionId = string.Empty;
 
         public ObservableCollection<AvatarOption> AvailableAvatars { get; } = new ObservableCollection<AvatarOption>();
         public Avatars()
+            : this(new ProfileController())
         {
+        }
+
+        private Avatars(ProfileController profileController)
+            : this(profileController.GetAvailableAvatarsAsync, profileController.ChangeAvatarAsync)
+        {
+        }
+
+        internal Avatars(Func<string, Task<Avatar[]>> getAvatars, Func<string, int, Task<bool>> changeAvatar)
+        {
+            _getAvatars = getAvatars ?? throw new ArgumentNullException(nameof(getAvatars));
+            _changeAvatar = changeAvatar ?? throw new ArgumentNullException(nameof(changeAvatar));
             InitializeComponent();
 
-            _profileController = new ProfileController();
             Loaded += OnAvatarsLoaded;
         }
 
@@ -51,14 +63,13 @@ namespace Backgammon.Client.Views.Pages
             await LoadAvatarsAsync();
         }
 
-        private async Task LoadAvatarsAsync()
+        internal async Task LoadAvatarsAsync()
         {
             try
             {
                 PlayerSession session = PlayerSessionContext.GetSession();
                 _sessionId = session.SessionId;
-                Avatar[] avatars =
-                    await _profileController.GetAvailableAvatarsAsync(_sessionId);
+                Avatar[] avatars = await _getAvatars(_sessionId);
 
                 AvailableAvatars.Clear();
 
@@ -121,13 +132,13 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private async Task SaveAvatarAsync(int avatarId)
+        internal async Task SaveAvatarAsync(int avatarId)
         {
             listBoxAvatars.IsEnabled = false;
 
             try
             {
-                bool changed = await _profileController.ChangeAvatarAsync(_sessionId, avatarId);
+                bool changed = await _changeAvatar(_sessionId, avatarId);
 
                 if (changed && NavigationService != null && NavigationService.CanGoBack)
                 {

@@ -69,7 +69,7 @@
                            FontWeight="SemiBold"
                            VerticalAlignment="Center"/>
 
-                <Button Grid.Column="1"
+                <Button x:Name="buttonBackToLobby" Grid.Column="1"
                         Content="{x:Static properties:Resources.Button_Back}"
                         Style="{StaticResource ChatButtonStyle}"
                         Click="OnBackToLobby"/>
@@ -106,7 +106,7 @@
                          AutomationProperties.Name="Mensaje"
                          KeyDown="OnMessageKeyDown"/>
 
-                <Button Grid.Column="1"
+                <Button x:Name="buttonSendMessage" Grid.Column="1"
                         Content="{x:Static properties:Resources.Button_SendMessage}"
                         Style="{StaticResource ChatButtonStyle}"
                         Margin="10,0,0,0"

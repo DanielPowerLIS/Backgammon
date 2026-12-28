@@ -18,12 +18,35 @@ namespace Backgammon.Client.Views.Pages
 {
     public partial class Friends : Page
     {
-        private readonly FriendController _friendController;
+        private readonly Func<string, Task<Friend[]>> _getFriends;
+        private readonly Func<int, Task> _removeFriend;
+        private readonly Action<string> _showFriendsError;
+        private readonly Action _showFriendRemovalError;
+        private readonly Func<string, string, bool> _confirmFriendRemoval;
         private static readonly IApplicationLogger ApplicationLogger = new Log4NetApplicationLogger(typeof(Friends));
         public Friends()
+            : this(new FriendController())
         {
+        }
+
+        private Friends(FriendController controller)
+            : this(controller.GetFriendsAsync, controller.RemoveFriendAsync)
+        {
+        }
+
+        internal Friends(
+            Func<string, Task<Friend[]>> getFriends,
+            Func<int, Task> removeFriend,
+            Action<string> showFriendsError = null,
+            Action showFriendRemovalError = null,
+            Func<string, string, bool> confirmFriendRemoval = null)
+        {
+            _getFriends = getFriends ?? throw new ArgumentNullException(nameof(getFriends));
+            _removeFriend = removeFriend ?? throw new ArgumentNullException(nameof(removeFriend));
+            _showFriendsError = showFriendsError ?? ShowFriendsError;
+            _showFriendRemovalError = showFriendRemovalError ?? ShowFriendRemovalError;
+            _confirmFriendRemoval = confirmFriendRemoval ?? ConfirmFriendRemoval;
             InitializeComponent();
-            _friendController = new FriendController();
             Loaded += OnFriendsLoaded;
         }
 
@@ -66,37 +89,37 @@ namespace Backgammon.Client.Views.Pages
             await LoadFriendsAsync();
         }
 
-        private async Task LoadFriendsAsync()
+        internal async Task LoadFriendsAsync()
         {
             if (!PlayerSessionContext.TryGetSession(out PlayerSession session) ||
                 string.IsNullOrWhiteSpace(session.SessionId))
             {
                 ApplicationLogger.LogWarning("The friends list could not load because the local session is unavailable.");
-                ShowFriendsError(ErrorCodes.SessionExpired);
+                ReportFriendsError(ErrorCodes.SessionExpired);
                 return;
             }
 
             try
             {
-                Friend[] friends = await _friendController.GetFriendsAsync(session.SessionId);
+                Friend[] friends = await _getFriends(session.SessionId);
                 listViewFriends.ItemsSource = friends;
             }
             catch (FaultException<FriendFault> friendException)
             {
-                ShowFriendsError(friendException.Detail?.ErrorCode);
+                ReportFriendsError(friendException.Detail?.ErrorCode);
             }
             catch (CommunicationException communicationException)
             {
                 ApplicationLogger.LogError(communicationException,
                     "A communication failure prevented the friends list from loading.");
 
-                ShowFriendsError();
+                ReportFriendsError();
             }
             catch (TimeoutException timeoutException)
             {
                 ApplicationLogger.LogError(timeoutException, "The friends list request exceeded the time limit.");
 
-                ShowFriendsError();
+                ReportFriendsError();
             }
         }
 
@@ -121,11 +144,7 @@ namespace Backgammon.Client.Views.Pages
                 Properties.Resources.TextBlock_RemoveFriendConfirmationMessage,
                 friend.Username);
 
-            Window owner = Window.GetWindow(this);
-            var confirmation = new ConfirmationDialog(
-                Properties.Resources.Title_FriendRemoval,
-                message);
-            bool confirmed = confirmation.ShowOver(owner);
+            bool confirmed = _confirmFriendRemoval(Properties.Resources.Title_FriendRemoval, message);
 
             if (confirmed)
             {
@@ -133,32 +152,38 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private async Task RemoveFriendAsync(int friendAccountId)
+        private bool ConfirmFriendRemoval(string title, string message)
+        {
+            var confirmation = new ConfirmationDialog(title, message);
+            return confirmation.ShowOver(Window.GetWindow(this));
+        }
+
+        internal async Task RemoveFriendAsync(int friendAccountId)
         {
             listViewFriends.IsEnabled = false;
 
             try
             {
-                await _friendController.RemoveFriendAsync(friendAccountId);
+                await _removeFriend(friendAccountId);
                 await LoadFriendsAsync();
             }
             catch (FaultException<FriendFault>)
             {
-                ShowFriendRemovalError();
+                _showFriendRemovalError();
             }
             catch (CommunicationException communicationException)
             {
                 ApplicationLogger.LogError(
                     communicationException, "A communication failure prevented friendship removal.");
 
-                ShowFriendRemovalError();
+                _showFriendRemovalError();
             }
             catch (TimeoutException timeoutException)
             {
                 ApplicationLogger.LogError(
                     timeoutException, "Friendship removal exceeded the time limit.");
 
-                ShowFriendRemovalError();
+                _showFriendRemovalError();
             }
             finally
             {
@@ -195,7 +220,12 @@ namespace Backgammon.Client.Views.Pages
             return message;
         }
 
-        private void ShowFriendsError(string errorCode = null)
+        private void ReportFriendsError(string errorCode = null)
+        {
+            _showFriendsError(GetFriendsLoadErrorMessage(errorCode));
+        }
+
+        private void ShowFriendsError(string message)
         {
             Window owner = Window.GetWindow(this);
             if (!IsLoaded || owner == null)
@@ -205,7 +235,7 @@ namespace Backgammon.Client.Views.Pages
 
             var alertDialog = new AlertDialog(
                 Properties.Resources.TextBlock_FriendsRetrievalErrorTitle,
-                GetFriendsLoadErrorMessage(errorCode),
+                message,
                 AlertType.Error);
 
             alertDialog.Owner = owner;

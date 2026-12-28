@@ -66,6 +66,7 @@
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Top">
                     <Button 
                         Style="{StaticResource LanguageButtonStyle}" 
+                        x:Name="buttonSpanish"
                         Content="{localization:LocalizedText ResourceKey=Button_Spanish}" 
                         Width="180" 
                         Height="40" 
@@ -74,6 +75,7 @@
                         Click="OnSpanishClick"/>
                     <Button 
                         Style="{StaticResource LanguageButtonStyle}" 
+                        x:Name="buttonEnglish"
                         Content="{localization:LocalizedText ResourceKey=Button_English}" 
                         Width="180" 
                         Height="40" 
@@ -92,6 +94,7 @@
                 Margin="0,15,0,0" 
                 FontSize="14" 
                 HorizontalAlignment="Right" 
+                x:Name="buttonBack"
                 Click="OnBackClick"/>
         </Grid>
     </Grid>

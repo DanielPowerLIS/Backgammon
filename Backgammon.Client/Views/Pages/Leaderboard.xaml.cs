@@ -22,17 +22,25 @@ namespace Backgammon.Client.Views.Pages
     {
         private readonly Dictionary<int, ImageSource> _avatarImages =
             new Dictionary<int, ImageSource>();
-        private readonly LeaderboardController _leaderboardController;
-        private readonly ProfileController _profileController;
+        private readonly Func<Task<PlayerStanding[]>> _getLeaderboard;
+        private readonly Func<string, Task<Avatar[]>> _getAvatars;
+        private readonly Action _showLeaderboardError;
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(Leaderboard));
 
         public Leaderboard()
+            : this(new LeaderboardController().GetLeaderboardAsync, new ProfileController().GetAvailableAvatarsAsync)
         {
-            InitializeComponent();
+        }
 
-            _leaderboardController = new LeaderboardController();
-            _profileController = new ProfileController();
+        internal Leaderboard(
+            Func<Task<PlayerStanding[]>> getLeaderboard, Func<string, Task<Avatar[]>> getAvatars,
+            Action showLeaderboardError = null)
+        {
+            _getLeaderboard = getLeaderboard ?? throw new ArgumentNullException(nameof(getLeaderboard));
+            _getAvatars = getAvatars ?? throw new ArgumentNullException(nameof(getAvatars));
+            _showLeaderboardError = showLeaderboardError ?? ShowLeaderboardError;
+            InitializeComponent();
 
             Loaded += OnLeaderboardLoaded;
         }
@@ -69,11 +77,11 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private async Task LoadLeaderboardAsync()
+        internal async Task LoadLeaderboardAsync()
         {
             try
             {
-                PlayerStanding[] leaderboardEntries = await _leaderboardController.GetLeaderboardAsync();
+                PlayerStanding[] leaderboardEntries = await _getLeaderboard();
 
                 await LoadAvatarImagesAsync();
 
@@ -81,21 +89,21 @@ namespace Backgammon.Client.Views.Pages
             }
             catch (FaultException<LeaderboardFault>)
             {
-                ShowLeaderboardError();
+                _showLeaderboardError();
             }
             catch (CommunicationException communicationException)
             {
                 ApplicationLogger.LogError(communicationException,
                     "A communication failure prevented the leaderboard from loading.");
 
-                ShowLeaderboardError();
+                _showLeaderboardError();
             }
             catch (TimeoutException timeoutException)
             {
                 ApplicationLogger.LogError(timeoutException,
                     "The leaderboard request exceeded the time limit.");
 
-                ShowLeaderboardError();
+                _showLeaderboardError();
             }
         }
 
@@ -106,7 +114,7 @@ namespace Backgammon.Client.Views.Pages
             try
             {
                 string sessionId = PlayerSessionContext.GetSession().SessionId;
-                Avatar[] avatars = await _profileController.GetAvailableAvatarsAsync(sessionId);
+                Avatar[] avatars = await _getAvatars(sessionId);
 
                 foreach (Avatar avatar in avatars)
                 {
