@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Runtime.Caching;
 using System.Threading;
 
 using Backgammon.Server.Domain;
@@ -17,6 +18,8 @@ namespace Backgammon.Server.Services.Manager
 
         private static readonly ConcurrentDictionary<string, ActiveMatch> ActiveMatches =
             new ConcurrentDictionary<string, ActiveMatch>();
+        private static readonly MemoryCache ExpiredPreparations = new MemoryCache(nameof(ExpiredPreparations));
+        private static readonly TimeSpan PreparationTimeoutRetention = TimeSpan.FromMinutes(5);
         private static readonly IApplicationLogger ApplicationLogger = 
             new Log4NetApplicationLogger(typeof(MatchManager));
 
@@ -775,11 +778,15 @@ namespace Backgammon.Server.Services.Manager
                     return false;
                 }
 
+                MatchSession session = activeMatch.Session;
+                ExpiredPreparations.Set(session.MatchId, CopyMatch(session),
+                    DateTimeOffset.UtcNow + PreparationTimeoutRetention);
                 IDictionary<string, ActiveMatch> matches = ActiveMatches;
-                bool removed = matches.Remove(activeMatch.Session.RoomId);
+                bool removed = matches.Remove(session.RoomId);
 
                 if (!removed)
                 {
+                    ExpiredPreparations.Remove(session.MatchId);
                     ApplicationLogger.LogWarning("An expired match could not be removed.");
                     return false;
                 }
@@ -922,6 +929,19 @@ namespace Backgammon.Server.Services.Manager
         {
             ActiveMatch activeMatch = (ActiveMatch)timerState;
             LobbyManager.CloseRoomIfPreparationExpired(activeMatch);
+        }
+
+        internal static string GetUnavailableMatchErrorCode(int playerId, string roomId, string matchId)
+        {
+            string errorCode = ErrorCodes.MatchUnavailable;
+            if (!string.IsNullOrWhiteSpace(matchId) &&
+                ExpiredPreparations.Get(matchId) is MatchSession session &&
+                string.Equals(session.RoomId, roomId, StringComparison.Ordinal) &&
+                (session.HostPlayerId == playerId || session.GuestPlayerId == playerId))
+            {
+                errorCode = ErrorCodes.PreparationTimedOut;
+            }
+            return errorCode;
         }
 
         private static void ValidateMatchPlayer(ActiveMatch activeMatch, MatchPlayer player)

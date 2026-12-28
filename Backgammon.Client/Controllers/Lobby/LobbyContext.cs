@@ -1,5 +1,7 @@
 ﻿using System;
 
+using Backgammon.Client.PreinitiationReference;
+
 using PreinitiationLobby = Backgammon.Client.PreinitiationReference.Lobby;
 
 namespace Backgammon.Client.Controllers.Lobby
@@ -15,7 +17,7 @@ namespace Backgammon.Client.Controllers.Lobby
 
         public static event Action LobbyUpdated;
 
-        public static event Action<bool> LobbyClosed;
+        public static event Action<LobbyCloseReason> LobbyClosed;
 
         public static void SaveLobby(PreinitiationLobby lobby)
         {
@@ -39,13 +41,13 @@ namespace Backgammon.Client.Controllers.Lobby
             return _currentLobby;
         }
 
-        public static void CloseLobby(bool wasKicked)
+        public static void CloseLobby(LobbyCloseReason reason)
         {
-            Action<bool> lobbyClosedHandler = LobbyClosed;
+            Action<LobbyCloseReason> lobbyClosedHandler = LobbyClosed;
 
             if (lobbyClosedHandler != null)
             {
-                lobbyClosedHandler.Invoke(wasKicked);
+                lobbyClosedHandler.Invoke(reason);
             }
         }
 

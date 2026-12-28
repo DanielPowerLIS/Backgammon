@@ -989,6 +989,12 @@ c) Mover cuatro fichas 6 casillas cada una.
   <data name="Message_ReconnectRetry" xml:space="preserve">
     <value>No se pudo recuperar la conexión. ¿Deseas reintentar?</value>
   </data>
+  <data name="Title_PreparationTimedOut" xml:space="preserve">
+    <value>Tiempo de preparación agotado</value>
+  </data>
+  <data name="Message_PreparationTimedOut" xml:space="preserve">
+    <value>Se agotó el tiempo de preparación. La sala se cerró.</value>
+  </data>
   <data name="Message_MatchUnavailableAfterDisconnect" xml:space="preserve">
     <value>La sesión o la partida ya no está disponible.</value>
   </data>

@@ -12,9 +12,14 @@ namespace Backgammon.Client.Controllers.Callbacks
             LobbyContext.SaveLobby(lobby);
         }
 
-        public void OnCloseLobby(bool wasKicked)
+        public void OnCloseLobby(bool wasKicked, LobbyCloseReason reason)
         {
-            LobbyContext.CloseLobby(wasKicked);
+            if (reason == LobbyCloseReason.Unspecified)
+            {
+                reason = wasKicked ? LobbyCloseReason.PlayerKicked : LobbyCloseReason.HostLeft;
+            }
+
+            LobbyContext.CloseLobby(reason);
         }
 
         public void OnMatchStarted(string roomId, string matchId)

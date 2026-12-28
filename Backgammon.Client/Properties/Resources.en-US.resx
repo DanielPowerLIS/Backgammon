@@ -989,6 +989,12 @@ c) Move four checkers 6 points each.
   <data name="Message_ReconnectRetry" xml:space="preserve">
     <value>The connection could not be restored. Would you like to retry?</value>
   </data>
+  <data name="Title_PreparationTimedOut" xml:space="preserve">
+    <value>Preparation time expired</value>
+  </data>
+  <data name="Message_PreparationTimedOut" xml:space="preserve">
+    <value>Preparation time ran out. The lobby was closed.</value>
+  </data>
   <data name="Message_MatchUnavailableAfterDisconnect" xml:space="preserve">
     <value>The session or match is no longer available.</value>
   </data>

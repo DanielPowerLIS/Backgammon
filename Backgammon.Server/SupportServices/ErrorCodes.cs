@@ -14,6 +14,7 @@ namespace Backgammon.Server.SupportServices
         internal const string InvalidRequest = "InvalidRequest";
         internal const string InvalidInput = "InvalidInput";
         internal const string MatchUnavailable = "MatchUnavailable";
+        internal const string PreparationTimedOut = "PreparationTimedOut";
         internal const string InvalidCredentials = "InvalidCredentials";
         internal const string LobbyUnavailable = "LobbyUnavailable";
         internal const string LobbyLeaveFailed = "LobbyLeaveFailed";

@@ -562,7 +562,7 @@ namespace Backgammon.Server.Services.Manager
 
             try
             {
-                callback.OnCloseLobby(false);
+                callback.OnCloseLobby(false, LobbyCloseReason.PreparationTimedOut);
             }
             catch (CommunicationException communicationException)
             {
