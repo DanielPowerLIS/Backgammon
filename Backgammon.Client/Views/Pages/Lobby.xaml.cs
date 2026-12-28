@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 
+using Backgammon.Client.Controllers;
 using Backgammon.Client.Controllers.Friends;
 using Backgammon.Client.Controllers.Invitations;
 using Backgammon.Client.Controllers.Lobby;
@@ -21,6 +22,8 @@ using Backgammon.Client.Settings.Logging;
 using Backgammon.Client.Views.Dialog;
 using Backgammon.Client.Views.Game;
 using Backgammon.Client.Views.Models;
+
+using LobbyCloseReason = Backgammon.Client.PreinitiationReference.LobbyCloseReason;
 
 namespace Backgammon.Client.Views.Pages
 {
@@ -367,9 +370,16 @@ namespace Backgammon.Client.Views.Pages
                 IsEnabled = true;
                 NavigationService.Navigate(new GamePage(matchSession, this));
             }
-            catch (FaultException<MatchFault>)
+            catch (FaultException<MatchFault> matchException)
             {
-                ShowMatchEntryError(isHost: false);
+                if (matchException.Detail?.ErrorCode == ErrorCodes.PreparationTimedOut)
+                {
+                    await HandleLobbyClosedAsync(LobbyCloseReason.PreparationTimedOut);
+                }
+                else
+                {
+                    ShowMatchEntryError(isHost: false);
+                }
             }
             catch (NullReferenceException exception)
             {
@@ -508,13 +518,13 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private async void OnLobbyClosed(bool wasKicked)
+        private async void OnLobbyClosed(LobbyCloseReason reason)
         {
             if (!Dispatcher.CheckAccess())
             {
-                var closeAction = new Func<bool, Task>(HandleLobbyClosedAsync);
+                var closeAction = new Func<LobbyCloseReason, Task>(HandleLobbyClosedAsync);
 
-                var closeOperation = Dispatcher.BeginInvoke(closeAction, wasKicked);
+                var closeOperation = Dispatcher.BeginInvoke(closeAction, reason);
 
                 await closeOperation;
 
@@ -524,10 +534,10 @@ namespace Backgammon.Client.Views.Pages
                 return;
             }
 
-            await HandleLobbyClosedAsync(wasKicked);
+            await HandleLobbyClosedAsync(reason);
         }
 
-        private async Task HandleLobbyClosedAsync(bool wasKicked)
+        private async Task HandleLobbyClosedAsync(LobbyCloseReason reason)
         {
             if (_isLobbyClosed || !IsLoaded)
             {
@@ -550,7 +560,7 @@ namespace Backgammon.Client.Views.Pages
             IsEnabled = true;
             NavigationService.Navigate(new MainMenu());
 
-            ShowLobbyClosedMessage(wasKicked, owner);
+            ShowLobbyClosedMessage(reason, owner);
         }
 
         private void CloseChatWindow()
@@ -566,15 +576,20 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private void ShowLobbyClosedMessage(bool wasKicked, Window owner)
+        private void ShowLobbyClosedMessage(LobbyCloseReason reason, Window owner)
         {
             string title = Properties.Resources.TextBlock_LobbyClosedTitle;
             string message = Properties.Resources.TextBlock_LobbyClosedMessage;
 
-            if (wasKicked)
+            if (reason == LobbyCloseReason.PlayerKicked)
             {
                 title = Properties.Resources.TextBlock_LobbyKickedTitle;
                 message = Properties.Resources.TextBlock_LobbyKickedMessage;
+            }
+            else if (reason == LobbyCloseReason.PreparationTimedOut)
+            {
+                title = Properties.Resources.Title_PreparationTimedOut;
+                message = Properties.Resources.Message_PreparationTimedOut;
             }
 
             var alertDialog = new AlertDialog(

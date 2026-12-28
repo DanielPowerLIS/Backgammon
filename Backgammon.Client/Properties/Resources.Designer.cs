@@ -2653,6 +2653,24 @@ namespace Backgammon.Client.Properties {
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string similar to Tiempo de preparación agotado.
+        /// </summary>
+        public static string Title_PreparationTimedOut {
+            get {
+                return ResourceManager.GetString("Title_PreparationTimedOut", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Se agotó el tiempo de preparación. La sala se cerró..
+        /// </summary>
+        public static string Message_PreparationTimedOut {
+            get {
+                return ResourceManager.GetString("Message_PreparationTimedOut", resourceCulture);
+            }
+        }
+
         public static string Message_MatchUnavailableAfterDisconnect {
             get {
                 return ResourceManager.GetString("Message_MatchUnavailableAfterDisconnect", resourceCulture);

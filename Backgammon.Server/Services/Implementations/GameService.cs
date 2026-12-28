@@ -45,10 +45,10 @@ namespace Backgammon.Server.Services.Implementations
             }
             catch (KeyNotFoundException)
             {
-                ApplicationLogger.LogWarning(
-                    "The requested match state is unavailable. Code: {0}", ErrorCodes.MatchUnavailable);
-
-                throw CreateMatchFault(ErrorCodes.MatchUnavailable);
+                string errorCode = MatchManager.GetUnavailableMatchErrorCode(playerSession.PlayerId,
+                    roomId, matchId);
+                ApplicationLogger.LogWarning("The requested match state is unavailable. Code: {0}", errorCode);
+                throw CreateMatchFault(errorCode);
             }
             catch (ArgumentException)
             {
@@ -80,10 +80,10 @@ namespace Backgammon.Server.Services.Implementations
             }
             catch (KeyNotFoundException)
             {
-                ApplicationLogger.LogWarning(
-                    "The match preparation is unavailable. Code: {0}", ErrorCodes.MatchUnavailable);
-
-                throw CreateMatchFault(ErrorCodes.MatchUnavailable);
+                string errorCode = MatchManager.GetUnavailableMatchErrorCode(playerSession.PlayerId,
+                    roomId, matchId);
+                ApplicationLogger.LogWarning("The match preparation is unavailable. Code: {0}", errorCode);
+                throw CreateMatchFault(errorCode);
             }
             catch (ArgumentException)
             {
@@ -113,11 +113,10 @@ namespace Backgammon.Server.Services.Implementations
             }
             catch (KeyNotFoundException)
             {
-                ApplicationLogger.LogWarning(
-                    "The match is unavailable for player registration. Code: {0}",
-                    ErrorCodes.MatchUnavailable);
-
-                throw CreateMatchFault(ErrorCodes.MatchUnavailable);
+                string errorCode = MatchManager.GetUnavailableMatchErrorCode(playerSession.PlayerId,
+                    roomId, matchId);
+                ApplicationLogger.LogWarning("The match is unavailable for player registration. Code: {0}", errorCode);
+                throw CreateMatchFault(errorCode);
             }
             catch (ArgumentException)
             {
@@ -147,10 +146,10 @@ namespace Backgammon.Server.Services.Implementations
             }
             catch (KeyNotFoundException)
             {
-                ApplicationLogger.LogWarning(
-                    "The opening roll match is unavailable. Code: {0}", ErrorCodes.MatchUnavailable);
-
-                throw CreateMatchFault(ErrorCodes.MatchUnavailable);
+                string errorCode = MatchManager.GetUnavailableMatchErrorCode(playerSession.PlayerId,
+                    playerRoll?.RoomId, playerRoll?.MatchId);
+                ApplicationLogger.LogWarning("The opening roll match is unavailable. Code: {0}", errorCode);
+                throw CreateMatchFault(errorCode);
             }
             catch (ArgumentException)
             {

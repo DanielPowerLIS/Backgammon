@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 
 using Backgammon.Client.Communication;
 using Backgammon.Client.Controllers.Session;
+using Backgammon.Client.PreinitiationReference;
 
 using PreinitiationLobby = Backgammon.Client.PreinitiationReference.Lobby;
 
@@ -13,7 +14,7 @@ namespace Backgammon.Client.Controllers.Lobby
 
         public event Action LobbyUpdated;
 
-        public event Action<bool> LobbyClosed;
+        public event Action<LobbyCloseReason> LobbyClosed;
 
         private readonly LobbyClient _lobbyClient;
 
@@ -105,13 +106,13 @@ namespace Backgammon.Client.Controllers.Lobby
             }
         }
 
-        private void OnLobbyClosed(bool wasKicked)
+        private void OnLobbyClosed(LobbyCloseReason reason)
         {
-            Action<bool> lobbyClosedHandler = LobbyClosed;
+            Action<LobbyCloseReason> lobbyClosedHandler = LobbyClosed;
 
             if (lobbyClosedHandler != null)
             {
-                lobbyClosedHandler.Invoke(wasKicked);
+                lobbyClosedHandler.Invoke(reason);
             }
         }
 

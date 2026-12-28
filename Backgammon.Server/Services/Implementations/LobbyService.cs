@@ -52,7 +52,7 @@ namespace Backgammon.Server.Services.Implementations
             {
                 LobbySession lobbyUpdate = LobbyManager.KickGuest(host, roomId);
 
-                CloseGuestLobby(lobbyUpdate, true);
+                CloseGuestLobby(lobbyUpdate, LobbyCloseReason.PlayerKicked);
                 UpdateHost(lobbyUpdate);
 
                 ApplicationLogger.LogInformation(
@@ -116,7 +116,7 @@ namespace Backgammon.Server.Services.Implementations
                 {
                     LobbySession closedLobbySession = LobbyManager.LeaveRoomAsHost(playerSession, roomId);
 
-                    CloseGuestLobby(closedLobbySession, false);
+                    CloseGuestLobby(closedLobbySession, LobbyCloseReason.HostLeft);
                 }
             }
             catch (UnauthorizedAccessException)
@@ -161,7 +161,7 @@ namespace Backgammon.Server.Services.Implementations
             }
         }
 
-        private void CloseGuestLobby(LobbySession lobbySession, bool wasKicked)
+        private void CloseGuestLobby(LobbySession lobbySession, LobbyCloseReason reason)
         {
             if (lobbySession.GuestCallback == null)
             {
@@ -170,7 +170,7 @@ namespace Backgammon.Server.Services.Implementations
 
             try
             {
-                lobbySession.GuestCallback.OnCloseLobby(wasKicked);
+                lobbySession.GuestCallback.OnCloseLobby(reason == LobbyCloseReason.PlayerKicked, reason);
             }
             catch (CommunicationException)
             {

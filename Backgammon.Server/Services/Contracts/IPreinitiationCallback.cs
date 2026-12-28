@@ -11,7 +11,7 @@ namespace Backgammon.Server.Services.Contracts
         void OnLobbyUpdated(Lobby lobby);
 
         [OperationContract(IsOneWay = true)]
-        void OnCloseLobby(bool wasKicked);
+        void OnCloseLobby(bool wasKicked, LobbyCloseReason reason);
 
         [OperationContract(IsOneWay = true)]
         void OnMatchStarted(string roomId, string matchId);

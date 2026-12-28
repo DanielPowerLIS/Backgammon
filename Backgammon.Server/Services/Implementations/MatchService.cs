@@ -35,9 +35,10 @@ namespace Backgammon.Server.Services.Implementations
 
         public MatchSession JoinMatch(string sessionId, string roomId, string matchId)
         {
+            PlayerSession playerSession = null;
             try
             {
-                PlayerSession playerSession = _playerSessionManager.GetSession(sessionId, true);
+                playerSession = _playerSessionManager.GetSession(sessionId, true);
                 MatchSession matchSession = MatchManager.JoinMatch(playerSession.PlayerId, roomId, matchId);
 
                 return matchSession;
@@ -52,10 +53,11 @@ namespace Backgammon.Server.Services.Implementations
             }
             catch (KeyNotFoundException)
             {
-                ApplicationLogger.LogWarning(
-                    "The requested match is unavailable. Code: {0}", ErrorCodes.MatchUnavailable);
-
-                throw CreateMatchFault(ErrorCodes.MatchUnavailable);
+                string errorCode = playerSession == null
+                    ? ErrorCodes.MatchUnavailable
+                    : MatchManager.GetUnavailableMatchErrorCode(playerSession.PlayerId, roomId, matchId);
+                ApplicationLogger.LogWarning("The requested match is unavailable. Code: {0}", errorCode);
+                throw CreateMatchFault(errorCode);
             }
             catch (ArgumentException)
             {

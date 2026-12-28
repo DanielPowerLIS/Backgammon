@@ -225,10 +225,23 @@ namespace Backgammon.Client.PreinitiationReference {
         void OnLobbyUpdated(Backgammon.Client.PreinitiationReference.Lobby lobby);
         
         [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IPreinitiationService/OnCloseLobby")]
-        void OnCloseLobby(bool wasKicked);
+        void OnCloseLobby(bool wasKicked, Backgammon.Client.PreinitiationReference.LobbyCloseReason reason);
         
         [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IPreinitiationService/OnMatchStarted")]
         void OnMatchStarted(string roomId, string matchId);
+    }
+
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="LobbyCloseReason", Namespace="http://schemas.datacontract.org/2004/07/Backgammon.Server.Services.Data.Lobby")]
+    public enum LobbyCloseReason : int {
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Unspecified = 0,
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        HostLeft = 1,
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        PlayerKicked = 2,
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        PreparationTimedOut = 3,
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]

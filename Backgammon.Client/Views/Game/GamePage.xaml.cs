@@ -55,6 +55,7 @@ namespace Backgammon.Client.Views.Game
         private readonly DispatcherTimer _connectionTimer = new DispatcherTimer();
         private bool _isCheckingConnection;
         private bool _isReconnecting;
+        private bool _hasHandledPreparationTimeout;
         private AccountDialog _reconnectingDialog;
 
         private MatchState _renderedState;
@@ -118,7 +119,7 @@ namespace Backgammon.Client.Views.Game
             }
             catch (FaultException<GameMatchFault> matchException)
             {
-                if (_lobbyPage == null)
+                if (_lobbyPage == null || matchException.Detail?.ErrorCode == ErrorCodes.PreparationTimedOut)
                 {
                     StopUnavailableMatch(matchException.Detail.ErrorCode);
                 }
@@ -436,9 +437,16 @@ namespace Backgammon.Client.Views.Game
                     diceDialog.CompleteRoll();
                 }
             }
-            catch (FaultException<GameMatchFault>)
+            catch (FaultException<GameMatchFault> matchException)
             {
-                ShowOpeningRollError(diceDialog);
+                if (matchException.Detail?.ErrorCode == ErrorCodes.PreparationTimedOut)
+                {
+                    StopUnavailableMatch(ErrorCodes.PreparationTimedOut);
+                }
+                else
+                {
+                    ShowOpeningRollError(diceDialog);
+                }
             }
             catch (CommunicationException communicationException)
             {
@@ -1340,6 +1348,11 @@ namespace Backgammon.Client.Views.Game
 
         private void StopUnavailableMatch(string errorCode)
         {
+            if (_hasHandledPreparationTimeout)
+            {
+                return;
+            }
+
             _connectionTimer.Stop();
             _isReconnecting = true;
             boardControlGame.IsEnabled = false;
@@ -1349,10 +1362,21 @@ namespace Backgammon.Client.Views.Game
 
             if (IsLoaded)
             {
-                var dialog = new AlertDialog(
-                    Properties.Resources.Title_ConnectionError,
-                    Properties.Resources.Message_MatchUnavailableAfterDisconnect,
-                    AlertType.Error);
+                bool preparationTimedOut = errorCode == ErrorCodes.PreparationTimedOut;
+                _hasHandledPreparationTimeout = preparationTimedOut;
+                string title = Properties.Resources.Title_ConnectionError;
+                string message = Properties.Resources.Message_MatchUnavailableAfterDisconnect;
+                AlertType alertType = AlertType.Error;
+                if (preparationTimedOut)
+                {
+                    CloseOpeningRollDialog();
+                    LobbyContext.ClearLobby();
+                    title = Properties.Resources.Title_PreparationTimedOut;
+                    message = Properties.Resources.Message_PreparationTimedOut;
+                    alertType = AlertType.Normal;
+                }
+
+                var dialog = new AlertDialog(title, message, alertType);
                 dialog.Owner = Window.GetWindow(this);
                 dialog.ShowDialog();
 

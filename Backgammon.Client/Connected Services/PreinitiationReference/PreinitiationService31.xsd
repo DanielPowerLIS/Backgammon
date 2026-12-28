@@ -12,6 +12,15 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="Lobby" nillable="true" type="tns:Lobby" />
+  <xs:simpleType name="LobbyCloseReason">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Unspecified" />
+      <xs:enumeration value="HostLeft" />
+      <xs:enumeration value="PlayerKicked" />
+      <xs:enumeration value="PreparationTimedOut" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="LobbyCloseReason" nillable="true" type="tns:LobbyCloseReason" />
   <xs:complexType name="PreinitiationFault">
     <xs:sequence>
       <xs:element minOccurs="0" name="ErrorCode" nillable="true" type="xs:string" />
