@@ -142,6 +142,33 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.AreEqual(StartingSourceCheckers, state.Board.Points[SourcePoint - 1].Count);
         }
 
+        // CP-090.
+        [TestMethod]
+        public void MoveChecker_LastCheckerBorneOff_FinishesMatchWithHostAsWinner()
+        {
+            const int blueFinalPoint = 1;
+            const int checkersAlreadyBorneOff = 14;
+            var board = new MatchBoardState { BlueBorneOff = checkersAlreadyBorneOff };
+            board.Points[blueFinalPoint - 1].Owner = CheckerColor.Blue;
+            board.Points[blueFinalPoint - 1].Count = 1;
+            _match.State.Board = board;
+            _match.State.Phase = MatchPhase.MovingCheckers;
+            _match.State.Turn.Dice.FirstDieValue = 1;
+            _match.State.Turn.Dice.FirstDieRemainingUses = SingleDieUse;
+            var move = new CheckerMove
+            {
+                SourcePointNumber = blueFinalPoint,
+                DestinationPointNumber = MatchBearingOff.BorneOffDestinationPointNumber,
+                FirstDieUses = SingleDieUse
+            };
+            long version = _match.State.Version;
+
+            MatchState state = MatchManager.MoveChecker(_host, move, version);
+
+            Assert.AreEqual((MatchPhase.Finished, _host.PlayerId, MatchEndReason.AllCheckersBorneOff),
+                (state.Phase, state.Result.WinnerPlayerId, state.Result.Reason));
+        }
+
         private CheckerMove SetUpSingleDieMove()
         {
             _match.State.Phase = MatchPhase.MovingCheckers;

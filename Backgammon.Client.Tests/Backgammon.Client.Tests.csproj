@@ -114,6 +114,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Controllers\Callbacks\PreinitiationCallbackTests.cs" />
+    <Compile Include="Controllers\Game\BoardStateTests.cs" />
     <Compile Include="Controllers\Match\MatchControllerTests.cs" />
     <Compile Include="Controllers\PasswordChange\PasswordChangeControllerTests.cs" />
     <Compile Include="Controllers\Registration\RegistrationControllerTests.cs" />
