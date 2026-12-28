@@ -123,6 +123,16 @@
     <Compile Include="Domain\MatchStateFactoryTests.cs" />
     <Compile Include="Domain\MatchTurnHistoryTests.cs" />
     <Compile Include="Domain\MatchTurnTests.cs" />
+    <Compile Include="Services\Implementations\ChatServiceTests.cs" />
+    <Compile Include="Services\Implementations\MatchServiceTests.cs" />
+    <Compile Include="Services\Manager\ChatManagerTests.cs" />
+    <Compile Include="Services\Manager\InvitationManagerTests.cs" />
+    <Compile Include="Services\Manager\LobbyManagerTests.cs" />
+    <Compile Include="Services\Implementations\LobbyServiceTests.cs" />
+    <Compile Include="Services\Manager\MatchManagerTests.cs" />
+    <Compile Include="Services\LobbyTestBase.cs" />
+    <Compile Include="Services\LobbyTestRoom.cs" />
+    <Compile Include="Services\LobbyCloseRecorder.cs" />
     <Compile Include="Services\Manager\PlayerSessionManagerTests.cs" />
     <Compile Include="Services\Manager\VerificationManagerTests.cs" />
     <Compile Include="SupportServices\GuestUsernameGeneratorTests.cs" />
