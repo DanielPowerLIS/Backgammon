@@ -113,6 +113,10 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Controllers\Callbacks\PreinitiationCallbackTests.cs" />
+    <Compile Include="Controllers\Match\MatchControllerTests.cs" />
+    <Compile Include="Controllers\PasswordChange\PasswordChangeControllerTests.cs" />
+    <Compile Include="Controllers\Registration\RegistrationControllerTests.cs" />
     <Compile Include="Log4NetApplicationLoggerTests.cs" />
     <Compile Include="TestAssemblySetup.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

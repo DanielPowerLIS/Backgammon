@@ -130,6 +130,8 @@
     <Compile Include="Services\Manager\LobbyManagerTests.cs" />
     <Compile Include="Services\Implementations\LobbyServiceTests.cs" />
     <Compile Include="Services\Manager\MatchManagerTests.cs" />
+    <Compile Include="Services\Manager\MatchPreparationManagerTests.cs" />
+    <Compile Include="Services\Manager\MatchTurnManagerTests.cs" />
     <Compile Include="Services\LobbyTestBase.cs" />
     <Compile Include="Services\LobbyTestRoom.cs" />
     <Compile Include="Services\LobbyCloseRecorder.cs" />
