@@ -1,0 +1,35 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+
+namespace Backgammon.Client.Tests.Views
+{
+    internal static class WpfViewInput
+    {
+        public static void Click(Button button)
+        {
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        }
+
+        public static bool Type(TextBox input, string text)
+        {
+            var composition = new TextComposition(InputManager.Current, input, text);
+            var textInput = new TextCompositionEventArgs(Keyboard.PrimaryDevice, composition)
+            {
+                RoutedEvent = TextCompositionManager.PreviewTextInputEvent
+            };
+            input.RaiseEvent(textInput);
+            return textInput.Handled;
+        }
+
+        public static bool Paste(TextBox input, IDataObject data, string format)
+        {
+            var paste = new DataObjectPastingEventArgs(data, false, format)
+            {
+                RoutedEvent = DataObject.PastingEvent
+            };
+            input.RaiseEvent(paste);
+            return paste.CommandCancelled;
+        }
+    }
+}

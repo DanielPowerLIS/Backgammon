@@ -406,7 +406,7 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private string GetCode()
+        internal string GetCode()
         {
             string[] codeParts =
             {
@@ -569,7 +569,7 @@ namespace Backgammon.Client.Views.Pages
             return message;
         }
 
-        private string GetVerificationErrorMessage(string errorCode)
+        internal string GetVerificationErrorMessage(string errorCode)
         {
             string message = Properties.Resources.TextBlock_VerificationUnavailableMessage;
 

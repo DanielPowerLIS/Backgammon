@@ -156,7 +156,7 @@ namespace Backgammon.Client.Views.Pages
             alertDialog.ShowDialog();
         }
 
-        private static string GetJoinErrorMessage(string errorCode)
+        internal static string GetJoinErrorMessage(string errorCode)
         {
             string message;
             switch (errorCode)

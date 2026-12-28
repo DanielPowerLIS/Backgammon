@@ -264,7 +264,7 @@ namespace Backgammon.Client.Views.Pages
             dialog.ShowDialog();
         }
 
-        private static string GetProfileLoadErrorMessage(string errorCode, bool isOwnProfile)
+        internal static string GetProfileLoadErrorMessage(string errorCode, bool isOwnProfile)
         {
             string message;
             switch (errorCode)
@@ -295,7 +295,7 @@ namespace Backgammon.Client.Views.Pages
             textBlockUsername.Text = currentSession.Username;
         }
 
-        private void PopulateProfile(PlayerProfileData profileData)
+        internal void PopulateProfile(PlayerProfileData profileData)
         {
             if (profileData == null)
             {
