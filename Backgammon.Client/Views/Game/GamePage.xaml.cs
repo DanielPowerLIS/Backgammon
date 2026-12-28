@@ -1103,7 +1103,7 @@ namespace Backgammon.Client.Views.Game
             }
         }
 
-        private static string GetMatchResultMessage(MatchResult result, bool hasWon)
+        internal static string GetMatchResultMessage(MatchResult result, bool hasWon)
         {
             string message;
             MatchEndReason reason = result.Reason;
