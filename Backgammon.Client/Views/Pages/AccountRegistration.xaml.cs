@@ -31,7 +31,7 @@ namespace Backgammon.Client.Views.Pages
             InitializeComponent();
         }
 
-        private RegistrationAccount BuildAccountInformation()
+        internal RegistrationAccount BuildAccountInformation()
         {
             var accountInformation = new RegistrationAccount
             {
@@ -174,56 +174,45 @@ namespace Backgammon.Client.Views.Pages
 
         private void ShowLocalValidationError(InputValidationResult validationResult)
         {
-            string errorCode = validationResult.ErrorCode;
             IsEnabled = true;
-
-            if (errorCode == ErrorCodes.RequiredFields)
-            {
-                ShowRegistrationError(
-                    Properties.Resources.TextBlock_RequiredFieldsTitle,
-                    Properties.Resources.TextBlock_RequiredFieldsMessage);
-            }
-            else if (errorCode == ErrorCodes.InvalidFieldLength)
-            {
-                string errorTitle = Properties.Resources.TextBlock_InvalidFieldLengthTitle;
-
-                string messageTemplate = Properties.Resources.TextBlock_InvalidFieldLengthMessage;
-
-                string errorMessage = string.Format(messageTemplate, RegistrationLimits.TextFieldMaximumLength);
-
-                ShowRegistrationError(errorTitle, errorMessage);
-            }
-            else
-            {
-                ShowLocalFormatError(errorCode);
-            }
-
+            (string title, string message) = GetLocalValidationMessage(validationResult.ErrorCode);
+            ShowRegistrationError(title, message);
             FocusRegistrationField(validationResult.FieldName);
         }
 
-        private void ShowLocalFormatError(string errorCode)
+        internal static (string Title, string Message) GetLocalValidationMessage(string errorCode)
         {
-            string errorTitle = Properties.Resources.TextBlock_RegistrationInvalidInputTitle;
-
-            string errorMessage = Properties.Resources.TextBlock_RegistrationInvalidInputMessage;
-
-            if (errorCode == ErrorCodes.InvalidEmail)
+            if (errorCode == ErrorCodes.RequiredFields)
             {
-                errorTitle = Properties.Resources.TextBlock_InvalidEmailTitle;
-                errorMessage = Properties.Resources.TextBlock_InvalidEmailMessage;
-            }
-            else if (errorCode == ErrorCodes.InvalidUsername)
-            {
-                errorTitle = Properties.Resources.TextBlock_InvalidUsernameTitle;
-                errorMessage = Properties.Resources.TextBlock_InvalidUsernameMessage;
-            }
-            else if (errorCode == ErrorCodes.InvalidPassword)
-            {
-                errorTitle = Properties.Resources.TextBlock_InvalidPasswordTitle;
-                errorMessage = Properties.Resources.TextBlock_InvalidPasswordMessage;
+                return (
+                    Properties.Resources.TextBlock_RequiredFieldsTitle,
+                    Properties.Resources.TextBlock_RequiredFieldsMessage);
             }
 
-            ShowRegistrationError(errorTitle, errorMessage);
+            if (errorCode == ErrorCodes.InvalidFieldLength)
+            {
+                string errorTitle = Properties.Resources.TextBlock_InvalidFieldLengthTitle;
+                string messageTemplate = Properties.Resources.TextBlock_InvalidFieldLengthMessage;
+                string errorMessage = string.Format(messageTemplate, RegistrationLimits.TextFieldMaximumLength);
+
+                return (errorTitle, errorMessage);
+            }
+
+            switch (errorCode)
+            {
+                case ErrorCodes.InvalidEmail:
+                    return (Properties.Resources.TextBlock_InvalidEmailTitle,
+                        Properties.Resources.TextBlock_InvalidEmailMessage);
+                case ErrorCodes.InvalidUsername:
+                    return (Properties.Resources.TextBlock_InvalidUsernameTitle,
+                        Properties.Resources.TextBlock_InvalidUsernameMessage);
+                case ErrorCodes.InvalidPassword:
+                    return (Properties.Resources.TextBlock_InvalidPasswordTitle,
+                        Properties.Resources.TextBlock_InvalidPasswordMessage);
+                default:
+                    return (Properties.Resources.TextBlock_RegistrationInvalidInputTitle,
+                        Properties.Resources.TextBlock_RegistrationInvalidInputMessage);
+            }
         }
 
         private void ShowRegistrationError(string title, string message)
@@ -241,49 +230,29 @@ namespace Backgammon.Client.Views.Pages
 
         private void ShowRegistrationFault(FaultException<RegistrationFault> registrationException)
         {
-            string errorCode = registrationException.Detail.ErrorCode;
-
-            if (ShowAvailabilityError(errorCode))
-            {
-                return;
-            }
-
-            if (errorCode == ErrorCodes.InvalidInput)
-            {
-                ShowRegistrationError(
-                    Properties.Resources.TextBlock_RegistrationInvalidInputTitle,
-                    Properties.Resources.TextBlock_RegistrationInvalidInputMessage);
-                return;
-            }
-
-            ShowRegistrationError(
-                Properties.Resources.TextBlock_VerificationErrorTitle,
-                Properties.Resources.TextBlock_VerificationUnavailableMessage);
+            (string title, string message, string fieldName) =
+                GetRegistrationFaultFeedback(registrationException.Detail.ErrorCode);
+            ShowRegistrationError(title, message);
+            FocusRegistrationField(fieldName);
         }
 
-        private bool ShowAvailabilityError(string errorCode)
+        internal static (string Title, string Message, string FieldName) GetRegistrationFaultFeedback(string errorCode)
         {
-            if (errorCode == ErrorCodes.EmailAlreadyRegistered)
+            switch (errorCode)
             {
-                ShowRegistrationError(
-                    Properties.Resources.TextBlock_EmailAlreadyUsedTitle,
-                    Properties.Resources.TextBlock_EmailAlreadyUsedMessage);
-
-                textBoxEmail.Focus();
-                return true;
+                case ErrorCodes.EmailAlreadyRegistered:
+                    return (Properties.Resources.TextBlock_EmailAlreadyUsedTitle,
+                        Properties.Resources.TextBlock_EmailAlreadyUsedMessage, nameof(RegistrationAccount.Email));
+                case ErrorCodes.UsernameAlreadyTaken:
+                    return (Properties.Resources.TextBlock_UsernameAlreadyUsedTitle,
+                        Properties.Resources.TextBlock_UsernameAlreadyUsedMessage, nameof(RegistrationAccount.Username));
+                case ErrorCodes.InvalidInput:
+                    return (Properties.Resources.TextBlock_RegistrationInvalidInputTitle,
+                        Properties.Resources.TextBlock_RegistrationInvalidInputMessage, string.Empty);
+                default:
+                    return (Properties.Resources.TextBlock_VerificationErrorTitle,
+                        Properties.Resources.TextBlock_VerificationUnavailableMessage, string.Empty);
             }
-
-            if (errorCode == ErrorCodes.UsernameAlreadyTaken)
-            {
-                ShowRegistrationError(
-                    Properties.Resources.TextBlock_UsernameAlreadyUsedTitle,
-                    Properties.Resources.TextBlock_UsernameAlreadyUsedMessage);
-
-                textBoxUsername.Focus();
-                return true;
-            }
-
-            return false;
         }
 
         private void OnPasswordChanged(object sender, RoutedEventArgs eventArgs)

@@ -18,15 +18,22 @@ namespace Backgammon.Client.Views.Pages
     public partial class Login : Page
     {
         private readonly AuthenticationController _authenticationController;
+        private readonly Action<string, string> _showLoginDialog;
 
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(Login));
 
         public Login()
+            : this(null)
+        {
+        }
+
+        internal Login(Action<string, string> showLoginDialog)
         {
             InitializeComponent();
 
             _authenticationController = new AuthenticationController();
+            _showLoginDialog = showLoginDialog ?? ShowLoginDialog;
         }
 
         private void OnPasswordChanged(object sender, RoutedEventArgs eventArgs)
@@ -67,7 +74,7 @@ namespace Backgammon.Client.Views.Pages
             if (!validationResult.IsValid)
             {
                 IsEnabled = true;
-                ShowLoginDialog(
+                _showLoginDialog(
                     Properties.Resources.TextBlock_RequiredFieldsTitle,
                     Properties.Resources.TextBlock_RequiredFieldsMessage);
 
@@ -116,25 +123,28 @@ namespace Backgammon.Client.Views.Pages
 
         private void ShowAuthenticationError(FaultException<AuthenticationFault> authenticationException)
         {
-            string errorCode = authenticationException.Detail.ErrorCode;
+            (string title, string message) = GetAuthenticationMessage(authenticationException.Detail.ErrorCode);
+            _showLoginDialog(title, message);
+        }
 
+        internal static (string Title, string Message) GetAuthenticationMessage(string errorCode)
+        {
             if (errorCode == ErrorCodes.InvalidInput)
             {
-                ShowLoginDialog(
+                return (
                     Properties.Resources.TextBlock_RequiredFieldsTitle,
                     Properties.Resources.TextBlock_RequiredFieldsMessage);
-                return;
             }
 
             if (errorCode == ErrorCodes.InvalidCredentials)
             {
-                ShowLoginDialog(
+                return (
                     Properties.Resources.TextBlock_LoginInvalidCredentialsTitle,
                     Properties.Resources.TextBlock_LoginInvalidCredentialsMessage);
-                return;
             }
 
-            ShowConnectionError();
+            return (Properties.Resources.TextBlock_LoginConnectionErrorTitle,
+                Properties.Resources.TextBlock_LoginConnectionErrorMessage);
         }
 
         private void OpenVerificationPage()
@@ -150,7 +160,7 @@ namespace Backgammon.Client.Views.Pages
 
         private void ShowConnectionError()
         {
-            ShowLoginDialog(
+            _showLoginDialog(
                 Properties.Resources.TextBlock_LoginConnectionErrorTitle,
                 Properties.Resources.TextBlock_LoginConnectionErrorMessage);
         }

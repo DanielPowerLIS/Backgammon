@@ -1,5 +1,7 @@
 using System;
 using System.Diagnostics;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Threading;
 
 namespace Backgammon.Client.Tests.Views
@@ -8,6 +10,20 @@ namespace Backgammon.Client.Tests.Views
     {
         private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(15);
         private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
+
+        public static Task StartTask(Func<Task> operation)
+        {
+            SynchronizationContext previous = SynchronizationContext.Current;
+            SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
+            try
+            {
+                return operation();
+            }
+            finally
+            {
+                SynchronizationContext.SetSynchronizationContext(previous);
+            }
+        }
 
         public static void Until(Func<bool> condition)
         {

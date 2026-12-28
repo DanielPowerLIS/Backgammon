@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace Backgammon.Client.Tests.Views
 {
@@ -30,6 +31,13 @@ namespace Backgammon.Client.Tests.Views
             };
             input.RaiseEvent(paste);
             return paste.CommandCancelled;
+        }
+
+        public static Grid RenderRow(ItemsControl control, object item)
+        {
+            var presenter = new ContentPresenter { Content = item, ContentTemplate = control.ItemTemplate };
+            presenter.Measure(new Size(640, 75));
+            return (Grid)VisualTreeHelper.GetChild(presenter, 0);
         }
     }
 }

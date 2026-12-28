@@ -145,6 +145,19 @@ namespace Backgammon.Client.Views.Pages
 
         private void ShowPasswordChangeError(string errorCode, string fieldName)
         {
+            if (errorCode == ErrorCodes.SessionExpired)
+            {
+                HandleUnavailableSession();
+                return;
+            }
+
+            (string title, string message, string targetField) = GetPasswordChangeMessage(errorCode, fieldName);
+            ShowPasswordChangeMessage(title, message, targetField);
+        }
+
+        internal static (string Title, string Message, string FieldName) GetPasswordChangeMessage(
+            string errorCode, string fieldName)
+        {
             string title = Properties.Resources.TextBlock_InvalidPasswordTitle;
             string message = Properties.Resources.TextBlock_PasswordChangeUnavailableMessage;
 
@@ -174,15 +187,12 @@ namespace Backgammon.Client.Views.Pages
                     title = Properties.Resources.Title_SessionError;
                     message = Properties.Resources.TextBlock_PasswordChangeAccountRequiredMessage;
                     break;
-                case ErrorCodes.SessionExpired:
-                    HandleUnavailableSession();
-                    return;
                 default:
                     title = Properties.Resources.Title_ConnectionError;
                     break;
             }
 
-            ShowPasswordChangeMessage(title, message, fieldName);
+            return (title, message, fieldName);
         }
 
         private void ShowPasswordChangeMessage(
@@ -213,7 +223,7 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private void ClearPasswordInputs()
+        internal void ClearPasswordInputs()
         {
             passwordBoxCurrentPassword.Clear();
             passwordBoxNewPassword.Clear();
