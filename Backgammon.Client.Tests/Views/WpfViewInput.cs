@@ -12,6 +12,15 @@ namespace Backgammon.Client.Tests.Views
             button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         }
 
+        public static void ReleaseLeftButton(UIElement element)
+        {
+            var click = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+            {
+                RoutedEvent = UIElement.MouseLeftButtonUpEvent
+            };
+            element.RaiseEvent(click);
+        }
+
         public static bool Type(TextBox input, string text)
         {
             var composition = new TextComposition(InputManager.Current, input, text);

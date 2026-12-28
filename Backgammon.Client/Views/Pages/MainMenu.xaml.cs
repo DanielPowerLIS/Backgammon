@@ -1,6 +1,7 @@
 ﻿using System;
 using System.ComponentModel;
 using System.ServiceModel;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Navigation;
@@ -18,25 +19,40 @@ namespace Backgammon.Client.Views.Pages
     public partial class MainMenu : Page
     {
         private readonly LogOutController _logOutController;
-        private readonly MatchController _matchController;
+        private readonly Func<Task<MatchSession>> _findActiveMatch;
+        private readonly Func<bool> _isMenuLoaded;
+        private readonly Action _showActiveMatchLookupError;
+        private readonly Action<Page> _navigate;
         private MatchSession _activeMatch;
         private int _menuLoadVersion;
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(MainMenu));
 
         public MainMenu()
+            : this(new MatchController().FindActiveMatchAsync)
         {
+        }
+
+        internal MainMenu(
+            Func<Task<MatchSession>> findActiveMatch,
+            Func<bool> isMenuLoaded = null,
+            Action showActiveMatchLookupError = null,
+            Action<Page> navigate = null)
+        {
+            _findActiveMatch = findActiveMatch ?? throw new ArgumentNullException(nameof(findActiveMatch));
+            _isMenuLoaded = isMenuLoaded ?? (() => IsLoaded);
+            _showActiveMatchLookupError = showActiveMatchLookupError ?? ShowActiveMatchLookupError;
+            _navigate = navigate ?? Navigate;
             InitializeComponent();
 
             _logOutController = new LogOutController();
-            _matchController = new MatchController();
 
             Loaded += OnPageLoaded;
         }
 
         private void OnPlayClick(object sender, RoutedEventArgs eventArgs)
         {
-            NavigationService.Navigate(new Preinitiation());
+            _navigate(new Preinitiation());
         }
 
         private void OnContinueMatchClick(object sender, RoutedEventArgs eventArgs)
@@ -45,28 +61,28 @@ namespace Backgammon.Client.Views.Pages
 
             if (activeMatch != null)
             {
-                NavigationService.Navigate(new GamePage(activeMatch));
+                _navigate(new GamePage(activeMatch));
             }
         }
 
         private void OnLeaderboardClick(object sender, RoutedEventArgs eventArgs)
         {
-            NavigationService.Navigate(new Leaderboard());
+            _navigate(new Leaderboard());
         }
 
         private void OnProfileClick(object sender, RoutedEventArgs eventArgs)
         {
-            NavigationService.Navigate(new PlayerProfile());
+            _navigate(new PlayerProfile());
         }
 
         private void OnFriendsClick(object sender, RoutedEventArgs eventArgs)
         {
-            NavigationService.Navigate(new Friends());
+            _navigate(new Friends());
         }
 
         private void OnSettingsClick(object sender, RoutedEventArgs eventArgs)
         {
-            NavigationService.Navigate(new Settings());
+            _navigate(new Settings());
         }
 
         private async void OnSignOutClick(object sender, RoutedEventArgs eventArgs)
@@ -100,7 +116,12 @@ namespace Backgammon.Client.Views.Pages
 
         private void OnRulesClick(object sender, RoutedEventArgs eventArgs)
         {
-            NavigationService.Navigate(new Rules());
+            _navigate(new Rules());
+        }
+
+        private void Navigate(Page page)
+        {
+            NavigationService.Navigate(page);
         }
 
         private void NavigateHomeAfterLogOut()
@@ -138,6 +159,11 @@ namespace Backgammon.Client.Views.Pages
                 return;
             }
 
+            await RefreshMenuAsync();
+        }
+
+        internal async Task RefreshMenuAsync()
+        {
             bool accountFeaturesEnabled = !PlayerSessionContext.GetSession().IsGuest;
             int loadVersion = ++_menuLoadVersion;
 
@@ -156,9 +182,9 @@ namespace Backgammon.Client.Views.Pages
 
             try
             {
-                MatchSession activeMatch = await _matchController.FindActiveMatchAsync();
+                MatchSession activeMatch = await _findActiveMatch();
 
-                if (!IsLoaded || loadVersion != _menuLoadVersion)
+                if (!_isMenuLoaded() || loadVersion != _menuLoadVersion)
                 {
                     return;
                 }
@@ -187,9 +213,9 @@ namespace Backgammon.Client.Views.Pages
                     "Checking the active match exceeded the time limit.");
             }
 
-            if (IsLoaded && loadVersion == _menuLoadVersion)
+            if (_isMenuLoaded() && loadVersion == _menuLoadVersion)
             {
-                ShowActiveMatchLookupError();
+                _showActiveMatchLookupError();
             }
         }
 

@@ -61,16 +61,23 @@ namespace Backgammon.Client.Views.Game
         private MatchState _renderedState;
 
         private readonly LobbyPage _lobbyPage;
+        private readonly Func<bool> _isMovementViewLoaded;
 
         public MatchSession CurrentMatch { get; }
 
         public GamePage(MatchSession matchSession, LobbyPage lobbyPage = null)
+            : this(matchSession, lobbyPage, null)
+        {
+        }
+
+        internal GamePage(MatchSession matchSession, LobbyPage lobbyPage, Func<bool> isMovementViewLoaded)
         {
             if (matchSession == null)
             {
                 throw new ArgumentNullException(nameof(matchSession));
             }
 
+            _isMovementViewLoaded = isMovementViewLoaded ?? (() => IsLoaded);
             InitializeComponent();
             _connectionTimer.Interval = TimeSpan.FromSeconds(5);
             _connectionTimer.Tick += OnConnectionTimerTick;
@@ -299,9 +306,17 @@ namespace Backgammon.Client.Views.Game
 
             MatchState matchState = _gameController.CurrentState;
 
+            if (RenderMatchState(matchState))
+            {
+                ShowMatchResult(matchState);
+            }
+        }
+
+        internal bool RenderMatchState(MatchState matchState)
+        {
             if (matchState.Version <= _renderedVersion)
             {
-                return;
+                return false;
             }
 
             BoardState boardState = BoardState.CreateFromMatchBoard(matchState.Board);
@@ -312,6 +327,7 @@ namespace Backgammon.Client.Views.Game
 
             _renderedState = matchState;
             _renderedVersion = matchState.Version;
+            _isStateLoaded = true;
             _selectedSourcePointNumber = NoPointSelected;
 
             UpdateTurnDice(matchState);
@@ -321,10 +337,10 @@ namespace Backgammon.Client.Views.Game
 
             textBlockSharedPot.Text = matchState.SharedPot.ToString();
 
-            ShowMatchResult(matchState);
+            return true;
         }
 
-        private void UpdateMatchAnnouncement(MatchPreparation preparation)
+        internal void UpdateMatchAnnouncement(MatchPreparation preparation)
         {
             if (preparation.Phase == MatchPhase.WaitingForPlayers)
             {
@@ -642,7 +658,7 @@ namespace Backgammon.Client.Views.Game
         {
             bool canSelectMovement = false;
 
-            if (IsLoaded && _isStateLoaded && !_isMovingChecker && !_isReconnecting &&
+            if (_isMovementViewLoaded() && _isStateLoaded && !_isMovingChecker && !_isReconnecting &&
                 _renderedState != null)
             {
                 int playerId = PlayerSessionContext.GetSession().PlayerId;
@@ -695,7 +711,7 @@ namespace Backgammon.Client.Views.Game
             boardControlGame.HighlightDestinations(destinationPoints, playerColor);
         }
 
-        private CheckerMove GetSelectedMove(int destinationPointNumber)
+        internal CheckerMove GetSelectedMove(int destinationPointNumber)
         {
             MatchState matchState = _renderedState;
 
