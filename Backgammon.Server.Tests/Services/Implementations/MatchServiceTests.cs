@@ -35,10 +35,10 @@ namespace Backgammon.Server.Tests.Services.Implementations
             string sessionId = TestRoom.Host.Session.SessionId;
             string roomId = TestRoom.RoomId;
 
-            FaultException<MatchFault> fault = Assert.Throws<FaultException<MatchFault>>(
+            string errorCode = GetFaultCode(
                 () => service.StartMatch(sessionId, roomId));
 
-            Assert.AreEqual(ErrorCodes.MatchUnavailable, fault.Detail.ErrorCode);
+            Assert.AreEqual(ErrorCodes.MatchUnavailable, errorCode);
         }
 
         // CP-033.
@@ -50,10 +50,10 @@ namespace Backgammon.Server.Tests.Services.Implementations
             string guestSessionId = TestRoom.Guest.Session.SessionId;
             string roomId = TestRoom.RoomId;
 
-            FaultException<MatchFault> fault = Assert.Throws<FaultException<MatchFault>>(
+            string errorCode = GetFaultCode(
                 () => service.StartMatch(guestSessionId, roomId));
 
-            Assert.AreEqual(ErrorCodes.AccessDenied, fault.Detail.ErrorCode);
+            Assert.AreEqual(ErrorCodes.AccessDenied, errorCode);
         }
 
         // CP-034.
@@ -79,10 +79,10 @@ namespace Backgammon.Server.Tests.Services.Implementations
             string roomId = started.RoomId;
             string matchId = started.MatchId;
 
-            FaultException<MatchFault> fault = Assert.Throws<FaultException<MatchFault>>(
+            string errorCode = GetFaultCode(
                 () => service.JoinMatch(outsiderSessionId, roomId, matchId));
 
-            Assert.AreEqual(ErrorCodes.AccessDenied, fault.Detail.ErrorCode);
+            Assert.AreEqual(ErrorCodes.AccessDenied, errorCode);
         }
 
         // CP-036.
@@ -95,10 +95,10 @@ namespace Backgammon.Server.Tests.Services.Implementations
             string roomId = started.RoomId;
             string wrongMatchId = Guid.NewGuid().ToString();
 
-            FaultException<MatchFault> fault = Assert.Throws<FaultException<MatchFault>>(
+            string errorCode = GetFaultCode(
                 () => service.JoinMatch(guestSessionId, roomId, wrongMatchId));
 
-            Assert.AreEqual(ErrorCodes.MatchUnavailable, fault.Detail.ErrorCode);
+            Assert.AreEqual(ErrorCodes.MatchUnavailable, errorCode);
         }
 
         // CP-037.
@@ -112,10 +112,24 @@ namespace Backgammon.Server.Tests.Services.Implementations
             string roomId = match.Session.RoomId;
             string matchId = match.Session.MatchId;
 
-            FaultException<MatchFault> fault = Assert.Throws<FaultException<MatchFault>>(
+            string errorCode = GetFaultCode(
                 () => service.JoinMatch(guestSessionId, roomId, matchId));
 
-            Assert.AreEqual(ErrorCodes.PreparationTimedOut, fault.Detail.ErrorCode);
+            Assert.AreEqual(ErrorCodes.PreparationTimedOut, errorCode);
+        }
+
+        private static string GetFaultCode(Action operation)
+        {
+            try
+            {
+                operation();
+            }
+            catch (FaultException<MatchFault> fault) when (fault.GetType() == typeof(FaultException<MatchFault>))
+            {
+                return fault.Detail?.ErrorCode;
+            }
+
+            return null;
         }
 
         private MatchSession CreateMatchWithGuest()
