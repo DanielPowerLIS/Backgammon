@@ -32,7 +32,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             _match.Clock.StartTurn(isHostTurn: true);
         }
 
-        // CP-071.
         [TestMethod]
         public void RollDice_CurrentPlayerAndVersion_AdvancesMatchVersionAndPhase()
         {
@@ -43,7 +42,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.AreEqual((previousVersion + 1, MatchPhase.MovingCheckers), (state.Version, state.Phase));
         }
 
-        // CP-072.
         [TestMethod]
         public void RollDice_OutdatedVersion_ThrowsArgumentException()
         {
@@ -52,7 +50,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.Throws<ArgumentException>(() => MatchManager.RollDice(_host, outdatedVersion));
         }
 
-        // CP-073.
         [TestMethod]
         public void RollDice_OpponentsTurn_ThrowsUnauthorizedAccessException()
         {
@@ -61,7 +58,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.Throws<UnauthorizedAccessException>(() => MatchManager.RollDice(_guest, currentVersion));
         }
 
-        // CP-074.
         [TestMethod]
         public void MoveChecker_LegalMove_EnablesUndo()
         {
@@ -73,7 +69,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.AreEqual((previousVersion + 1, true), (state.Version, state.Turn.CanUndo));
         }
 
-        // CP-075.
         [TestMethod]
         public void UndoCheckerMove_OneMoveInHistory_RestoresBoardAndDie()
         {
@@ -86,7 +81,6 @@ namespace Backgammon.Server.Tests.Services.Manager
                 (state.Board.Points[SourcePoint - 1].Count, state.Turn.Dice.FirstDieRemainingUses, state.Turn.CanUndo));
         }
 
-        // CP-076.
         [TestMethod]
         public void UndoCheckerMove_NoMoveInHistory_ThrowsArgumentException()
         {
@@ -96,7 +90,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.Throws<ArgumentException>(() => MatchManager.UndoCheckerMove(_host, currentVersion));
         }
 
-        // CP-077.
         [TestMethod]
         public void ConfirmTurn_LegalMoveStillAvailable_ThrowsArgumentException()
         {
@@ -106,7 +99,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.Throws<ArgumentException>(() => MatchManager.ConfirmTurn(_host, currentVersion));
         }
 
-        // CP-078.
         [TestMethod]
         public void ConfirmTurn_AllDiceUsed_StartsOpponentsTurn()
         {
@@ -119,7 +111,6 @@ namespace Backgammon.Server.Tests.Services.Manager
                 (state.Turn.CurrentPlayerId, state.Phase, state.Clock.IsRunning));
         }
 
-        // CP-079.
         [TestMethod]
         public void GetMatchState_PlayerOutsideMatch_ThrowsUnauthorizedAccessException()
         {
@@ -130,7 +121,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.Throws<UnauthorizedAccessException>(() => MatchManager.GetMatchState(outsiderId, roomId, matchId));
         }
 
-        // CP-080.
         [TestMethod]
         public void GetMatchState_ReturnedBoardEdited_KeepsOriginalBoard()
         {
@@ -142,7 +132,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.AreEqual(StartingSourceCheckers, state.Board.Points[SourcePoint - 1].Count);
         }
 
-        // CP-090.
         [TestMethod]
         public void MoveChecker_LastCheckerBorneOff_FinishesMatchWithHostAsWinner()
         {

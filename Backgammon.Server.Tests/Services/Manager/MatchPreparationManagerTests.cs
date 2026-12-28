@@ -33,7 +33,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             _guest = new MatchPlayer(session.GuestPlayerId, session.RoomId, session.MatchId);
         }
 
-        // CP-061.
         [TestMethod]
         public void GetMatchPreparation_ExistingMatch_ReturnsWaitingPhase()
         {
@@ -42,7 +41,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.AreEqual(MatchPhase.WaitingForPlayers, preparation.Phase);
         }
 
-        // CP-062.
         [TestMethod]
         public void GetMatchPreparation_UnknownMatchId_ThrowsKeyNotFoundException()
         {
@@ -51,7 +49,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.Throws<KeyNotFoundException>(() => MatchManager.GetMatchPreparation(player));
         }
 
-        // CP-063.
         [TestMethod]
         public void RegisterPlayerReady_OnlyHostIsReady_KeepsWaitingForPlayers()
         {
@@ -60,7 +57,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.AreEqual(MatchPhase.WaitingForPlayers, preparation.Phase);
         }
 
-        // CP-064.
         [TestMethod]
         public void RegisterPlayerReady_BothPlayersAreReady_SetsCountdown()
         {
@@ -72,7 +68,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.AreEqual((MatchPhase.StartingCountdown, true), (preparation.Phase, hasCountdownDeadline));
         }
 
-        // CP-065.
         [TestMethod]
         public void RegisterPlayerReady_HostWasAlreadyReady_KeepsPreparationVersion()
         {
@@ -83,7 +78,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.AreEqual(first.Version, repeated.Version);
         }
 
-        // CP-066.
         [TestMethod]
         public void GetGameCallbacks_BothPlayersAreReady_ReturnsBothCallbacks()
         {
@@ -94,7 +88,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             CollectionAssert.AreEquivalent(new[] { _hostCallback, _guestCallback }, callbacks);
         }
 
-        // CP-067.
         [TestMethod]
         public void CompleteCountdown_CountdownStarted_OpensFirstRoll()
         {
@@ -106,7 +99,6 @@ namespace Backgammon.Server.Tests.Services.Manager
                 (preparation.Phase, preparation.CountdownEndsAtUtc));
         }
 
-        // CP-068.
         [TestMethod]
         public void RollOpeningDie_HostRollsFirst_SetsOnlyHostDie()
         {
@@ -119,7 +111,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.AreEqual((true, NoDieValue), (hasValidHostDie, roll.GuestDieValue));
         }
 
-        // CP-069.
         [TestMethod]
         public void RollOpeningDie_HostAlreadyRolled_ThrowsArgumentException()
         {
@@ -129,7 +120,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.Throws<ArgumentException>(() => MatchManager.RollOpeningDie(_host, FirstRound));
         }
 
-        // CP-070.
         [TestMethod]
         public void RollOpeningDie_PreviousRoundTied_OpensNextRound()
         {

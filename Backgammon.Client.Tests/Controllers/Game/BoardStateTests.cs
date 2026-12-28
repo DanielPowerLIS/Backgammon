@@ -14,7 +14,6 @@ namespace Backgammon.Client.Tests.Controllers.Game
         private const int FirstPointNumber = 1;
         private const int PointCount = 24;
 
-        // CP-091.
         [TestMethod]
         public void CreateInitial_BlueCheckers_OccupyStartingPoints()
         {
@@ -25,7 +24,6 @@ namespace Backgammon.Client.Tests.Controllers.Game
             CollectionAssert.AreEqual(expected, GetPlacements(board, CheckerColor.Blue));
         }
 
-        // CP-092.
         [TestMethod]
         public void CreateInitial_PinkCheckers_OccupyStartingPoints()
         {
@@ -36,7 +34,6 @@ namespace Backgammon.Client.Tests.Controllers.Game
             CollectionAssert.AreEqual(expected, GetPlacements(board, CheckerColor.Pink));
         }
 
-        // CP-093.
         [TestMethod]
         public void Constructor_NewBoard_InitializesEachPointAsEmpty()
         {
@@ -58,7 +55,6 @@ namespace Backgammon.Client.Tests.Controllers.Game
             CollectionAssert.AreEqual(expected, actual);
         }
 
-        // CP-094.
         [TestMethod]
         public void GetPoint_BelowFirstPoint_ThrowsArgumentOutOfRangeException()
         {
@@ -68,7 +64,6 @@ namespace Backgammon.Client.Tests.Controllers.Game
             Assert.Throws<ArgumentOutOfRangeException>(() => board.GetPoint(invalidPoint));
         }
 
-        // CP-095.
         [TestMethod]
         public void GetPoint_AboveLastPoint_ThrowsArgumentOutOfRangeException()
         {
@@ -78,7 +73,6 @@ namespace Backgammon.Client.Tests.Controllers.Game
             Assert.Throws<ArgumentOutOfRangeException>(() => board.GetPoint(invalidPoint));
         }
 
-        // CP-096.
         [TestMethod]
         public void CreateFromMatchBoard_ReorderedSnapshot_MapsCheckersByPointNumber()
         {
@@ -94,7 +88,6 @@ namespace Backgammon.Client.Tests.Controllers.Game
             CollectionAssert.AreEqual(new[] { (occupiedPoint, checkerCount) }, GetPlacements(board, CheckerColor.Pink));
         }
 
-        // CP-097.
         [TestMethod]
         public void CreateFromMatchBoard_SnapshotHasCapturedAndBorneOffCheckers_CopiesCounters()
         {
@@ -110,14 +103,12 @@ namespace Backgammon.Client.Tests.Controllers.Game
                 (board.BlueOnBar, board.PinkOnBar, board.BlueBorneOff, board.PinkBorneOff));
         }
 
-        // CP-098.
         [TestMethod]
         public void CreateFromMatchBoard_MissingSnapshot_ThrowsArgumentNullException()
         {
             Assert.Throws<ArgumentNullException>(() => BoardState.CreateFromMatchBoard(null));
         }
 
-        // CP-099.
         [TestMethod]
         public void CreateFromMatchBoard_SnapshotHasTooFewPoints_ThrowsArgumentException()
         {
@@ -129,7 +120,6 @@ namespace Backgammon.Client.Tests.Controllers.Game
             Assert.Throws<ArgumentException>(() => BoardState.CreateFromMatchBoard(snapshot));
         }
 
-        // CP-100.
         [TestMethod]
         public void CreateFromMatchBoard_SnapshotContainsNullPoint_ThrowsArgumentException()
         {

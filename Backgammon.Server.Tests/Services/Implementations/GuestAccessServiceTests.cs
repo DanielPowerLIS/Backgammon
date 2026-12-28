@@ -24,7 +24,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             }
         }
 
-        // CP-117.
         [TestMethod]
         public void AccessAsGuest_NewVisitor_RegistersAnIdleGuestSession()
         {
@@ -34,7 +33,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual((guest.PlayerId, true, false), (stored.PlayerId, stored.IsGuest, stored.IsPlaying));
         }
 
-        // CP-118.
         [TestMethod]
         public void AccessAsGuest_SecondVisitor_AssignsDifferentPlayerId()
         {

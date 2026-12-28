@@ -14,7 +14,6 @@ namespace Backgammon.Server.Tests.Domain
         private const int GuestId = -2;
         private const int OutsiderId = -3;
 
-        // CP-081.
         [TestMethod]
         public void Complete_GuestWinsByBearingOff_RecordsGuestWin()
         {
@@ -27,7 +26,6 @@ namespace Backgammon.Server.Tests.Domain
                 (completed, match.State.Phase, result.WinnerPlayerId, result.LoserPlayerId, result.Reason));
         }
 
-        // CP-082.
         [TestMethod]
         public void Complete_HostWinsByTimeout_RecordsWinnerAndLoser()
         {
@@ -40,7 +38,6 @@ namespace Backgammon.Server.Tests.Domain
                 (result.WinnerPlayerId, result.LoserPlayerId, result.Reason));
         }
 
-        // CP-083.
         [TestMethod]
         public void Complete_TurnClockRunning_StopsTurnClock()
         {
@@ -53,7 +50,6 @@ namespace Backgammon.Server.Tests.Domain
                 (match.State.Clock.IsRunning, match.State.Clock.GraceRemainingTime));
         }
 
-        // CP-084.
         [TestMethod]
         public void Complete_TurnHasMovesAndHistory_ClearsTurnActions()
         {
@@ -73,7 +69,6 @@ namespace Backgammon.Server.Tests.Domain
                 (turn.CanUndo, turn.CanConfirm, turn.AvailableMoves.Length, match.TurnHistory.HasSnapshots));
         }
 
-        // CP-085.
         [TestMethod]
         public void Complete_GuestWins_LeavesNoPendingResultOrAward()
         {
@@ -86,7 +81,6 @@ namespace Backgammon.Server.Tests.Domain
                 (match.PendingCompletedMatch, result.IsSavePending, result.PointsCredited, result.PointsAwarded));
         }
 
-        // CP-086.
         [TestMethod]
         public void Complete_AlreadyFinished_PreservesRecordedResult()
         {
@@ -100,7 +94,6 @@ namespace Backgammon.Server.Tests.Domain
                 (completedAgain, result.WinnerPlayerId, result.Reason));
         }
 
-        // CP-087.
         [TestMethod]
         public void Complete_MatchStillInPreparation_ThrowsArgumentException()
         {
@@ -109,7 +102,6 @@ namespace Backgammon.Server.Tests.Domain
             Assert.Throws<ArgumentException>(() => MatchCompletion.Complete(match, HostId, MatchEndReason.TimeExpired));
         }
 
-        // CP-088.
         [TestMethod]
         public void Complete_WinnerOutsideMatch_ThrowsArgumentException()
         {
@@ -119,7 +111,6 @@ namespace Backgammon.Server.Tests.Domain
                 MatchCompletion.Complete(match, OutsiderId, MatchEndReason.TimeExpired));
         }
 
-        // CP-089.
         [TestMethod]
         public void Complete_UnspecifiedEndReason_ThrowsArgumentOutOfRangeException()
         {

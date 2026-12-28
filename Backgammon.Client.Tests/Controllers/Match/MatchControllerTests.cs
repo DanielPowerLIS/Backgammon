@@ -24,7 +24,6 @@ namespace Backgammon.Client.Tests.Controllers.Match
             PlayerSessionContext.ClearSession();
         }
 
-        // CP-058.
         [TestMethod]
         public void CanStartMatch_HostWithGuest_ReturnsTrue()
         {
@@ -36,7 +35,6 @@ namespace Backgammon.Client.Tests.Controllers.Match
             Assert.IsTrue(canStart);
         }
 
-        // CP-059.
         [TestMethod]
         public void CanStartMatch_HostWithoutGuest_ReturnsFalse()
         {
@@ -48,7 +46,6 @@ namespace Backgammon.Client.Tests.Controllers.Match
             Assert.IsFalse(canStart);
         }
 
-        // CP-060.
         [TestMethod]
         public void CanStartMatch_GuestWithHost_ReturnsFalse()
         {

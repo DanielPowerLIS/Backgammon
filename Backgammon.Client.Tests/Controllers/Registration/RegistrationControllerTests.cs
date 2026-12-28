@@ -12,7 +12,6 @@ namespace Backgammon.Client.Tests.Controllers.Registration
     [TestClass]
     public sealed class RegistrationControllerTests
     {
-        // CP-041.
         [TestMethod]
         public async Task RegisterAccountAsync_MissingAccount_ReturnsRequiredFields()
         {
@@ -24,7 +23,6 @@ namespace Backgammon.Client.Tests.Controllers.Registration
                 (result.IsValid, result.ErrorCode, result.FieldName));
         }
 
-        // CP-042.
         [TestMethod]
         public async Task RegisterAccountAsync_BlankPaternalSurname_IdentifiesMissingField()
         {
@@ -38,7 +36,6 @@ namespace Backgammon.Client.Tests.Controllers.Registration
                 (result.IsValid, result.ErrorCode, result.FieldName));
         }
 
-        // CP-043.
         [TestMethod]
         public async Task RegisterAccountAsync_NameAboveLengthLimit_IdentifiesLongField()
         {
@@ -52,7 +49,6 @@ namespace Backgammon.Client.Tests.Controllers.Registration
                 (result.IsValid, result.ErrorCode, result.FieldName));
         }
 
-        // CP-044.
         [TestMethod]
         public async Task RegisterAccountAsync_EmailWithoutDomainSuffix_IdentifiesInvalidEmail()
         {
@@ -66,7 +62,6 @@ namespace Backgammon.Client.Tests.Controllers.Registration
                 (result.IsValid, result.ErrorCode, result.FieldName));
         }
 
-        // CP-045.
         [TestMethod]
         public async Task RegisterAccountAsync_UsernameContainsAtSign_IdentifiesInvalidUsername()
         {

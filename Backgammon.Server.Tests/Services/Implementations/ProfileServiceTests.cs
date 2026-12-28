@@ -14,7 +14,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
     {
         private readonly ProfileService _service = new ProfileService();
 
-        // CP-107.
         [TestMethod]
         public void GetPlayerProfile_UnknownSession_ReturnsSessionExpired()
         {
@@ -27,7 +26,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.SessionExpired, code);
         }
 
-        // CP-108.
         [TestMethod]
         public void GetFriendProfile_AccountIdIsZero_ReturnsInvalidRequest()
         {
@@ -51,7 +49,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             }
         }
 
-        // CP-109.
         [TestMethod]
         public void ChangeAvatar_BlankSession_ReturnsSessionExpired()
         {
@@ -64,7 +61,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.SessionExpired, code);
         }
 
-        // CP-110.
         [TestMethod]
         public void UpdateDescription_MissingSession_ReturnsSessionExpired()
         {

@@ -15,7 +15,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
     {
         private readonly GameService _service = new GameService();
 
-        // CP-121.
         [TestMethod]
         public void GetMatchState_UnknownSession_ReturnsSessionExpired()
         {
@@ -31,7 +30,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.SessionExpired, code);
         }
 
-        // CP-122.
         [TestMethod]
         public void GetMatchState_MissingMatchId_ReturnsInvalidRequest()
         {
@@ -45,7 +43,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.InvalidRequest, code);
         }
 
-        // CP-123.
         [TestMethod]
         public void GetMatchState_PlayerOutsideMatch_ReturnsAccessDenied()
         {
@@ -61,7 +58,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.AccessDenied, code);
         }
 
-        // CP-124.
         [TestMethod]
         public void GetMatchState_FinishedMatch_ReturnsRecordedWinnerAndReason()
         {
@@ -76,7 +72,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
                 (state.Phase, state.Result.WinnerPlayerId, state.Result.Reason));
         }
 
-        // CP-125.
         [TestMethod]
         public void GetMatchPreparation_ExpiredPreparation_ReturnsPreparationTimedOut()
         {
@@ -92,7 +87,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.PreparationTimedOut, code);
         }
 
-        // CP-126.
         [TestMethod]
         public void GetMatchPreparation_UnknownMatchId_ReturnsMatchUnavailable()
         {
@@ -108,7 +102,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.MatchUnavailable, code);
         }
 
-        // CP-127.
         [TestMethod]
         public void RollOpeningDie_ExpiredPreparation_ReturnsPreparationTimedOut()
         {
@@ -123,7 +116,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.PreparationTimedOut, code);
         }
 
-        // CP-128.
         [TestMethod]
         public void RollDice_OutdatedVersion_ReturnsInvalidInput()
         {
@@ -139,7 +131,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.InvalidInput, code);
         }
 
-        // CP-129.
         [TestMethod]
         public void MoveChecker_MissingMove_ReturnsInvalidInput()
         {
@@ -161,7 +152,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.InvalidInput, code);
         }
 
-        // CP-130.
         [TestMethod]
         public void ConfirmTurn_RequestFromOtherPlayer_ReturnsAccessDenied()
         {

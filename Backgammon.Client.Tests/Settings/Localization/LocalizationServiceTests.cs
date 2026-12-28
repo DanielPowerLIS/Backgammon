@@ -44,7 +44,6 @@ namespace Backgammon.Client.Tests.Settings.Localization
             Resources.Culture = _originalResourceCulture;
         }
 
-        // CP-151.
         [TestMethod]
         public void ApplyLanguage_UppercaseSpanishCode_SelectsSpanishCulture()
         {
@@ -53,7 +52,6 @@ namespace Backgammon.Client.Tests.Settings.Localization
             Assert.AreEqual(LanguageOptions.SpanishCultureName, _localization.CultureName);
         }
 
-        // CP-152.
         [TestMethod]
         public void ApplyLanguage_UnsupportedCulture_SelectsEnglishCulture()
         {
@@ -64,7 +62,6 @@ namespace Backgammon.Client.Tests.Settings.Localization
             Assert.AreEqual(LanguageOptions.EnglishCultureName, _localization.CultureName);
         }
 
-        // CP-153.
         [TestMethod]
         public void ApplyLanguage_LanguageChanges_NotifiesCultureAndTextBindings()
         {
@@ -89,7 +86,6 @@ namespace Backgammon.Client.Tests.Settings.Localization
             }
         }
 
-        // CP-154.
         [TestMethod]
         public void GetLocalizedText_UnknownKey_ReturnsRequestedKey()
         {
@@ -101,7 +97,6 @@ namespace Backgammon.Client.Tests.Settings.Localization
             Assert.AreEqual(missingKey, text);
         }
 
-        // CP-155.
         [TestMethod]
         public void GetLocalizedText_ChatLengthWarningInSpanish_MentionsCharacterLimit()
         {
@@ -113,7 +108,6 @@ namespace Backgammon.Client.Tests.Settings.Localization
             Assert.AreEqual(expected, text);
         }
 
-        // CP-156.
         [TestMethod]
         public void GetLocalizedText_ChatLengthWarningInEnglish_MentionsCharacterLimit()
         {
@@ -125,7 +119,6 @@ namespace Backgammon.Client.Tests.Settings.Localization
             Assert.AreEqual(expected, text);
         }
 
-        // CP-157.
         [TestMethod]
         public void GetLocalizedText_PreparationTimeoutInSpanish_ExplainsLobbyClosure()
         {
@@ -137,7 +130,6 @@ namespace Backgammon.Client.Tests.Settings.Localization
             Assert.AreEqual(expected, text);
         }
 
-        // CP-158.
         [TestMethod]
         public void GetLocalizedText_PreparationTimeoutInEnglish_ExplainsLobbyClosure()
         {
@@ -149,7 +141,6 @@ namespace Backgammon.Client.Tests.Settings.Localization
             Assert.AreEqual(expected, text);
         }
 
-        // CP-159.
         [TestMethod]
         public void GetLocalizedText_PendingWinSaveInSpanish_ExplainsConnectionProblem()
         {
@@ -161,7 +152,6 @@ namespace Backgammon.Client.Tests.Settings.Localization
             Assert.AreEqual(expected, text);
         }
 
-        // CP-160.
         [TestMethod]
         public void GetLocalizedText_PointsCreditedInEnglish_ProvidesTemplateForAwardedPoints()
         {

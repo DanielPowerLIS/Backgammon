@@ -15,7 +15,6 @@ namespace Backgammon.Server.Tests.Services.Manager
     [TestClass]
     public sealed class LobbyManagerTests : LobbyTestBase
     {
-        // CP-001.
         [TestMethod]
         public void JoinRoom_AvailableGuestSlot_AssignsGuest()
         {
@@ -27,7 +26,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.AreEqual(expectedGuestId, joinedRoom.RoomData.GuestPlayerId);
         }
 
-        // CP-002.
         [TestMethod]
         public void JoinRoom_UnknownRoom_ThrowsKeyNotFoundException()
         {
@@ -38,7 +36,6 @@ namespace Backgammon.Server.Tests.Services.Manager
                 LobbyManager.JoinRoom(TestRoom.Guest, roomId, TestRoom.GuestNotifications));
         }
 
-        // CP-003.
         [TestMethod]
         public void JoinRoom_FullRoom_ThrowsLobbyFullException()
         {
@@ -50,7 +47,6 @@ namespace Backgammon.Server.Tests.Services.Manager
                 LobbyManager.JoinRoom(thirdPlayer, TestRoom.RoomId, notifications));
         }
 
-        // CP-004.
         [TestMethod]
         public void JoinRoom_HostAsGuest_ThrowsUnauthorizedAccessException()
         {
@@ -60,7 +56,6 @@ namespace Backgammon.Server.Tests.Services.Manager
                 LobbyManager.JoinRoom(host, TestRoom.RoomId, TestRoom.HostNotifications));
         }
 
-        // CP-005.
         [TestMethod]
         public void JoinRoom_KickedPlayer_ThrowsSecurityException()
         {
@@ -71,7 +66,6 @@ namespace Backgammon.Server.Tests.Services.Manager
                 LobbyManager.JoinRoom(TestRoom.Guest, TestRoom.RoomId, TestRoom.GuestNotifications));
         }
 
-        // CP-008.
         [TestMethod]
         public void CloseRoomIfPreparationExpired_ExpiredPreparation_RemovesLobby()
         {
@@ -83,7 +77,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.Throws<KeyNotFoundException>(() => LobbyManager.FindSavedLobbySession(roomId));
         }
 
-        // CP-009.
         [TestMethod]
         public void CloseRoomIfPreparationExpired_ExpiredPreparation_NotifiesBothPlayers()
         {

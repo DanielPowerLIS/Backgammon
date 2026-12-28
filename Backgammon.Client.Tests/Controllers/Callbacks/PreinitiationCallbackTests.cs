@@ -38,7 +38,6 @@ namespace Backgammon.Client.Tests.Controllers.Callbacks
             LobbyContext.ClearLobby();
         }
 
-        // CP-051.
         [TestMethod]
         public void OnLobbyUpdated_NewRoomData_StoresLobbyAndNotifiesOnce()
         {
@@ -49,7 +48,6 @@ namespace Backgammon.Client.Tests.Controllers.Callbacks
             Assert.AreEqual((lobby, 1), (LobbyContext.GetLobby(), _lobbyUpdates));
         }
 
-        // CP-052.
         [TestMethod]
         public void OnCloseLobby_ExplicitTimeout_ReportsPreparationTimedOut()
         {
@@ -58,7 +56,6 @@ namespace Backgammon.Client.Tests.Controllers.Callbacks
             CollectionAssert.AreEqual(new[] { LobbyCloseReason.PreparationTimedOut }, _closeReasons);
         }
 
-        // CP-053.
         [TestMethod]
         public void OnCloseLobby_UnspecifiedReasonWithKick_ReportsPlayerKicked()
         {
@@ -67,7 +64,6 @@ namespace Backgammon.Client.Tests.Controllers.Callbacks
             CollectionAssert.AreEqual(new[] { LobbyCloseReason.PlayerKicked }, _closeReasons);
         }
 
-        // CP-054.
         [TestMethod]
         public void OnCloseLobby_UnspecifiedReasonWithoutKick_ReportsHostLeft()
         {
@@ -76,7 +72,6 @@ namespace Backgammon.Client.Tests.Controllers.Callbacks
             CollectionAssert.AreEqual(new[] { LobbyCloseReason.HostLeft }, _closeReasons);
         }
 
-        // CP-055.
         [TestMethod]
         public void OnMatchStarted_CurrentRoom_AllowsMatchIdToBeConsumedOnce()
         {
@@ -88,7 +83,6 @@ namespace Backgammon.Client.Tests.Controllers.Callbacks
             Assert.AreEqual((MatchId, string.Empty), (firstRead, secondRead));
         }
 
-        // CP-056.
         [TestMethod]
         public void OnMatchStarted_OtherRoomReadsNotification_KeepsPendingMatchForOriginalRoom()
         {
@@ -100,7 +94,6 @@ namespace Backgammon.Client.Tests.Controllers.Callbacks
             Assert.AreEqual((string.Empty, MatchId), (wrongRoomMatch, originalRoomMatch));
         }
 
-        // CP-057.
         [TestMethod]
         public void OnMatchStarted_LobbyCleared_DiscardsPendingMatch()
         {

@@ -31,7 +31,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             _sessions.RemoveSession(_sessionId);
         }
 
-        // CP-101.
         [TestMethod]
         public void SendFriendRequest_BlankRecipient_ReturnsInvalidInput()
         {
@@ -42,7 +41,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.InvalidInput, code);
         }
 
-        // CP-102.
         [TestMethod]
         public void SendFriendRequest_EmailWithoutAtSign_ReturnsInvalidInput()
         {
@@ -53,7 +51,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.InvalidInput, code);
         }
 
-        // CP-103.
         [TestMethod]
         public void SendFriendRequest_EmailAboveLengthLimit_ReturnsInvalidInput()
         {
@@ -66,7 +63,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.InvalidInput, code);
         }
 
-        // CP-104.
         [TestMethod]
         public void SendFriendRequest_AccountCodeTooShort_ReturnsInvalidInput()
         {
@@ -79,7 +75,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.InvalidInput, code);
         }
 
-        // CP-105.
         [TestMethod]
         public void RemoveFriend_AccountIdIsZero_ReturnsInvalidRequest()
         {
@@ -92,7 +87,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.InvalidRequest, code);
         }
 
-        // CP-106.
         [TestMethod]
         public void GetFriends_UnknownSession_ReturnsSessionExpired()
         {

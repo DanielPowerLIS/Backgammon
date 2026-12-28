@@ -14,7 +14,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
     [TestClass]
     public sealed class MatchServiceTests : LobbyTestBase
     {
-        // CP-031.
         [TestMethod]
         public void StartMatch_HostWithGuest_AssignsRoomParticipants()
         {
@@ -27,7 +26,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(expected, (match.HostPlayerId, match.GuestPlayerId));
         }
 
-        // CP-032.
         [TestMethod]
         public void StartMatch_HostWithoutGuest_ReturnsMatchUnavailable()
         {
@@ -41,7 +39,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.MatchUnavailable, errorCode);
         }
 
-        // CP-033.
         [TestMethod]
         public void StartMatch_RequestFromGuest_ReturnsAccessDenied()
         {
@@ -56,7 +53,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.AccessDenied, errorCode);
         }
 
-        // CP-034.
         [TestMethod]
         public void JoinMatch_GuestWithValidIdentifiers_ReturnsActiveMatch()
         {
@@ -69,7 +65,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(started.MatchId, joined.MatchId);
         }
 
-        // CP-035.
         [TestMethod]
         public void JoinMatch_PlayerOutsideMatch_ReturnsAccessDenied()
         {
@@ -85,7 +80,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.AccessDenied, errorCode);
         }
 
-        // CP-036.
         [TestMethod]
         public void JoinMatch_WrongMatchId_ReturnsMatchUnavailable()
         {
@@ -101,7 +95,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.MatchUnavailable, errorCode);
         }
 
-        // CP-037.
         [TestMethod]
         public void JoinMatch_PreparationExpired_ReturnsPreparationTimedOut()
         {

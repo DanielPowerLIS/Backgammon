@@ -15,7 +15,6 @@ namespace Backgammon.Client.Tests.Controllers.Verification
         private const string VerificationId = "verification-1";
         private const string CodeFieldName = "code";
 
-        // CP-143.
         [TestMethod]
         public void Constructor_UnsupportedPurpose_ThrowsArgumentOutOfRangeException()
         {
@@ -24,7 +23,6 @@ namespace Backgammon.Client.Tests.Controllers.Verification
             Assert.Throws<ArgumentOutOfRangeException>(() => new VerificationController(unsupportedPurpose));
         }
 
-        // CP-144.
         [TestMethod]
         public async Task ConfirmVerificationAsync_MissingCode_ReturnsInvalidCodeFormat()
         {
@@ -36,7 +34,6 @@ namespace Backgammon.Client.Tests.Controllers.Verification
                 (result.IsValid, result.ErrorCode, result.FieldName));
         }
 
-        // CP-145.
         [TestMethod]
         public async Task ConfirmVerificationAsync_ShortCode_ReturnsInvalidCodeFormat()
         {
@@ -48,7 +45,6 @@ namespace Backgammon.Client.Tests.Controllers.Verification
                 (result.IsValid, result.ErrorCode, result.FieldName));
         }
 
-        // CP-146.
         [TestMethod]
         public async Task ConfirmVerificationAsync_CodeWithLowercaseLetter_ReturnsInvalidCodeFormat()
         {
@@ -60,7 +56,6 @@ namespace Backgammon.Client.Tests.Controllers.Verification
                 (result.IsValid, result.ErrorCode, result.FieldName));
         }
 
-        // CP-147.
         [TestMethod]
         public async Task ConfirmVerificationAsync_CodeWithPunctuation_ReturnsInvalidCodeFormat()
         {

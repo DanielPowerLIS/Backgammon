@@ -12,7 +12,6 @@ namespace Backgammon.Client.Tests.Controllers.PasswordChange
         private const string CurrentPassword = "OldPass!";
         private const string ValidNewPassword = "NewPass!";
 
-        // CP-046.
         [TestMethod]
         public void ValidatePasswords_BlankConfirmation_IdentifiesMissingField()
         {
@@ -24,7 +23,6 @@ namespace Backgammon.Client.Tests.Controllers.PasswordChange
                 (result.IsValid, result.ErrorCode, result.FieldName));
         }
 
-        // CP-047.
         [TestMethod]
         public void ValidatePasswords_NewPasswordBelowMinimumLength_IdentifiesInvalidPassword()
         {
@@ -37,7 +35,6 @@ namespace Backgammon.Client.Tests.Controllers.PasswordChange
                 (result.IsValid, result.ErrorCode, result.FieldName));
         }
 
-        // CP-048.
         [TestMethod]
         public void ValidatePasswords_ConfirmationDiffersInCase_ReturnsPasswordMismatch()
         {
@@ -49,7 +46,6 @@ namespace Backgammon.Client.Tests.Controllers.PasswordChange
                 (result.IsValid, result.ErrorCode, result.FieldName));
         }
 
-        // CP-049.
         [TestMethod]
         public void ValidatePasswords_NewPasswordEqualsCurrent_ReturnsPasswordUnchanged()
         {
@@ -62,7 +58,6 @@ namespace Backgammon.Client.Tests.Controllers.PasswordChange
                 (result.IsValid, result.ErrorCode, result.FieldName));
         }
 
-        // CP-050.
         [TestMethod]
         public void ValidatePasswords_ConfirmedNewPasswordAtMinimumLength_ReturnsValid()
         {

@@ -12,7 +12,6 @@ namespace Backgammon.Client.Tests.Controllers.Authentication
     [TestClass]
     public sealed class AuthenticationControllerTests
     {
-        // CP-141.
         [TestMethod]
         public async Task SignInAsync_BlankIdentifier_IdentifiesMissingIdentifier()
         {
@@ -24,7 +23,6 @@ namespace Backgammon.Client.Tests.Controllers.Authentication
                 (result.IsValid, result.ErrorCode, result.FieldName));
         }
 
-        // CP-142.
         [TestMethod]
         public async Task SignInAsync_MissingPassword_IdentifiesMissingPassword()
         {

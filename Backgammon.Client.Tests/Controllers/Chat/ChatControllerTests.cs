@@ -23,7 +23,6 @@ namespace Backgammon.Client.Tests.Controllers.Chat
             PlayerSessionContext.ClearSession();
         }
 
-        // CP-148.
         [TestMethod]
         public void TryJoinChat_NoPlayerSession_ReturnsFalseWithEmptyHistory()
         {
@@ -36,7 +35,6 @@ namespace Backgammon.Client.Tests.Controllers.Chat
             Assert.AreEqual((false, 0), (joined, history.Length));
         }
 
-        // CP-149.
         [TestMethod]
         public void TryJoinChat_BlankRoomCode_ReturnsFalseWithEmptyHistory()
         {
@@ -49,7 +47,6 @@ namespace Backgammon.Client.Tests.Controllers.Chat
             Assert.AreEqual((false, 0), (joined, history.Length));
         }
 
-        // CP-150.
         [TestMethod]
         public async Task SendMessageAsync_ChatNotJoined_ReturnsNotSent()
         {

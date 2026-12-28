@@ -29,7 +29,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             _sessions.RemoveSession(_sessionId);
         }
 
-        // CP-119.
         [TestMethod]
         public void LogOut_ActiveSession_PreventsSessionReuse()
         {
@@ -40,7 +39,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.Throws<UnauthorizedAccessException>(() => _sessions.GetSession(_sessionId, registerActivity: false));
         }
 
-        // CP-120.
         [TestMethod]
         public void LogOut_PlayerHasSecondSession_PreservesSecondSession()
         {

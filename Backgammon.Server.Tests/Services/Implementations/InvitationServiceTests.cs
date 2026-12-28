@@ -54,7 +54,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             }
         }
 
-        // CP-131.
         [TestMethod]
         public void Register_GuestSession_ReturnsAccessDenied()
         {
@@ -75,7 +74,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             }
         }
 
-        // CP-132.
         [TestMethod]
         public void AcceptInvitation_UnknownSession_ReturnsSessionExpired()
         {
@@ -89,7 +87,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.SessionExpired, code);
         }
 
-        // CP-133.
         [TestMethod]
         public void SendInvitation_RequestFromPlayerWhoIsNotHost_ReturnsAccessDenied()
         {
@@ -102,7 +99,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.AccessDenied, code);
         }
 
-        // CP-134.
         [TestMethod]
         public void SendInvitation_LobbyAlreadyFull_ReturnsInvalidRequest()
         {
@@ -116,7 +112,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.InvalidRequest, code);
         }
 
-        // CP-135.
         [TestMethod]
         public void AcceptInvitation_ActiveInvitationWithFreeSlot_ReturnsInvitedRoom()
         {
@@ -127,7 +122,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(_roomId, roomId);
         }
 
-        // CP-136.
         [TestMethod]
         public void AcceptInvitation_UnknownInvitationId_ReturnsRequestNotFound()
         {
@@ -142,7 +136,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.RequestNotFound, code);
         }
 
-        // CP-137.
         [TestMethod]
         public void AcceptInvitation_TargetRoomClosed_ReturnsLobbyUnavailable()
         {
@@ -158,7 +151,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.LobbyUnavailable, code);
         }
 
-        // CP-138.
         [TestMethod]
         public void AcceptInvitation_RecipientAlreadyInAnotherRoom_ReturnsInvalidRequest()
         {
@@ -181,7 +173,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             }
         }
 
-        // CP-139.
         [TestMethod]
         public void AcceptInvitation_ActiveInvitationPastDeadline_ReturnsRequestExpired()
         {
@@ -204,7 +195,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.RequestExpired, code);
         }
 
-        // CP-140.
         [TestMethod]
         public void RejectInvitation_NoActiveInvitation_ReturnsRequestNotFound()
         {

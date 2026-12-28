@@ -14,7 +14,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
     {
         private const int EmptyGuestSlot = 0;
 
-        // CP-006.
         [TestMethod]
         public void LeaveLobby_HostLeaves_NotifiesGuestWithHostLeft()
         {
@@ -27,7 +26,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             CollectionAssert.AreEqual(expected, TestRoom.GuestNotifications.CloseReasons);
         }
 
-        // CP-111.
         [TestMethod]
         public void LeaveLobby_GuestLeaves_NotifiesHostOfEmptyGuestSlot()
         {
@@ -39,7 +37,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             CollectionAssert.AreEqual(new[] { EmptyGuestSlot }, TestRoom.HostNotifications.UpdatedGuestPlayerIds);
         }
 
-        // CP-112.
         [TestMethod]
         public void LeaveLobby_GuestLeaves_AllowsAnotherGuestToJoin()
         {
@@ -54,7 +51,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(nextGuest.Session.PlayerId, room.RoomData.GuestPlayerId);
         }
 
-        // CP-113.
         [TestMethod]
         public void KickGuest_HostRemovesGuest_NotifiesGuestWithPlayerKicked()
         {
@@ -67,7 +63,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
                 new[] { LobbyCloseReason.PlayerKicked }, TestRoom.GuestNotifications.CloseReasons);
         }
 
-        // CP-114.
         [TestMethod]
         public void KickGuest_RequestFromGuest_ReturnsAccessDenied()
         {
@@ -83,7 +78,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.AccessDenied, code);
         }
 
-        // CP-115.
         [TestMethod]
         public void LeaveLobby_PlayerOutsideLobby_ReturnsAccessDenied()
         {
@@ -98,7 +92,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.AccessDenied, code);
         }
 
-        // CP-116.
         [TestMethod]
         public void LeaveLobby_AlreadyClosedRoom_ReturnsLobbyLeaveFailed()
         {

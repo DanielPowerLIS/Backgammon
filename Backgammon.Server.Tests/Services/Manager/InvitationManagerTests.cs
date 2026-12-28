@@ -40,7 +40,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             InvitationManager.Unregister(_sessionId);
         }
 
-        // CP-021.
         [TestMethod]
         public void Enqueue_RecipientHasNoActiveInvitation_NotifiesRecipient()
         {
@@ -54,7 +53,6 @@ namespace Backgammon.Server.Tests.Services.Manager
                 (received.InvitationId, received.HostUsername, received.ExpiresAtUtc));
         }
 
-        // CP-022.
         [TestMethod]
         public void Enqueue_RecipientHasActiveInvitation_KeepsNextPending()
         {
@@ -67,7 +65,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             CollectionAssert.AreEqual(new[] { active.InvitationId }, _callback.ReceivedIds());
         }
 
-        // CP-023.
         [TestMethod]
         public void Reject_SecondInvitationQueued_NotifiesRecipientOfNextInvitation()
         {
@@ -81,7 +78,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             CollectionAssert.AreEqual(new[] { first.InvitationId, second.InvitationId }, _callback.ReceivedIds());
         }
 
-        // CP-024.
         [TestMethod]
         public void Accept_ActiveInvitation_ReturnsInvitedRoomId()
         {
@@ -93,7 +89,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.AreEqual(entry.RoomId, accepted.RoomId);
         }
 
-        // CP-025.
         [TestMethod]
         public void Accept_OtherInvitationQueued_ClearsQueue()
         {
@@ -109,7 +104,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             CollectionAssert.AreEqual(new[] { active.InvitationId, next.InvitationId }, _callback.ReceivedIds());
         }
 
-        // CP-026.
         [TestMethod]
         public void Accept_UnknownInvitationId_ThrowsKeyNotFoundException()
         {
@@ -120,7 +114,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.Throws<KeyNotFoundException>(() => InvitationManager.Accept(_recipientId, unknownInvitationId));
         }
 
-        // CP-027.
         [TestMethod]
         public void Unregister_SessionMatches_StopsReceivingInvitations()
         {
@@ -131,7 +124,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.Throws<KeyNotFoundException>(() => InvitationManager.Enqueue(next));
         }
 
-        // CP-028.
         [TestMethod]
         public void Register_RecipientReconnects_DeliversActiveInvitationToNewCallback()
         {
@@ -144,7 +136,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             CollectionAssert.AreEqual(new[] { active.InvitationId }, replacement.ReceivedIds());
         }
 
-        // CP-029.
         [TestMethod]
         public void Unregister_PreviousCallbackDisconnects_KeepsReplacementSubscribed()
         {
@@ -158,7 +149,6 @@ namespace Backgammon.Server.Tests.Services.Manager
             CollectionAssert.AreEqual(new[] { entry.InvitationId }, replacement.ReceivedIds());
         }
 
-        // CP-030.
         [TestMethod]
         public void Enqueue_NotificationFails_RemovesFailedSubscription()
         {
