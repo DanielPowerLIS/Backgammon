@@ -23,10 +23,10 @@ namespace Backgammon.Server.Tests.Services.Implementations
             string roomId = TestRoom.RoomId;
             string message = new string('a', OverLimitMessageLength);
 
-            FaultException<ChatFault> fault = Assert.Throws<FaultException<ChatFault>>(
+            string errorCode = GetFaultCode(
                 () => service.SendMessage(sessionId, roomId, message));
 
-            Assert.AreEqual(ErrorCodes.InvalidRequest, fault.Detail.ErrorCode);
+            Assert.AreEqual(ErrorCodes.InvalidRequest, errorCode);
         }
 
         // CP-019.
@@ -37,10 +37,10 @@ namespace Backgammon.Server.Tests.Services.Implementations
             string sessionId = TestRoom.Guest.Session.SessionId;
             string roomId = TestRoom.RoomId;
 
-            FaultException<ChatFault> fault = Assert.Throws<FaultException<ChatFault>>(
+            string errorCode = GetFaultCode(
                 () => service.SendMessage(sessionId, roomId, "Hello!"));
 
-            Assert.AreEqual(ErrorCodes.AccessDenied, fault.Detail.ErrorCode);
+            Assert.AreEqual(ErrorCodes.AccessDenied, errorCode);
         }
 
         // CP-020.
@@ -51,10 +51,24 @@ namespace Backgammon.Server.Tests.Services.Implementations
             string unknownSessionId = Guid.NewGuid().ToString();
             string roomId = TestRoom.RoomId;
 
-            FaultException<ChatFault> fault = Assert.Throws<FaultException<ChatFault>>(
+            string errorCode = GetFaultCode(
                 () => service.SendMessage(unknownSessionId, roomId, "Hello!"));
 
-            Assert.AreEqual(ErrorCodes.SessionExpired, fault.Detail.ErrorCode);
+            Assert.AreEqual(ErrorCodes.SessionExpired, errorCode);
+        }
+
+        private static string GetFaultCode(Action operation)
+        {
+            try
+            {
+                operation();
+            }
+            catch (FaultException<ChatFault> fault) when (fault.GetType() == typeof(FaultException<ChatFault>))
+            {
+                return fault.Detail?.ErrorCode;
+            }
+
+            return null;
         }
     }
 }

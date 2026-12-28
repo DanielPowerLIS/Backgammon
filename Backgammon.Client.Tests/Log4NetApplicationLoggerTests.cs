@@ -41,11 +41,11 @@ namespace Backgammon.Client.Tests
                 .Where(logEvent => logEvent.RenderedMessage == expectedMessage)
                 .ToArray();
 
-            Assert.AreEqual(1, matchingEvents.Length);
-            Assert.AreEqual(Level.Info, matchingEvents[0].Level);
-            Assert.AreEqual(
-                typeof(Log4NetApplicationLoggerTests).FullName,
-                matchingEvents[0].LoggerName);
+            LoggingEvent matchingEvent = matchingEvents.FirstOrDefault();
+            var expected = (1, Level.Info, typeof(Log4NetApplicationLoggerTests).FullName);
+            var actual = (matchingEvents.Length, matchingEvent?.Level, matchingEvent?.LoggerName);
+
+            Assert.AreEqual(expected, actual);
         }
 
         [TestMethod]
@@ -67,27 +67,26 @@ namespace Backgammon.Client.Tests
             layout.Format(outputWriter, logEvent);
             string renderedOutput = outputWriter.ToString();
 
-            Assert.AreEqual(GetExpectedLevel(logLevel), logEvent.Level);
-            Assert.IsNull(logEvent.ExceptionObject);
-            Assert.AreEqual(string.Empty, logEvent.GetExceptionString());
-            StringAssert.Contains(renderedOutput, "ExceptionType: System.InvalidOperationException");
-            StringAssert.Contains(renderedOutput, "CausedBy:");
-            StringAssert.Contains(renderedOutput, nameof(ThrowException));
-            StringAssert.Contains(renderedOutput, nameof(CaptureException));
-            Assert.IsFalse(renderedOutput.Contains(SensitiveMarker));
-            Assert.IsFalse(renderedOutput.Contains("SensitiveData"));
-            Assert.IsFalse(renderedOutput.Contains("C:\\Private"));
-            Assert.IsFalse(renderedOutput.Contains(".cs:"));
-            Assert.IsFalse(renderedOutput.Contains("System.Int32"));
-            Assert.IsFalse(renderedOutput.Contains("System.Exception innerException"));
+            var requiredFragments = new[]
+            {
+                "ExceptionType: System.InvalidOperationException", "CausedBy:",
+                nameof(ThrowException), nameof(CaptureException)
+            };
+            var forbiddenFragments = new[]
+            {
+                SensitiveMarker, "SensitiveData", "C:\\Private", ".cs:", "System.Int32",
+                "System.Exception innerException", "private-password", "123456", "private-session",
+                "private@example.test", "https://example.test"
+            };
+            string missingFragments = string.Join(", ",
+                requiredFragments.Where(fragment => !renderedOutput.Contains(fragment)));
+            string leakedFragments = string.Join(", ", forbiddenFragments.Where(renderedOutput.Contains));
+            var expected = (GetExpectedLevel(logLevel), (Exception)null, string.Empty, string.Empty, string.Empty);
+            var actual = (logEvent.Level, logEvent.ExceptionObject, logEvent.GetExceptionString(),
+                missingFragments, leakedFragments);
 
-            foreach (string sensitiveValue in new[]
-            {
-                "private-password", "123456", "private-session", "private@example.test", "https://example.test"
-            })
-            {
-                Assert.IsFalse(renderedOutput.Contains(sensitiveValue));
-            }
+            Assert.AreEqual(expected, actual,
+                "Compare log level, raw exception, raw exception text, missing fragments, and leaked fragments.");
         }
 
         [TestMethod]
@@ -103,9 +102,11 @@ namespace Backgammon.Client.Tests
 
             LoggingEvent logEvent = GetEvent(operationId);
 
-            StringAssert.Contains(logEvent.RenderedMessage, "Trace: <unavailable>");
-            Assert.IsFalse(logEvent.RenderedMessage.Contains(SensitiveMarker));
-            Assert.IsNull(logEvent.ExceptionObject);
+            bool hasUnavailableTrace = logEvent.RenderedMessage.Contains("Trace: <unavailable>");
+            bool containsSensitiveMarker = logEvent.RenderedMessage.Contains(SensitiveMarker);
+
+            Assert.AreEqual((true, false, (Exception)null),
+                (hasUnavailableTrace, containsSensitiveMarker, logEvent.ExceptionObject));
         }
 
         [TestMethod]
@@ -121,8 +122,7 @@ namespace Backgammon.Client.Tests
             LoggingEvent logEvent = GetEvent(operationId);
             string expectedMessage = $"Test operation {operationId} failed.";
 
-            Assert.AreEqual(expectedMessage, logEvent.RenderedMessage);
-            Assert.IsNull(logEvent.ExceptionObject);
+            Assert.AreEqual((expectedMessage, (Exception)null), (logEvent.RenderedMessage, logEvent.ExceptionObject));
         }
 
         [TestMethod]
@@ -140,9 +140,10 @@ namespace Backgammon.Client.Tests
             string[] traceSections = logEvent.RenderedMessage.Split(
                 new[] { " -> " }, StringSplitOptions.None);
 
-            Assert.AreEqual(9, traceSections.Length);
-            StringAssert.Contains(logEvent.RenderedMessage, "[further frames omitted]");
-            Assert.IsFalse(logEvent.RenderedMessage.Contains(nameof(CaptureException)));
+            bool hasOmittedFramesNotice = logEvent.RenderedMessage.Contains("[further frames omitted]");
+            bool containsCaptureFrame = logEvent.RenderedMessage.Contains(nameof(CaptureException));
+
+            Assert.AreEqual((9, true, false), (traceSections.Length, hasOmittedFramesNotice, containsCaptureFrame));
         }
 
         [TestMethod]
@@ -166,10 +167,12 @@ namespace Backgammon.Client.Tests
             string[] causeSections = logEvent.RenderedMessage.Split(
                 new[] { "CausedBy:" }, StringSplitOptions.None);
 
-            Assert.AreEqual(3, causeSections.Length);
-            StringAssert.Contains(logEvent.RenderedMessage, "Further causes omitted.");
-            Assert.IsFalse(logEvent.RenderedMessage.Contains("System.FormatException"));
-            Assert.IsFalse(logEvent.RenderedMessage.Contains(SensitiveMarker));
+            bool hasOmittedCausesNotice = logEvent.RenderedMessage.Contains("Further causes omitted.");
+            bool containsDeepestCause = logEvent.RenderedMessage.Contains("System.FormatException");
+            bool containsSensitiveMarker = logEvent.RenderedMessage.Contains(SensitiveMarker);
+
+            Assert.AreEqual((3, true, false, false),
+                (causeSections.Length, hasOmittedCausesNotice, containsDeepestCause, containsSensitiveMarker));
         }
 
         private static void LogException(
