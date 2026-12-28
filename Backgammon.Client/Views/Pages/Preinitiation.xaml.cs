@@ -17,25 +17,42 @@ namespace Backgammon.Client.Views.Pages
 {
     public partial class Preinitiation : Page
     {
-        private readonly PreinitiationController _preinitiationController;
+        private readonly Func<bool> _createLobby;
+        private readonly Func<string, Task<InputValidationResult>> _joinLobby;
+        private readonly Func<Lobby> _openLobby;
+        private readonly Action<string, string> _showAlert;
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(Preinitiation));
 
         public Preinitiation()
+            : this(new PreinitiationController())
+        {
+        }
+
+        private Preinitiation(PreinitiationController controller)
+            : this(controller.CreateLobby, controller.JoinLobbyAsync, () => new Lobby(controller))
+        {
+        }
+
+        internal Preinitiation(Func<bool> createLobby, Func<string, Task<InputValidationResult>> joinLobby,
+            Func<Lobby> openLobby, Action<string, string> showAlert = null)
         {
             InitializeComponent();
-            _preinitiationController = new PreinitiationController();
+            _createLobby = createLobby;
+            _joinLobby = joinLobby;
+            _openLobby = openLobby;
+            _showAlert = showAlert ?? ShowLobbyAlert;
         }
 
         private void OnCreateLobbyClick(object sender, RoutedEventArgs eventArgs)
         {
             try
             {
-                bool lobbyCreated = _preinitiationController.CreateLobby();
+                bool lobbyCreated = _createLobby();
 
                 if (lobbyCreated)
                 {
-                    NavigationService.Navigate(new Lobby(_preinitiationController));
+                    NavigationService.Navigate(_openLobby());
                 }
             }
             catch (FaultException<PreinitiationFault>)
@@ -83,10 +100,15 @@ namespace Backgammon.Client.Views.Pages
                 return;
             }
 
+            await JoinConfirmedLobbyAsync(joinLobbyDialog.RoomCode);
+        }
+
+        internal async Task JoinConfirmedLobbyAsync(string roomCode)
+        {
             IsEnabled = false;
             try
             {
-                await JoinLobbyAsync(joinLobbyDialog.RoomCode);
+                await JoinLobbyAsync(roomCode);
             }
             finally
             {
@@ -132,7 +154,7 @@ namespace Backgammon.Client.Views.Pages
 
         private async Task CompleteJoinLobbyAsync(string roomCode)
         {
-            InputValidationResult validationResult = await _preinitiationController.JoinLobbyAsync(roomCode);
+            InputValidationResult validationResult = await _joinLobby(roomCode);
 
             if (!validationResult.IsValid)
             {
@@ -141,19 +163,13 @@ namespace Backgammon.Client.Views.Pages
             }
 
             IsEnabled = true;
-            NavigationService.Navigate(new Lobby(_preinitiationController));
+            NavigationService.Navigate(_openLobby());
         }
 
         private void ShowLobbyCreationError()
         {
-            var alertDialog = new AlertDialog(Properties.Resources.TextBlock_LobbyStartErrorTitle,
-                Properties.Resources.TextBlock_LobbyStartErrorMessage,
-                AlertType.Error)
-            {
-                Owner = Window.GetWindow(this)
-            };
-
-            alertDialog.ShowDialog();
+            _showAlert(Properties.Resources.TextBlock_LobbyStartErrorTitle,
+                Properties.Resources.TextBlock_LobbyStartErrorMessage);
         }
 
         internal static string GetJoinErrorMessage(string errorCode)
@@ -191,12 +207,15 @@ namespace Backgammon.Client.Views.Pages
 
         private void ShowJoinMessage(string message)
         {
-            var dialog = new AlertDialog(
-                Properties.Resources.TextBlock_JoinLobbyTitle,
-                message,
-                AlertType.Error);
+            _showAlert(Properties.Resources.TextBlock_JoinLobbyTitle, message);
+        }
 
-            dialog.Owner = Window.GetWindow(this);
+        private void ShowLobbyAlert(string title, string message)
+        {
+            var dialog = new AlertDialog(title, message, AlertType.Error)
+            {
+                Owner = Window.GetWindow(this)
+            };
             dialog.ShowDialog();
         }
 

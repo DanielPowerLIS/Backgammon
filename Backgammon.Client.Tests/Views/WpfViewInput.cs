@@ -12,6 +12,12 @@ namespace Backgammon.Client.Tests.Views
             button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         }
 
+        public static void Navigate(Frame frame, Page page)
+        {
+            frame.Navigate(page);
+            DispatcherWait.Until(() => ReferenceEquals(frame.Content, page));
+        }
+
         public static void ReleaseLeftButton(UIElement element)
         {
             var click = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)

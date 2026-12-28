@@ -39,6 +39,11 @@ namespace Backgammon.Client
         private WindowState _windowStateBeforeGame;
 
         public MainWindow()
+            : this(new Home())
+        {
+        }
+
+        internal MainWindow(Home home)
         {
             InitializeComponent();
 
@@ -52,7 +57,7 @@ namespace Backgammon.Client
 
             MainFrame.Navigating += OnFrameNavigating;
             MainFrame.Navigated += OnFrameNavigated;
-            MainFrame.Navigate(new Home());
+            MainFrame.Navigate(home);
         }
 
         private void OnPreviewMouseDown(object sender, MouseButtonEventArgs mouseEventArgs)
@@ -206,13 +211,7 @@ namespace Backgammon.Client
                 return;
             }
 
-            if (!_canReceiveInvitations || invitation == null)
-            {
-                return;
-            }
-
-            if (MainFrame.Content is LobbyPage || MainFrame.Content is GamePage ||
-                invitation.ExpiresAtUtc <= DateTime.UtcNow)
+            if (!_canReceiveInvitations || !CanShowInvitation(invitation, MainFrame.Content, DateTime.UtcNow))
             {
                 return;
             }
@@ -234,6 +233,12 @@ namespace Backgammon.Client
 
             _invitationWindow = window;
             window.Show();
+        }
+
+        internal static bool CanShowInvitation(Invitation invitation, object currentContent, DateTime receivedAtUtc)
+        {
+            return invitation != null && !(currentContent is LobbyPage) && !(currentContent is GamePage) &&
+                invitation.ExpiresAtUtc > receivedAtUtc;
         }
 
         private void OnInvitationClosed(string invitationId)

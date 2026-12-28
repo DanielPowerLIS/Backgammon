@@ -83,6 +83,7 @@
                 </TextBlock>
 
                 <Button
+                    x:Name="buttonSignIn"
                     Content="{x:Static properties:Resources.Button_SignIn}"
                     Style="{StaticResource HomeButtonStyle}"
                     Click="OnButtonSignIn"
@@ -100,6 +101,7 @@
                     Margin="0,315,0,0"
                     Width="285"
                     Height="52"
+                    x:Name="buttonGuest"
                     Click="OnGuestClick"/>
 
             </Grid>

@@ -12,16 +12,39 @@ namespace Backgammon.Client.Views.Pages
 {
     public partial class Chat : Window
     {
+        internal delegate bool JoinChat(out ChatMessage[] previousMessages);
+
         private readonly ChatController _chatController;
+        private readonly JoinChat _joinChat;
+        private readonly Func<string, Task<ChatSendResult>> _sendMessage;
+        private readonly Action _leaveChat;
+        private readonly Action<string, string, AlertType> _showAlert;
+        private readonly Func<bool> _isChatVisible;
         private bool _isSendingMessage;
 
         public Chat()
+            : this(new ChatController())
+        {
+        }
+
+        private Chat(ChatController controller)
+            : this(controller.TryJoinChat, controller.SendMessageAsync, controller.LeaveChat)
+        {
+            _chatController = controller;
+            _chatController.MessageReceived += OnMessageReceived;
+            _chatController.LobbyChatClosed += OnLobbyChatClosed;
+        }
+
+        internal Chat(JoinChat joinChat, Func<string, Task<ChatSendResult>> sendMessage, Action leaveChat,
+            Action<string, string, AlertType> showAlert = null, Func<bool> isChatVisible = null)
         {
             InitializeComponent();
 
-            _chatController = new ChatController();
-            _chatController.MessageReceived += OnMessageReceived;
-            _chatController.LobbyChatClosed += OnLobbyChatClosed;
+            _joinChat = joinChat;
+            _sendMessage = sendMessage;
+            _leaveChat = leaveChat;
+            _showAlert = showAlert ?? ShowChatAlert;
+            _isChatVisible = isChatVisible ?? (() => IsVisible);
 
             Loaded += OnChatLoaded;
             Closed += OnChatClosed;
@@ -29,11 +52,11 @@ namespace Backgammon.Client.Views.Pages
 
         private void OnChatLoaded(object sender, RoutedEventArgs routedEventArgs)
         {
-            if (!_chatController.TryJoinChat(out ChatMessage[] previousMessages))
+            if (!_joinChat(out ChatMessage[] previousMessages))
             {
-                ShowChatAlert(Properties.Resources.Button_OpenChat,
+                _showAlert(Properties.Resources.Button_OpenChat,
                     Properties.Resources.Message_ChatOpenError, AlertType.Error);
-                if (IsVisible)
+                if (_isChatVisible())
                 {
                     Close();
                 }
@@ -79,7 +102,7 @@ namespace Backgammon.Client.Views.Pages
 
         private void ShowMessageLengthAlert()
         {
-            ShowChatAlert(Properties.Resources.Title_ChatMessageLength,
+            _showAlert(Properties.Resources.Title_ChatMessageLength,
                 Properties.Resources.Message_ChatMessageTooLong, AlertType.Normal);
         }
 
@@ -103,7 +126,7 @@ namespace Backgammon.Client.Views.Pages
             await SendCurrentMessageAsync();
         }
 
-        private async Task SendCurrentMessageAsync()
+        internal async Task SendCurrentMessageAsync()
         {
             if (_isSendingMessage)
             {
@@ -122,16 +145,16 @@ namespace Backgammon.Client.Views.Pages
 
             try
             {
-                ChatSendResult sendResult = await _chatController.SendMessageAsync(message);
+                ChatSendResult sendResult = await _sendMessage(message);
 
                 if (sendResult == ChatSendResult.Sent)
                 {
                     textBoxMessage.Clear();
                     textBoxMessage.Focus();
                 }
-                else if (sendResult == ChatSendResult.ConnectionError && IsVisible)
+                else if (sendResult == ChatSendResult.ConnectionError && _isChatVisible())
                 {
-                    ShowChatAlert(Properties.Resources.TextBlock_SendMessageErrorTitle,
+                    _showAlert(Properties.Resources.TextBlock_SendMessageErrorTitle,
                         Properties.Resources.TextBlock_SendMessageErrorMessage, AlertType.Error);
                 }
             }
@@ -141,7 +164,7 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private void OnMessageReceived(ChatMessage message)
+        internal void OnMessageReceived(ChatMessage message)
         {
             if (!Dispatcher.CheckAccess())
             {
@@ -166,7 +189,7 @@ namespace Backgammon.Client.Views.Pages
             listBoxMessages.ScrollIntoView(displayedMessage);
         }
 
-        private void OnLobbyChatClosed()
+        internal void OnLobbyChatClosed()
         {
             if (!Dispatcher.CheckAccess())
             {
@@ -180,9 +203,12 @@ namespace Backgammon.Client.Views.Pages
 
         private void OnChatClosed(object sender, EventArgs eventArgs)
         {
-            _chatController.MessageReceived -= OnMessageReceived;
-            _chatController.LobbyChatClosed -= OnLobbyChatClosed;
-            _chatController.LeaveChat();
+            if (_chatController != null)
+            {
+                _chatController.MessageReceived -= OnMessageReceived;
+                _chatController.LobbyChatClosed -= OnLobbyChatClosed;
+            }
+            _leaveChat();
         }
 
         private void OnBackToLobby(object sender, RoutedEventArgs routedEventArgs)

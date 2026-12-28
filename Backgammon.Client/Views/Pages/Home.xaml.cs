@@ -14,16 +14,23 @@ namespace Backgammon.Client.Views.Pages
 {
     public partial class Home : Page
     {
-        private readonly GuestAccessController _guestAccessController;
+        private readonly Func<Task> _accessAsGuest;
+        private readonly Action<string, string> _showError;
 
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(Home));
 
         public Home()
+            : this(new GuestAccessController().AccessAsGuestAsync)
+        {
+        }
+
+        internal Home(Func<Task> accessAsGuest, Action<string, string> showError = null)
         {
             InitializeComponent();
 
-            _guestAccessController = new GuestAccessController();
+            _accessAsGuest = accessAsGuest;
+            _showError = showError ?? ShowGuestAccessDialog;
         }
 
         private void OnButtonSignIn(object sender, RoutedEventArgs routedEventArgs)
@@ -32,6 +39,11 @@ namespace Backgammon.Client.Views.Pages
         }
 
         private async void OnGuestClick(object sender, RoutedEventArgs routedEventArgs)
+        {
+            await EnterAsGuestAsync();
+        }
+
+        internal async Task EnterAsGuestAsync()
         {
             IsEnabled = false;
 
@@ -49,7 +61,7 @@ namespace Backgammon.Client.Views.Pages
         {
             try
             {
-                await _guestAccessController.AccessAsGuestAsync();
+                await _accessAsGuest();
 
                 IsEnabled = true;
 
@@ -76,10 +88,14 @@ namespace Backgammon.Client.Views.Pages
 
         private void ShowGuestAccessError()
         {
-            var errorDialog = new AccountDialog(
+            _showError(
                 Properties.Resources.TextBlock_GuestAccessErrorTitle,
                 Properties.Resources.TextBlock_GuestAccessErrorMessage);
+        }
 
+        private void ShowGuestAccessDialog(string title, string message)
+        {
+            var errorDialog = new AccountDialog(title, message);
             errorDialog.ShowOver(Window.GetWindow(this));
         }
     }
