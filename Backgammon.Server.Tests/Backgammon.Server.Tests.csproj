@@ -126,7 +126,9 @@
     <Compile Include="Domain\MatchTurnTests.cs" />
     <Compile Include="Services\Implementations\ChatServiceTests.cs" />
     <Compile Include="Services\Implementations\FriendServiceTests.cs" />
+    <Compile Include="Services\Implementations\GameServiceTests.cs" />
     <Compile Include="Services\Implementations\GuestAccessServiceTests.cs" />
+    <Compile Include="Services\Implementations\InvitationServiceTests.cs" />
     <Compile Include="Services\Implementations\LogOutServiceTests.cs" />
     <Compile Include="Services\Implementations\MatchServiceTests.cs" />
     <Compile Include="Services\Implementations\ProfileServiceTests.cs" />

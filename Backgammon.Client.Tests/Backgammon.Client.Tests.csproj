@@ -113,12 +113,16 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Controllers\Authentication\AuthenticationControllerTests.cs" />
     <Compile Include="Controllers\Callbacks\PreinitiationCallbackTests.cs" />
+    <Compile Include="Controllers\Chat\ChatControllerTests.cs" />
     <Compile Include="Controllers\Game\BoardStateTests.cs" />
     <Compile Include="Controllers\Match\MatchControllerTests.cs" />
     <Compile Include="Controllers\PasswordChange\PasswordChangeControllerTests.cs" />
     <Compile Include="Controllers\Registration\RegistrationControllerTests.cs" />
+    <Compile Include="Controllers\Verification\VerificationControllerTests.cs" />
     <Compile Include="Log4NetApplicationLoggerTests.cs" />
+    <Compile Include="Settings\Localization\LocalizationServiceTests.cs" />
     <Compile Include="TestAssemblySetup.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
