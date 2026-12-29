@@ -5,7 +5,7 @@ using Backgammon.Client.InvitationReference;
 
 namespace Backgammon.Client.Communication
 {
-    internal class InvitationClient
+    internal class InvitationClient : IInvitationClient
     {
         private const string EndpointName = "NetTcpBinding_IInvitationService";
 

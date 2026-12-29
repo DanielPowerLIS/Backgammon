@@ -5,7 +5,7 @@ using Backgammon.Client.ProfileReference;
 
 namespace Backgammon.Client.Communication
 {
-    internal class ProfileClient
+    internal class ProfileClient : IProfileClient
     {
         private static readonly string EndpointConfigurationName =
             "NetTcpBinding_IProfileService";

@@ -31,10 +31,17 @@ namespace Backgammon.Server.Services.Manager
              new ConcurrentDictionary<string, VerificationState>(StringComparer.OrdinalIgnoreCase);
 
         private readonly HashService _hashService;
+        private readonly Func<DateTime> _utcNow;
 
         public VerificationManager()
+            : this(() => DateTime.UtcNow)
+        {
+        }
+
+        internal VerificationManager(Func<DateTime> utcNow)
         {
             _hashService = new HashService();
+            _utcNow = utcNow;
         }
 
         public int VerifySignIn(string verificationId, string code)
@@ -135,7 +142,7 @@ namespace Backgammon.Server.Services.Manager
 
                 accountState.CurrentVerificationId = replacementVerificationId;
                 accountState.ReplacementVerificationId = string.Empty;
-                accountState.LastEmailSentUtc = DateTime.UtcNow;
+                accountState.LastEmailSentUtc = _utcNow();
 
                 Verification verificationCopy = CopyVerification(replacementVerification);
 
@@ -206,7 +213,7 @@ namespace Backgammon.Server.Services.Manager
                 SaveVerification(verification);
                 RemovePreviousVerification(accountState);
                 accountState.CurrentVerificationId = verification.VerificationId;
-                accountState.LastEmailSentUtc = DateTime.UtcNow;
+                accountState.LastEmailSentUtc = _utcNow();
                 verificationCopy = CopyVerification(verification);
             }
 
@@ -232,7 +239,7 @@ namespace Backgammon.Server.Services.Manager
                 RemovePreviousVerification(accountState);
 
                 accountState.CurrentVerificationId = pendingVerification.VerificationId;
-                accountState.LastEmailSentUtc = DateTime.UtcNow;
+                accountState.LastEmailSentUtc = _utcNow();
 
                 Verification verificationCopy = CopyVerification(pendingVerification);
 
@@ -268,7 +275,7 @@ namespace Backgammon.Server.Services.Manager
                 RemovePreviousVerification(registrationState);
 
                 registrationState.CurrentVerificationId = pendingVerification.VerificationId;
-                registrationState.LastEmailSentUtc = DateTime.UtcNow;
+                registrationState.LastEmailSentUtc = _utcNow();
 
                 verificationCopy = CopyVerification(pendingVerification);
             }
@@ -339,7 +346,7 @@ namespace Backgammon.Server.Services.Manager
 
         private void ValidateExpiration(Verification verification)
         {
-            if (verification.ExpiresAtUtc <= DateTime.UtcNow)
+            if (verification.ExpiresAtUtc <= _utcNow())
             {
                 RemoveVerification(verification.VerificationId);
                 VerificationState accountState = GetVerificationState(verification);
@@ -464,7 +471,7 @@ namespace Backgammon.Server.Services.Manager
 
         private void ValidateResendInterval(VerificationState accountState)
         {
-            DateTime currentTimeUtc = DateTime.UtcNow;
+            DateTime currentTimeUtc = _utcNow();
             TimeSpan elapsedTime = currentTimeUtc - accountState.LastEmailSentUtc;
             bool hasPendingReplacement = !string.IsNullOrEmpty(accountState.ReplacementVerificationId);
 
@@ -507,7 +514,7 @@ namespace Backgammon.Server.Services.Manager
         {
             string verificationId = Guid.NewGuid().ToString("N");
             byte[] codeHash = _hashService.ComputeHash(code);
-            DateTime expiresAtUtc = DateTime.UtcNow.Add(VerificationLifetime);
+            DateTime expiresAtUtc = _utcNow().Add(VerificationLifetime);
 
             var verification = new Verification
             {

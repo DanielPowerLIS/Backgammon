@@ -5,7 +5,7 @@ using Backgammon.Client.FriendReference;
 
 namespace Backgammon.Client.Communication
 {
-    internal class FriendClient
+    internal class FriendClient : IFriendClient
     {
         private static readonly string EndpointConfigurationName = "NetTcpBinding_IFriendService";
 

@@ -8,11 +8,16 @@ namespace Backgammon.Client.Controllers.Friends
 {
     internal class FriendController
     {
-        private readonly FriendClient _friendClient;
+        private readonly IFriendClient _friendClient;
 
         public FriendController()
+            : this(new FriendClient())
         {
-            _friendClient = new FriendClient();
+        }
+
+        internal FriendController(IFriendClient friendClient)
+        {
+            _friendClient = friendClient;
         }
 
         public async Task<Friend[]> GetFriendsAsync()

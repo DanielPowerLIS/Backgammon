@@ -16,11 +16,23 @@ namespace Backgammon.Client.Controllers.Lobby
 
         public event Action<LobbyCloseReason> LobbyClosed;
 
-        private readonly LobbyClient _lobbyClient;
+        private readonly Func<string, string, Task> _leaveLobby;
+        private readonly Func<string, string, Task> _kickGuest;
 
         public LobbyController()
+            : this(new LobbyClient())
         {
-            _lobbyClient = new LobbyClient();
+        }
+
+        private LobbyController(LobbyClient client)
+            : this(client.LeaveLobbyAsync, client.KickGuestAsync)
+        {
+        }
+
+        internal LobbyController(Func<string, string, Task> leaveLobby, Func<string, string, Task> kickGuest)
+        {
+            _leaveLobby = leaveLobby;
+            _kickGuest = kickGuest;
         }
 
         public async Task LeaveLobbyAsync()
@@ -30,7 +42,7 @@ namespace Backgammon.Client.Controllers.Lobby
             PreinitiationLobby lobby = LobbyContext.GetLobby();
             string roomId = lobby.RoomId;
 
-            await _lobbyClient.LeaveLobbyAsync(sessionId, roomId);
+            await _leaveLobby(sessionId, roomId);
 
             LobbyContext.ClearLobby();
         }
@@ -39,7 +51,7 @@ namespace Backgammon.Client.Controllers.Lobby
         {
             string sessionId = PlayerSessionContext.GetSession().SessionId;
 
-            await _lobbyClient.LeaveLobbyAsync(sessionId, roomId);
+            await _leaveLobby(sessionId, roomId);
         }
 
         public async Task KickGuestAsync()
@@ -49,7 +61,7 @@ namespace Backgammon.Client.Controllers.Lobby
             PreinitiationLobby lobby = LobbyContext.GetLobby();
             string roomId = lobby.RoomId;
 
-            await _lobbyClient.KickGuestAsync(sessionId, roomId);
+            await _kickGuest(sessionId, roomId);
         }
 
         public void StartListening()

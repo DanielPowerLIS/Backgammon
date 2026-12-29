@@ -21,13 +21,24 @@ namespace Backgammon.Server.Services.Implementations
             new Log4NetApplicationLogger(typeof(InvitationService));
 
         private readonly PlayerSessionManager _sessionManager = new PlayerSessionManager();
-        private readonly IFriendRepository _friendRepository = new FriendRepository();
+        private readonly IFriendRepository _friendRepository;
+        private readonly Func<IInvitationCallback> _getCallback;
+
+        public InvitationService()
+            : this(new FriendRepository(), GetCallbackChannel)
+        {
+        }
+
+        internal InvitationService(IFriendRepository friendRepository, Func<IInvitationCallback> getCallback)
+        {
+            _friendRepository = friendRepository;
+            _getCallback = getCallback;
+        }
 
         public void Register(string sessionId)
         {
             PlayerSession player = GetRegisteredSession(sessionId);
-            IInvitationCallback callback =
-                OperationContext.Current.GetCallbackChannel<IInvitationCallback>();
+            IInvitationCallback callback = _getCallback();
 
             InvitationManager.Register(sessionId, player.PlayerId, callback);
         }
@@ -35,6 +46,11 @@ namespace Backgammon.Server.Services.Implementations
         public void Unregister(string sessionId)
         {
             InvitationManager.Unregister(sessionId);
+        }
+
+        private static IInvitationCallback GetCallbackChannel()
+        {
+            return OperationContext.Current.GetCallbackChannel<IInvitationCallback>();
         }
 
         public void SendInvitation(string sessionId, string roomId, int friendAccountId)

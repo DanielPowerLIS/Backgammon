@@ -13,9 +13,9 @@ namespace Backgammon.Client.Controllers.Verification
 {
     internal class VerificationController
     {
-        private readonly AuthenticationClient _authenticationClient;
+        private readonly IVerificationAuthenticationClient _authenticationClient;
 
-        private readonly RegistrationClient _registrationClient;
+        private readonly IVerificationRegistrationClient _registrationClient;
 
         private readonly VerificationPurpose _verificationPurpose;
 
@@ -24,6 +24,12 @@ namespace Backgammon.Client.Controllers.Verification
         private static readonly string AllowedCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
         public VerificationController(VerificationPurpose verificationPurpose)
+            : this(verificationPurpose, new AuthenticationClient(), new RegistrationClient())
+        {
+        }
+
+        internal VerificationController(VerificationPurpose verificationPurpose,
+            IVerificationAuthenticationClient authenticationClient, IVerificationRegistrationClient registrationClient)
         {
             if (verificationPurpose != VerificationPurpose.SignIn &&
                 verificationPurpose != VerificationPurpose.PasswordChange &&
@@ -32,8 +38,8 @@ namespace Backgammon.Client.Controllers.Verification
                 throw new ArgumentOutOfRangeException(nameof(verificationPurpose));
             }
 
-            _authenticationClient = new AuthenticationClient();
-            _registrationClient = new RegistrationClient();
+            _authenticationClient = authenticationClient;
+            _registrationClient = registrationClient;
             _verificationPurpose = verificationPurpose;
         }
 

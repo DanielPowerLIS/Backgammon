@@ -5,7 +5,7 @@ using Backgammon.Client.AuthenticationReference;
 
 namespace Backgammon.Client.Communication
 {
-    internal class AuthenticationClient
+    internal class AuthenticationClient : IVerificationAuthenticationClient
     {
         private static readonly string EndpointConfigurationName =
             "NetTcpBinding_IAuthenticationService";

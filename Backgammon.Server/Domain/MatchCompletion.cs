@@ -15,6 +15,12 @@ namespace Backgammon.Server.Domain
             new Log4NetApplicationLogger(typeof(MatchCompletion));
         public static bool Complete(ActiveMatch activeMatch, int winnerPlayerId, MatchEndReason reason)
         {
+            return Complete(activeMatch, winnerPlayerId, reason, SaveWinner);
+        }
+
+        internal static bool Complete(ActiveMatch activeMatch, int winnerPlayerId, MatchEndReason reason,
+            Func<CompletedMatch, int> saveWinner)
+        {
             if (activeMatch == null)
             {
                 throw new ArgumentNullException(nameof(activeMatch));
@@ -50,7 +56,7 @@ namespace Backgammon.Server.Domain
             if (winnerPlayerId > 0)
             {
                 activeMatch.PendingCompletedMatch = CreateCompletedMatch(activeMatch, result);
-                TrySavePendingResult(activeMatch);
+                TrySavePendingResult(activeMatch, saveWinner);
             }
 
             completed = true;
@@ -106,6 +112,11 @@ namespace Backgammon.Server.Domain
 
         internal static void TrySavePendingResult(ActiveMatch activeMatch)
         {
+            TrySavePendingResult(activeMatch, SaveWinner);
+        }
+
+        internal static void TrySavePendingResult(ActiveMatch activeMatch, Func<CompletedMatch, int> saveWinner)
+        {
             CompletedMatch pendingResult = activeMatch.PendingCompletedMatch;
 
             if (pendingResult == null)
@@ -113,11 +124,9 @@ namespace Backgammon.Server.Domain
                 return;
             }
 
-            MatchRepository matchRepository = new MatchRepository();
-
             try
             {
-                int awardedPoints = matchRepository.SaveWinner(pendingResult);
+                int awardedPoints = saveWinner(pendingResult);
 
                 activeMatch.State.Result.PointsAwarded = awardedPoints;
                 activeMatch.State.Result.PointsCredited = true;
@@ -144,6 +153,11 @@ namespace Backgammon.Server.Domain
             }
 
             activeMatch.State.Result.IsSavePending = activeMatch.PendingCompletedMatch != null;
+        }
+
+        private static int SaveWinner(CompletedMatch pendingResult)
+        {
+            return new MatchRepository().SaveWinner(pendingResult);
         }
     }
 }

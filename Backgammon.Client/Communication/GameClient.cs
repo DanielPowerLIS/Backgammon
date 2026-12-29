@@ -7,7 +7,7 @@ using Backgammon.Client.GameReference;
 
 namespace Backgammon.Client.Communication
 {
-    internal class GameClient
+    internal class GameClient : IGameClient
     {
         private const string EndpointConfigurationName = "NetTcpBinding_IGameService";
 

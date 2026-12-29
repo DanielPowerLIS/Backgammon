@@ -1,4 +1,5 @@
 using System.ServiceModel;
+using System;
 using System.Threading.Tasks;
 
 using Backgammon.Client.AuthenticationReference;
@@ -10,11 +11,16 @@ namespace Backgammon.Client.Controllers.Invitations
 {
     internal class InvitationController
     {
-        private readonly InvitationClient _client;
+        private readonly IInvitationClient _client;
         private readonly string _sessionId;
         private bool _registered;
 
         public InvitationController()
+            : this(CreateClient)
+        {
+        }
+
+        internal InvitationController(Func<InstanceContext, IInvitationClient> createClient)
         {
             PlayerSession session = PlayerSessionContext.GetSession();
 
@@ -22,7 +28,12 @@ namespace Backgammon.Client.Controllers.Invitations
             Callback = new InvitationCallback();
 
             var context = new InstanceContext(Callback);
-            _client = new InvitationClient(context);
+            _client = createClient(context);
+        }
+
+        private static IInvitationClient CreateClient(InstanceContext context)
+        {
+            return new InvitationClient(context);
         }
 
         public InvitationCallback Callback { get; }

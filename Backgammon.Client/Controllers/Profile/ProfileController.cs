@@ -7,11 +7,16 @@ namespace Backgammon.Client.Controllers.Profile
 {
     internal class ProfileController
     {
-        private readonly ProfileClient _profileClient;
+        private readonly IProfileClient _profileClient;
 
         public ProfileController()
+            : this(new ProfileClient())
         {
-            _profileClient = new ProfileClient();
+        }
+
+        internal ProfileController(IProfileClient profileClient)
+        {
+            _profileClient = profileClient;
         }
 
         public async Task<PlayerProfile> GetPlayerProfileAsync(string sessionId)
