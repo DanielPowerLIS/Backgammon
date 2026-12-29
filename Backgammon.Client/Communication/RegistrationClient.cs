@@ -1,4 +1,5 @@
-﻿using System.ServiceModel;
+using System;
+using System.ServiceModel;
 using System.Threading.Tasks;
 
 using Backgammon.Client.RegistrationReference;
@@ -7,97 +8,42 @@ namespace Backgammon.Client.Communication
 {
     internal class RegistrationClient : IVerificationRegistrationClient
     {
-        private static readonly string EndpointConfigurationName =
-            "NetTcpBinding_IRegistrationService";
+        private const string EndpointConfigurationName = "NetTcpBinding_IRegistrationService";
+        private readonly Func<(IRegistrationService Service, ICommunicationObject Channel)> _connect;
 
-        public async Task<Verification> RegisterAccountAsync(Account accountInformation)
+        public RegistrationClient() : this(Connect)
         {
-            var serviceClient = new RegistrationServiceClient(EndpointConfigurationName);
-
-            ICommunicationObject communicationChannel = serviceClient;
-
-            try
-            {
-                Verification verification =
-                    await serviceClient.RegisterAccountAsync(accountInformation);
-
-                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
-
-                return verification;
-            }
-            finally
-            {
-                if (communicationChannel.State != CommunicationState.Closed)
-                {
-                    communicationChannel.Abort();
-                }
-            }
         }
 
-        public async Task ConfirmRegistrationAsync(string verificationId, string code)
+        internal RegistrationClient(Func<(IRegistrationService Service, ICommunicationObject Channel)> connect)
         {
-            var serviceClient = new RegistrationServiceClient(EndpointConfigurationName);
-
-            ICommunicationObject communicationChannel = serviceClient;
-
-            try
-            {
-                await serviceClient.ConfirmRegistrationAsync(verificationId, code);
-
-                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
-            }
-            finally
-            {
-                if (communicationChannel.State != CommunicationState.Closed)
-                {
-                    communicationChannel.Abort();
-                }
-            }
+            _connect = connect;
         }
 
-        public async Task<Verification> ResendRegistrationVerificationAsync(string verificationId)
+        public Task<Verification> RegisterAccountAsync(Account accountInformation)
         {
-            var serviceClient = new RegistrationServiceClient(EndpointConfigurationName);
-
-            ICommunicationObject communicationChannel = serviceClient;
-
-            try
-            {
-                Verification verification =
-                    await serviceClient.ResendRegistrationVerificationAsync(verificationId);
-
-                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
-
-                return verification;
-            }
-            finally
-            {
-                if (communicationChannel.State != CommunicationState.Closed)
-                {
-                    communicationChannel.Abort();
-                }
-            }
+            return ServiceChannelCloser.InvokeAsync(_connect, service => service.RegisterAccountAsync(accountInformation));
         }
 
-        public async Task CancelRegistrationVerificationAsync(string verificationId)
+        public Task ConfirmRegistrationAsync(string verificationId, string code)
         {
-            var serviceClient = new RegistrationServiceClient(EndpointConfigurationName);
+            return ServiceChannelCloser.InvokeAsync(_connect, service => service.ConfirmRegistrationAsync(verificationId, code));
+        }
 
-            ICommunicationObject communicationChannel = serviceClient;
+        public Task<Verification> ResendRegistrationVerificationAsync(string verificationId)
+        {
+            return ServiceChannelCloser.InvokeAsync(_connect, service => service.ResendRegistrationVerificationAsync(verificationId));
+        }
 
-            try
-            {
-                await serviceClient.CancelRegistrationVerificationAsync(verificationId);
+        public Task CancelRegistrationVerificationAsync(string verificationId)
+        {
+            return ServiceChannelCloser.InvokeAsync(_connect, service => service.CancelRegistrationVerificationAsync(verificationId));
+        }
 
-                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
-            }
-            finally
-            {
-                if (communicationChannel.State != CommunicationState.Closed)
-                {
-                    communicationChannel.Abort();
-                }
-            }
+        private static (IRegistrationService Service, ICommunicationObject Channel) Connect()
+        {
+            var client = new RegistrationServiceClient(EndpointConfigurationName);
+            return (client, client);
         }
     }
 }

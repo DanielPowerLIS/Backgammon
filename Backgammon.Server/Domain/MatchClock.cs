@@ -12,10 +12,11 @@ namespace Backgammon.Server.Domain
         private static readonly TimeSpan GraceDuration = TimeSpan.FromSeconds(TurnGraceSeconds);
 
         private readonly MatchClockState _clockState;
-        private readonly Stopwatch _turnClock;
+        private readonly Func<TimeSpan> _readTime;
 
         private bool _isHostTurn;
         private TimeSpan _turnRemainingTime;
+        private TimeSpan _turnStartedAt;
 
         public TimeSpan RemainingTurnTime
         {
@@ -25,7 +26,7 @@ namespace Backgammon.Server.Domain
 
                 if (_clockState.IsRunning)
                 {
-                    remainingTime = GetNonNegativeTime(GraceDuration + _turnRemainingTime - _turnClock.Elapsed);
+                    remainingTime = GetNonNegativeTime(GraceDuration + _turnRemainingTime - GetElapsedTime());
                 }
 
                 return remainingTime;
@@ -43,6 +44,11 @@ namespace Backgammon.Server.Domain
         }
 
         public MatchClock(MatchClockState clockState)
+            : this(clockState, ReadMonotonicTime)
+        {
+        }
+
+        internal MatchClock(MatchClockState clockState, Func<TimeSpan> readTime)
         {
             if (clockState == null)
             {
@@ -50,7 +56,7 @@ namespace Backgammon.Server.Domain
             }
 
             _clockState = clockState;
-            _turnClock = new Stopwatch();
+            _readTime = readTime;
             _isHostTurn = false;
             _turnRemainingTime = TimeSpan.Zero;
         }
@@ -72,7 +78,7 @@ namespace Backgammon.Server.Domain
             _isHostTurn = isHostTurn;
             _turnRemainingTime = remainingTime;
 
-            _turnClock.Restart();
+            _turnStartedAt = _readTime();
             _clockState.IsRunning = true;
 
             UpdateState();
@@ -80,10 +86,25 @@ namespace Backgammon.Server.Domain
 
         public void UpdateState()
         {
+            UpdateState(_clockState.IsRunning ? GetElapsedTime() : TimeSpan.Zero);
+        }
+
+        public bool Stop()
+        {
+            TimeSpan elapsed = _clockState.IsRunning ? GetElapsedTime() : TimeSpan.Zero;
+            UpdateState(elapsed);
+            bool hasExpired = _clockState.IsRunning && elapsed >= GraceDuration + _turnRemainingTime;
+
+            _clockState.IsRunning = false;
+            _clockState.GraceRemainingTime = TimeSpan.Zero;
+
+            return hasExpired;
+        }
+
+        private void UpdateState(TimeSpan elapsedTime)
+        {
             if (_clockState.IsRunning)
             {
-                TimeSpan elapsedTime = _turnClock.Elapsed;
-
                 _clockState.GraceRemainingTime = GetNonNegativeTime(GraceDuration - elapsedTime);
 
                 TimeSpan consumedTime = GetNonNegativeTime(elapsedTime - GraceDuration);
@@ -103,18 +124,15 @@ namespace Backgammon.Server.Domain
             _clockState.ServerTimeUtc = DateTime.UtcNow;
         }
 
-        public bool Stop()
+        private TimeSpan GetElapsedTime()
         {
-            _turnClock.Stop();
+            return _readTime() - _turnStartedAt;
+        }
 
-            UpdateState();
-
-            bool hasExpired = HasExpired;
-
-            _clockState.IsRunning = false;
-            _clockState.GraceRemainingTime = TimeSpan.Zero;
-
-            return hasExpired;
+        private static TimeSpan ReadMonotonicTime()
+        {
+            double ticks = Stopwatch.GetTimestamp() * ((double)TimeSpan.TicksPerSecond / Stopwatch.Frequency);
+            return TimeSpan.FromTicks((long)ticks);
         }
 
         private TimeSpan GetPlayerRemainingTime(bool isHostTurn)

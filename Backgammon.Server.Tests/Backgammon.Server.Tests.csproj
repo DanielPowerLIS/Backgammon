@@ -122,6 +122,7 @@
     <Compile Include="Domain\MatchBearingOffTests.cs" />
     <Compile Include="Domain\MatchBoardFactoryTests.cs" />
     <Compile Include="Domain\MatchClockTests.cs" />
+    <Compile Include="Domain\MatchClockFlowTests.cs" />
     <Compile Include="Domain\MatchCompletionTests.cs" />
     <Compile Include="Domain\MatchResultPersistenceTests.cs" />
     <Compile Include="Domain\MatchMovementTests.cs" />
@@ -130,6 +131,15 @@
     <Compile Include="Domain\MatchTurnHistoryTests.cs" />
     <Compile Include="Domain\MatchTurnTests.cs" />
     <Compile Include="Services\AccountRepositoryStub.cs" />
+    <Compile Include="Persistence\AccountRepositoryTests.cs" />
+    <Compile Include="Persistence\FriendRepositoryTests.cs" />
+    <Compile Include="Persistence\FriendRepositoryTestData.cs" />
+    <Compile Include="Persistence\FriendRequestInboxRepositoryTests.cs" />
+    <Compile Include="Persistence\InMemoryDataContext.cs" />
+    <Compile Include="Persistence\InMemorySet.cs" />
+    <Compile Include="Persistence\MatchRepositoryTests.cs" />
+    <Compile Include="Persistence\ProfileRepositoryTests.cs" />
+    <Compile Include="Persistence\SendFriendRequestRepositoryTests.cs" />
     <Compile Include="Services\FriendRepositoryStub.cs" />
     <Compile Include="Services\ProfileRepositoryStub.cs" />
     <Compile Include="Services\Implementations\AuthenticationServiceTests.cs" />
@@ -157,6 +167,8 @@
     <Compile Include="Services\Manager\MatchManagerTests.cs" />
     <Compile Include="Services\Manager\MatchPreparationManagerTests.cs" />
     <Compile Include="Services\Manager\MatchTurnManagerTests.cs" />
+    <Compile Include="Services\Manager\MatchTimeoutFlowTests.cs" />
+    <Compile Include="Services\Manager\OpeningRollFlowTests.cs" />
     <Compile Include="Services\LobbyTestBase.cs" />
     <Compile Include="Services\LobbyTestRoom.cs" />
     <Compile Include="Services\LobbyCloseRecorder.cs" />

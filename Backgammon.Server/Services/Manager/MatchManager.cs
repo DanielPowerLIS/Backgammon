@@ -40,6 +40,11 @@ namespace Backgammon.Server.Services.Manager
 
         public static MatchSession CreateMatch(int playerId, string roomId)
         {
+            return CreateMatch(playerId, roomId, session => new ActiveMatch(session));
+        }
+
+        internal static MatchSession CreateMatch(int playerId, string roomId, Func<MatchSession, ActiveMatch> createMatch)
+        {
             LobbySession lobbySession = LobbyManager.FindSavedLobbySession(roomId);
             MatchSession matchCopy;
 
@@ -58,7 +63,7 @@ namespace Backgammon.Server.Services.Manager
                 {
                     ActiveMatch activeMatch = FindSavedActiveMatch(roomId);
 
-                    matchSession = PrepareMatchSession(activeMatch, lobby);
+                    matchSession = PrepareMatchSession(activeMatch, lobby, createMatch);
                 }
                 catch (KeyNotFoundException)
                 {
@@ -66,7 +71,7 @@ namespace Backgammon.Server.Services.Manager
                         "No reusable match was available; a new match will be created.");
 
                     matchSession = BuildMatchSession(lobby);
-                    SaveMatch(matchSession);
+                    SaveMatch(matchSession, createMatch);
                 }
                 ValidateMatchPlayers(matchSession, lobby);
                 matchCopy = CopyMatch(matchSession);
@@ -456,6 +461,11 @@ namespace Backgammon.Server.Services.Manager
 
         public static MatchPreparation RollOpeningDie(MatchPlayer player, int roundNumber)
         {
+            return RollOpeningDie(player, roundNumber, Die.Roll);
+        }
+
+        internal static MatchPreparation RollOpeningDie(MatchPlayer player, int roundNumber, Func<int> rollDie)
+        {
             if (player == null)
             {
                 throw new ArgumentNullException(nameof(player));
@@ -480,7 +490,7 @@ namespace Backgammon.Server.Services.Manager
                     StartPreparationTimer(activeMatch);
                 }
 
-                RollPlayerDie(activeMatch.Session, openingRoll, player.PlayerId);
+                RollPlayerDie(activeMatch.Session, openingRoll, player.PlayerId, rollDie);
 
                 preparation.OpeningRoll = openingRoll;
 
@@ -889,7 +899,7 @@ namespace Backgammon.Server.Services.Manager
             return activeMatch.Session;
         }
 
-        private static void SaveMatch(MatchSession matchSession)
+        private static void SaveMatch(MatchSession matchSession, Func<MatchSession, ActiveMatch> createMatch)
         {
             if (matchSession == null)
             {
@@ -901,7 +911,7 @@ namespace Backgammon.Server.Services.Manager
                 throw new ArgumentException(MatchIdentifiersRequired, nameof(matchSession));
             }
 
-            var activeMatch = new ActiveMatch(matchSession);
+            ActiveMatch activeMatch = createMatch(matchSession);
 
             bool matchAdded = ActiveMatches.TryAdd(matchSession.RoomId, activeMatch);
 
@@ -1004,7 +1014,7 @@ namespace Backgammon.Server.Services.Manager
         }
 
         private static void RollPlayerDie(MatchSession matchSession, MatchOpeningRollState openingRollState,
-            int playerId)
+            int playerId, Func<int> rollDie)
         {
             if (matchSession.HostPlayerId == playerId)
             {
@@ -1013,7 +1023,7 @@ namespace Backgammon.Server.Services.Manager
                     throw new ArgumentException(OpeningDieAlreadyRolled);
                 }
 
-                openingRollState.HostDieValue = Die.Roll();
+                openingRollState.HostDieValue = rollDie();
                 return;
             }
 
@@ -1022,7 +1032,7 @@ namespace Backgammon.Server.Services.Manager
                 throw new ArgumentException(OpeningDieAlreadyRolled);
             }
 
-            openingRollState.GuestDieValue = Die.Roll();
+            openingRollState.GuestDieValue = rollDie();
         }
 
         private static void CompleteOpeningRoll(ActiveMatch activeMatch)
@@ -1169,7 +1179,8 @@ namespace Backgammon.Server.Services.Manager
             activeMatch.Clock.StartTurn(isHostTurn);
         }
 
-        private static MatchSession PrepareMatchSession(ActiveMatch activeMatch, Lobby lobby)
+        private static MatchSession PrepareMatchSession(
+            ActiveMatch activeMatch, Lobby lobby, Func<MatchSession, ActiveMatch> createMatch)
         {
             MatchSession matchSession;
             bool matchReplaced = false;
@@ -1182,7 +1193,7 @@ namespace Backgammon.Server.Services.Manager
                 {
                     matchSession = BuildMatchSession(lobby);
 
-                    var nextMatch = new ActiveMatch(matchSession);
+                    ActiveMatch nextMatch = createMatch(matchSession);
 
                     matchReplaced = ActiveMatches.TryUpdate(lobby.RoomId, nextMatch, activeMatch);
 

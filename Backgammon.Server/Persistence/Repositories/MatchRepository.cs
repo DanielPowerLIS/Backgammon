@@ -13,6 +13,17 @@ namespace Backgammon.Server.Persistence.Repositories
     internal class MatchRepository : IMatchRepository
     {
         private const int VictoryBonus = 100;
+        private readonly Func<IBackgammonDataContext> _openContext;
+
+        public MatchRepository()
+            : this(() => new BackgammonEntities())
+        {
+        }
+
+        internal MatchRepository(Func<IBackgammonDataContext> openContext)
+        {
+            _openContext = openContext;
+        }
 
         public int SaveWinner(CompletedMatch completedMatch)
         {
@@ -28,8 +39,8 @@ namespace Backgammon.Server.Persistence.Repositories
 
             int earnedPoints = checked(completedMatch.SharedPot + VictoryBonus);
 
-            using (var databaseContext = new BackgammonEntities())
-            using (var transaction = databaseContext.Database.BeginTransaction())
+            using (IBackgammonDataContext databaseContext = _openContext())
+            using (var transaction = databaseContext.BeginTransaction())
             {
                 Match existingMatch = databaseContext.Matches
                     .AsNoTracking()
@@ -57,7 +68,7 @@ namespace Backgammon.Server.Persistence.Repositories
             }
         }
 
-        private static PersistenceAccount FindWinnerAccount(BackgammonEntities databaseContext, int winnerProfileId)
+        private static PersistenceAccount FindWinnerAccount(IBackgammonDataContext databaseContext, int winnerProfileId)
         {
             PersistenceAccount winnerAccount = databaseContext.Accounts.Include(account => account.Profile)
                 .FirstOrDefault(account => account.IdProfileFK == winnerProfileId);

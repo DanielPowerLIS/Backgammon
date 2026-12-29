@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
@@ -10,9 +11,21 @@ namespace Backgammon.Server.Persistence.Repositories
 {
     internal class ProfileRepository : IProfileRepository
     {
+        private readonly Func<IBackgammonDataContext> _openContext;
+
+        public ProfileRepository()
+            : this(() => new BackgammonEntities())
+        {
+        }
+
+        internal ProfileRepository(Func<IBackgammonDataContext> openContext)
+        {
+            _openContext = openContext;
+        }
+
         public async Task<List<Profile>> GetAllProfilesAsync()
         {
-            using (var databaseContext = new BackgammonEntities())
+            using (IBackgammonDataContext databaseContext = _openContext())
             {
                 List<Profile> allProfiles = await databaseContext.Profiles.AsNoTracking().ToListAsync()
                     .ConfigureAwait(false);
@@ -23,7 +36,7 @@ namespace Backgammon.Server.Persistence.Repositories
 
         public async Task<Profile> GetFullProfileAsync(int profileId)
         {
-            using (var databaseContext = new BackgammonEntities())
+            using (IBackgammonDataContext databaseContext = _openContext())
             {
                 Profile targetProfile = await databaseContext.Profiles
                     .Include(profile => profile.Avatar)
@@ -38,7 +51,7 @@ namespace Backgammon.Server.Persistence.Repositories
 
         public async Task<List<Avatar>> GetAvatarsAsync()
         {
-            using (var databaseContext = new BackgammonEntities())
+            using (IBackgammonDataContext databaseContext = _openContext())
             {
                 List<Avatar> availableAvatars = await databaseContext.Avatars
                     .AsNoTracking()
@@ -51,7 +64,7 @@ namespace Backgammon.Server.Persistence.Repositories
 
         public async Task ChangeAvatarAsync(int profileId, int idAvatar)
         {
-            using (var databaseContext = new BackgammonEntities())
+            using (IBackgammonDataContext databaseContext = _openContext())
             {
                 Profile targetProfile = await databaseContext.Profiles
                     .FirstOrDefaultAsync(profile => profile.IdProfilePK == profileId).ConfigureAwait(false);
@@ -66,7 +79,7 @@ namespace Backgammon.Server.Persistence.Repositories
 
         public async Task UpdateDescriptionAsync(int profileId, string description)
         {
-            using (var databaseContext = new BackgammonEntities())
+            using (IBackgammonDataContext databaseContext = _openContext())
             {
                 Profile targetProfile = await databaseContext.Profiles
                     .FirstOrDefaultAsync(profile => profile.IdProfilePK == profileId)
@@ -84,7 +97,7 @@ namespace Backgammon.Server.Persistence.Repositories
         {
             byte[] avatarBytes;
 
-            using (var databaseContext = new BackgammonEntities())
+            using (IBackgammonDataContext databaseContext = _openContext())
             {
                 avatarBytes = databaseContext.Profiles
                     .AsNoTracking()

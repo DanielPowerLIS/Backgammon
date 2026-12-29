@@ -17,12 +17,25 @@ namespace Backgammon.Server.Persistence.Repositories
         private static readonly int MaximumCodeAttempts = 10;
 
         private static readonly int CodeLength = 8;
+        private readonly Func<IBackgammonDataContext> _openContext;
+        private readonly Func<int, string> _generateCode;
+
+        public AccountRepository()
+            : this(() => new BackgammonEntities(), new CodeGenerator().Generate)
+        {
+        }
+
+        internal AccountRepository(Func<IBackgammonDataContext> openContext, Func<int, string> generateCode)
+        {
+            _openContext = openContext;
+            _generateCode = generateCode;
+        }
 
         public async Task<List<Account>> GetAccountsByIdentifierAsync(string accountIdentifier)
         {
             bool isEmailIdentifier = accountIdentifier.Contains("@");
 
-            using (var databaseContext = new BackgammonEntities())
+            using (IBackgammonDataContext databaseContext = _openContext())
             {
                 IQueryable<Account> accountsQuery = databaseContext.Accounts.AsNoTracking()
                     .Include(playerAccount => playerAccount.Profile);
@@ -47,7 +60,7 @@ namespace Backgammon.Server.Persistence.Repositories
         }
         public async Task<bool> IsEmailRegisteredAsync(string emailAddress)
         {
-            using (var databaseContext = new BackgammonEntities())
+            using (IBackgammonDataContext databaseContext = _openContext())
             {
                 bool emailRegistered = await databaseContext.Accounts
                     .AnyAsync(playerAccount => playerAccount.Email == emailAddress)
@@ -59,7 +72,7 @@ namespace Backgammon.Server.Persistence.Repositories
 
         public async Task<bool> IsUsernameRegisteredAsync(string playerUsername)
         {
-            using (var databaseContext = new BackgammonEntities())
+            using (IBackgammonDataContext databaseContext = _openContext())
             {
                 bool usernameRegistered = await databaseContext.Profiles
                     .AnyAsync(playerProfile => playerProfile.Username == playerUsername)
@@ -71,7 +84,7 @@ namespace Backgammon.Server.Persistence.Repositories
 
         public async Task CreateAccountAsync(Account playerAccount)
         {
-            using (var databaseContext = new BackgammonEntities())
+            using (IBackgammonDataContext databaseContext = _openContext())
             {
                 playerAccount.AccountCode = await GenerateAvailableCodeAsync(databaseContext).ConfigureAwait(false);
 
@@ -84,7 +97,7 @@ namespace Backgammon.Server.Persistence.Repositories
 
         public async Task<Account> GetAccountByIdAsync(int accountId)
         {
-            using (var databaseContext = new BackgammonEntities())
+            using (IBackgammonDataContext databaseContext = _openContext())
             {
                 Account account = await databaseContext.Accounts.AsNoTracking()
                     .Include(playerAccount => playerAccount.Profile)
@@ -102,7 +115,7 @@ namespace Backgammon.Server.Persistence.Repositories
 
         public async Task<Account> GetAccountByProfileIdAsync(int profileId)
         {
-            using (var databaseContext = new BackgammonEntities())
+            using (IBackgammonDataContext databaseContext = _openContext())
             {
                 Account playerAccount = await databaseContext.Accounts.AsNoTracking()
                     .Include(storedAccount => storedAccount.Profile)
@@ -123,8 +136,8 @@ namespace Backgammon.Server.Persistence.Repositories
         {
             ValidatePasswordHashes(expectedPasswordHash, newPasswordHash);
 
-            using (var databaseContext = new BackgammonEntities())
-            using (var transaction = databaseContext.Database.BeginTransaction(IsolationLevel.Serializable))
+            using (IBackgammonDataContext databaseContext = _openContext())
+            using (var transaction = databaseContext.BeginTransaction(IsolationLevel.Serializable))
             {
                 Account playerAccount = await FindAccountForPasswordUpdateAsync(databaseContext, accountId)
                     .ConfigureAwait(false);
@@ -145,13 +158,11 @@ namespace Backgammon.Server.Persistence.Repositories
         }
 
         private async Task<string> GenerateAvailableCodeAsync(
-            BackgammonEntities databaseContext)
+            IBackgammonDataContext databaseContext)
         {
-            var codeGenerator = new CodeGenerator();
-
             for (int codeAttempt = 0; codeAttempt < MaximumCodeAttempts; codeAttempt++)
             {
-                string accountCode = codeGenerator.Generate(CodeLength);
+                string accountCode = _generateCode(CodeLength);
 
                 bool codeRegistered = await databaseContext.Accounts
                     .AnyAsync(playerAccount => playerAccount.AccountCode == accountCode)
@@ -182,7 +193,7 @@ namespace Backgammon.Server.Persistence.Repositories
         }
 
         private async Task<Account> FindAccountForPasswordUpdateAsync(
-            BackgammonEntities databaseContext, int accountId)
+            IBackgammonDataContext databaseContext, int accountId)
         {
             Account playerAccount = await databaseContext.Accounts
                 .SingleOrDefaultAsync(storedAccount => storedAccount.IdAccountPK == accountId)

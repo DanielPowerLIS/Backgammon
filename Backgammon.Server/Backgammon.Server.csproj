@@ -158,6 +158,9 @@
     <Compile Include="Persistence\Data\Profile.cs">
       <DependentUpon>Backgammon_Model.tt</DependentUpon>
     </Compile>
+    <Compile Include="Persistence\Data\BackgammonEntities.RepositoryContext.cs" />
+    <Compile Include="Persistence\Data\IBackgammonDataContext.cs" />
+    <Compile Include="Persistence\Data\IRepositoryTransaction.cs" />
     <Compile Include="Persistence\Repositories\AccountRepository.cs" />
     <Compile Include="Persistence\Repositories\FriendRepository.cs" />
     <Compile Include="Persistence\Repositories\InterfacesRepositories\IAccountRepository.cs" />

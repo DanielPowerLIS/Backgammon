@@ -1,3 +1,4 @@
+using System;
 using System.ServiceModel;
 using System.Threading.Tasks;
 
@@ -7,110 +8,47 @@ namespace Backgammon.Client.Communication
 {
     internal class ProfileClient : IProfileClient
     {
-        private static readonly string EndpointConfigurationName =
-            "NetTcpBinding_IProfileService";
+        private const string EndpointConfigurationName = "NetTcpBinding_IProfileService";
+        private readonly Func<(IProfileService Service, ICommunicationObject Channel)> _connect;
 
-        public async Task<PlayerProfile> GetPlayerProfileAsync(string sessionId)
+        public ProfileClient() : this(Connect)
         {
-            var serviceClient = new ProfileServiceClient(EndpointConfigurationName);
-            ICommunicationObject communicationChannel = serviceClient;
-
-            try
-            {
-                PlayerProfile playerProfile = await serviceClient.GetPlayerProfileAsync(sessionId);
-                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
-
-                return playerProfile;
-            }
-            finally
-            {
-                if (communicationChannel.State != CommunicationState.Closed)
-                {
-                    communicationChannel.Abort();
-                }
-            }
         }
 
-        public async Task<PlayerProfile> GetFriendProfileAsync(string sessionId, int friendAccountId)
+        internal ProfileClient(Func<(IProfileService Service, ICommunicationObject Channel)> connect)
         {
-            var serviceClient = new ProfileServiceClient(EndpointConfigurationName);
-            ICommunicationObject communicationChannel = serviceClient;
-
-            try
-            {
-                PlayerProfile playerProfile =
-                    await serviceClient.GetFriendProfileAsync(sessionId, friendAccountId);
-                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
-
-                return playerProfile;
-            }
-            finally
-            {
-                if (communicationChannel.State != CommunicationState.Closed)
-                {
-                    communicationChannel.Abort();
-                }
-            }
+            _connect = connect;
         }
 
-        public async Task<Avatar[]> GetAvailableAvatarsAsync(string sessionId)
+        public Task<PlayerProfile> GetPlayerProfileAsync(string sessionId)
         {
-            var serviceClient = new ProfileServiceClient(EndpointConfigurationName);
-            ICommunicationObject communicationChannel = serviceClient;
-
-            try
-            {
-                var avatars = await serviceClient.GetAvailableAvatarsAsync(sessionId);
-                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
-
-                return avatars;
-            }
-            finally
-            {
-                if (communicationChannel.State != CommunicationState.Closed)
-                {
-                    communicationChannel.Abort();
-                }
-            }
+            return ServiceChannelCloser.InvokeAsync(_connect, service => service.GetPlayerProfileAsync(sessionId));
         }
 
-        public async Task ChangeAvatarAsync(string sessionId, int idAvatar)
+        public Task<PlayerProfile> GetFriendProfileAsync(string sessionId, int friendAccountId)
         {
-            var serviceClient = new ProfileServiceClient(EndpointConfigurationName);
-            ICommunicationObject communicationChannel = serviceClient;
-
-            try
-            {
-                await serviceClient.ChangeAvatarAsync(sessionId, idAvatar);
-                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
-            }
-            finally
-            {
-                if (communicationChannel.State != CommunicationState.Closed)
-                {
-                    communicationChannel.Abort();
-                }
-            }
+            return ServiceChannelCloser.InvokeAsync(_connect, service => service.GetFriendProfileAsync(sessionId, friendAccountId));
         }
 
-        public async Task UpdateDescriptionAsync(string sessionId, string description)
+        public Task<Avatar[]> GetAvailableAvatarsAsync(string sessionId)
         {
-            var serviceClient = new ProfileServiceClient(EndpointConfigurationName);
-            ICommunicationObject communicationChannel = serviceClient;
-
-            try
-            {
-                await serviceClient.UpdateDescriptionAsync(sessionId, description);
-                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
-            }
-            finally
-            {
-                if (communicationChannel.State != CommunicationState.Closed)
-                {
-                    communicationChannel.Abort();
-                }
-            }
+            return ServiceChannelCloser.InvokeAsync(_connect, service => service.GetAvailableAvatarsAsync(sessionId));
         }
 
+        public Task ChangeAvatarAsync(string sessionId, int idAvatar)
+        {
+            return ServiceChannelCloser.InvokeAsync(_connect, service => service.ChangeAvatarAsync(sessionId, idAvatar));
+        }
+
+        public Task UpdateDescriptionAsync(string sessionId, string description)
+        {
+            return ServiceChannelCloser.InvokeAsync(_connect, service => service.UpdateDescriptionAsync(sessionId, description));
+        }
+
+        private static (IProfileService Service, ICommunicationObject Channel) Connect()
+        {
+            var client = new ProfileServiceClient(EndpointConfigurationName);
+            return (client, client);
+        }
     }
 }
