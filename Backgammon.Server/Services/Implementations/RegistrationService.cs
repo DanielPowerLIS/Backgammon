@@ -60,12 +60,12 @@ namespace Backgammon.Server.Services.Implementations
         }
 
         internal RegistrationService(IAccountRepository accountRepository,
-            Action<string, string> sendVerificationCode = null)
+            Action<string, string> sendVerificationCode = null, VerificationManager verificationManager = null)
         {
             _accountRepository = accountRepository;
             _passwordHashService = new PasswordHashService();
             _codeGenerator = new CodeGenerator();
-            _verificationManager = new VerificationManager();
+            _verificationManager = verificationManager ?? new VerificationManager();
             _sendVerificationCode = sendVerificationCode ?? SendVerificationCode;
         }
 

@@ -15,7 +15,8 @@ namespace Backgammon.Client.Controllers.Game
 {
     internal class GameController
     {
-        private GameClient _gameClient;
+        private IGameClient _gameClient;
+        private readonly Func<InstanceContext, IGameClient> _createClient;
         private readonly SemaphoreSlim _channelGate = new SemaphoreSlim(1, 1);
         private readonly GameCallback _gameCallback;
 
@@ -32,7 +33,7 @@ namespace Backgammon.Client.Controllers.Game
         }
 
         internal GameController(MatchServiceSession matchSession, GameCallback callback,
-            Func<InstanceContext, GameClient> createClient)
+            Func<InstanceContext, IGameClient> createClient)
         {
             if (matchSession == null)
             {
@@ -51,11 +52,12 @@ namespace Backgammon.Client.Controllers.Game
             _currentPreparation = null;
 
             _gameCallback = callback;
+            _createClient = createClient;
             _gameCallback.MatchStateUpdated += ApplyMatchState;
             _gameCallback.MatchPreparationUpdated += ApplyMatchPreparation;
 
             var callbackContext = new InstanceContext(_gameCallback);
-            _gameClient = createClient(callbackContext);
+            _gameClient = _createClient(callbackContext);
         }
 
         private static GameClient CreateGameClient(InstanceContext callbackContext)
@@ -340,7 +342,7 @@ namespace Backgammon.Client.Controllers.Game
                     }
                 }
 
-                var replacementClient = new GameClient(new InstanceContext(_gameCallback));
+                IGameClient replacementClient = _createClient(new InstanceContext(_gameCallback));
                 bool clientReplaced = false;
 
                 try
@@ -361,7 +363,7 @@ namespace Backgammon.Client.Controllers.Game
                         }
                     }
 
-                    GameClient previousClient = _gameClient;
+                    IGameClient previousClient = _gameClient;
                     _gameClient = replacementClient;
                     clientReplaced = true;
 

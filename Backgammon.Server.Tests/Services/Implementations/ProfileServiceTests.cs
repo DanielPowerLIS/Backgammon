@@ -1,11 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Data.Entity.Infrastructure;
-using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-using Backgammon.Server.Persistence.Repositories.InterfacesRepositories;
 using Backgammon.Server.Services.Data.Accounts;
 using Backgammon.Server.Services.Implementations;
 using Backgammon.Server.Services.Manager;
@@ -117,46 +115,6 @@ namespace Backgammon.Server.Tests.Services.Implementations
         private static string ReadFault(Action operation)
         {
             return ServiceFaultCode.Read<PlayerProfileFault>(operation, fault => fault.ErrorCode);
-        }
-
-        private sealed class ProfileRepositoryStub : IProfileRepository
-        {
-            public Func<int, ProfileRecord> ReadProfile { get; set; }
-            public Func<List<AvatarRecord>> ReadAvatars { get; set; }
-            public Action<int, int> SetAvatar { get; set; }
-            public Action<int, string> SetDescription { get; set; }
-
-            public Task<List<ProfileRecord>> GetAllProfilesAsync()
-            {
-                throw new NotSupportedException();
-            }
-
-            public Task<ProfileRecord> GetFullProfileAsync(int profileId)
-            {
-                return Task.FromResult(ReadProfile(profileId));
-            }
-
-            public Task<List<AvatarRecord>> GetAvatarsAsync()
-            {
-                return Task.FromResult(ReadAvatars());
-            }
-
-            public Task ChangeAvatarAsync(int profileId, int avatarId)
-            {
-                SetAvatar(profileId, avatarId);
-                return Task.CompletedTask;
-            }
-
-            public Task UpdateDescriptionAsync(int profileId, string description)
-            {
-                SetDescription(profileId, description);
-                return Task.CompletedTask;
-            }
-
-            public byte[] GetAvatarBytes(int profileId)
-            {
-                throw new NotSupportedException();
-            }
         }
 
         [TestMethod]

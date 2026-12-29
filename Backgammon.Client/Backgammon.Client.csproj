@@ -72,16 +72,22 @@
     <Compile Include="Communication\ChatClient.cs" />
     <Compile Include="Communication\IChatClient.cs" />
     <Compile Include="Communication\FriendClient.cs" />
+    <Compile Include="Communication\IFriendClient.cs" />
     <Compile Include="Communication\GameClient.cs" />
+    <Compile Include="Communication\IGameClient.cs" />
     <Compile Include="Communication\GuestAccessClient.cs" />
     <Compile Include="Communication\InvitationClient.cs" />
+    <Compile Include="Communication\IInvitationClient.cs" />
     <Compile Include="Communication\LeaderboardClient.cs" />
     <Compile Include="Communication\LobbyClient.cs" />
     <Compile Include="Communication\MatchClient.cs" />
     <Compile Include="Communication\PreinitiationClient.cs" />
     <Compile Include="Communication\LogOutClient.cs" />
     <Compile Include="Communication\ProfileClient.cs" />
+    <Compile Include="Communication\IProfileClient.cs" />
     <Compile Include="Communication\RegistrationClient.cs" />
+    <Compile Include="Communication\IVerificationAuthenticationClient.cs" />
+    <Compile Include="Communication\IVerificationRegistrationClient.cs" />
     <Compile Include="Communication\ServiceChannelCloser.cs" />
     <Compile Include="Connected Services\AuthenticationReference\Reference.cs">
       <AutoGen>True</AutoGen>

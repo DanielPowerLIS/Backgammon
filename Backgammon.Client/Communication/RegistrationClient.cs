@@ -5,7 +5,7 @@ using Backgammon.Client.RegistrationReference;
 
 namespace Backgammon.Client.Communication
 {
-    internal class RegistrationClient
+    internal class RegistrationClient : IVerificationRegistrationClient
     {
         private static readonly string EndpointConfigurationName =
             "NetTcpBinding_IRegistrationService";
