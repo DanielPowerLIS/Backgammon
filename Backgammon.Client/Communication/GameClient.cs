@@ -1,5 +1,6 @@
 ﻿using System;
 using System.ServiceModel;
+using System.ServiceModel.Channels;
 using System.Threading.Tasks;
 
 using Backgammon.Client.GameReference;
@@ -20,6 +21,11 @@ namespace Backgammon.Client.Communication
             }
 
             _serviceClient = new GameServiceClient(callbackContext, EndpointConfigurationName);
+        }
+
+        internal GameClient(InstanceContext callbackContext, Binding binding, EndpointAddress endpoint)
+        {
+            _serviceClient = new GameServiceClient(callbackContext, binding, endpoint);
         }
 
         public async Task<MatchState> GetMatchStateAsync(string sessionId, string roomId, string matchId)

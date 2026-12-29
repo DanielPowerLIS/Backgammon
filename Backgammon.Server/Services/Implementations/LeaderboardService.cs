@@ -4,10 +4,10 @@ using System.Data.Entity.Core;
 using System.Data.SqlClient;
 using System.Linq;
 using System.ServiceModel;
+using System.Threading.Tasks;
 
 using Backgammon.Server.Persistence.Data;
 using Backgammon.Server.Persistence.Repositories;
-using Backgammon.Server.Persistence.Repositories.InterfacesRepositories;
 using Backgammon.Server.Services.Contracts;
 using Backgammon.Server.Services.Data.Accounts;
 using Backgammon.Server.SupportServices;
@@ -17,14 +17,19 @@ namespace Backgammon.Server.Services.Implementations
 {
     public class LeaderboardService : ILeaderboardService
     {
-        private readonly IProfileRepository _profileRepository;
+        private readonly Func<Task<List<Profile>>> _getAllProfiles;
 
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(LeaderboardService));
 
         public LeaderboardService()
+            : this(new ProfileRepository().GetAllProfilesAsync)
         {
-            _profileRepository = new ProfileRepository();
+        }
+
+        internal LeaderboardService(Func<Task<List<Profile>>> getAllProfiles)
+        {
+            _getAllProfiles = getAllProfiles;
         }
 
         public PlayerStanding[] GetLeaderboard()
@@ -43,7 +48,7 @@ namespace Backgammon.Server.Services.Implementations
         {
             try
             {
-                return _profileRepository.GetAllProfilesAsync().GetAwaiter().GetResult();
+                return _getAllProfiles().GetAwaiter().GetResult();
             }
             catch (EntityException entityException)
             {

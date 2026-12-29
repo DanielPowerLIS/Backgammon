@@ -27,6 +27,12 @@ namespace Backgammon.Client.Controllers.Game
         private bool _isClosed;
 
         public GameController(MatchServiceSession matchSession)
+            : this(matchSession, new GameCallback(), CreateGameClient)
+        {
+        }
+
+        internal GameController(MatchServiceSession matchSession, GameCallback callback,
+            Func<InstanceContext, GameClient> createClient)
         {
             if (matchSession == null)
             {
@@ -44,12 +50,17 @@ namespace Backgammon.Client.Controllers.Game
 
             _currentPreparation = null;
 
-            _gameCallback = new GameCallback();
+            _gameCallback = callback;
             _gameCallback.MatchStateUpdated += ApplyMatchState;
             _gameCallback.MatchPreparationUpdated += ApplyMatchPreparation;
 
             var callbackContext = new InstanceContext(_gameCallback);
-            _gameClient = new GameClient(callbackContext);
+            _gameClient = createClient(callbackContext);
+        }
+
+        private static GameClient CreateGameClient(InstanceContext callbackContext)
+        {
+            return new GameClient(callbackContext);
         }
 
         public event Action MatchStateUpdated;

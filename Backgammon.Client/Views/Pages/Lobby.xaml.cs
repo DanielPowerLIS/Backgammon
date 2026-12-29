@@ -33,6 +33,14 @@ namespace Backgammon.Client.Views.Pages
         private readonly FriendController _friendController;
         private readonly MatchController _matchController;
         private readonly Action _closePreinitiationConnection;
+        private readonly Func<Task<MatchSession>> _startMatch;
+        private readonly Func<string, string, Task<MatchSession>> _joinMatch;
+        private readonly Func<Task> _leaveLobby;
+        private readonly Func<Task> _kickGuest;
+        private readonly Func<bool> _isLobbyLoaded;
+        private readonly Func<bool> _confirmKick;
+        private readonly Func<Window> _findOwner;
+        private readonly Action<string, string, AlertType, Window> _showAlert;
 
         private bool _isLobbyClosed;
         private bool _isStartingMatch;
@@ -50,7 +58,10 @@ namespace Backgammon.Client.Views.Pages
         {
         }
 
-        internal Lobby(Action closePreinitiationConnection)
+        internal Lobby(Action closePreinitiationConnection, Func<Task<MatchSession>> startMatch = null,
+            Func<string, string, Task<MatchSession>> joinMatch = null, Func<Task> leaveLobby = null,
+            Func<Task> kickGuest = null, Func<bool> isLobbyLoaded = null, Func<bool> confirmKick = null,
+            Func<Window> findOwner = null, Action<string, string, AlertType, Window> showAlert = null)
         {
             _closePreinitiationConnection =
                 closePreinitiationConnection ?? throw new ArgumentNullException(nameof(closePreinitiationConnection));
@@ -59,6 +70,14 @@ namespace Backgammon.Client.Views.Pages
             _lobbyController = new LobbyController();
             _friendController = new FriendController();
             _matchController = new MatchController();
+            _startMatch = startMatch ?? _matchController.StartMatchAsync;
+            _joinMatch = joinMatch ?? _matchController.JoinMatchAsync;
+            _leaveLobby = leaveLobby ?? _lobbyController.LeaveLobbyAsync;
+            _kickGuest = kickGuest ?? _lobbyController.KickGuestAsync;
+            _isLobbyLoaded = isLobbyLoaded ?? (() => IsLoaded);
+            _confirmKick = confirmKick ?? ShowKickConfirmation;
+            _findOwner = findOwner ?? (() => Window.GetWindow(this));
+            _showAlert = showAlert ?? ShowLobbyAlert;
 
             Loaded += OnPageLoaded;
             Unloaded += OnPageUnloaded;
@@ -105,7 +124,7 @@ namespace Backgammon.Client.Views.Pages
 
         private void RefreshPlayers()
         {
-            if (!IsLoaded || _isLobbyClosed)
+            if (!_isLobbyLoaded() || _isLobbyClosed)
             {
                 return;
             }
@@ -332,9 +351,9 @@ namespace Backgammon.Client.Views.Pages
             }
         }
 
-        private async Task JoinPendingMatchAsync()
+        internal async Task JoinPendingMatchAsync()
         {
-            if (!IsLoaded || _isLobbyClosed || _isStartingMatch || _matchController.IsLobbyHost())
+            if (!_isLobbyLoaded() || _isLobbyClosed || _isStartingMatch || _matchController.IsLobbyHost())
             {
                 return;
             }
@@ -366,9 +385,9 @@ namespace Backgammon.Client.Views.Pages
         {
             try
             {
-                MatchSession matchSession = await _matchController.JoinMatchAsync(roomId, matchId);
+                MatchSession matchSession = await _joinMatch(roomId, matchId);
 
-                if (!IsLoaded || _isLobbyClosed || _lobbyController.GetRoomCode() != roomId)
+                if (!_isLobbyLoaded() || _isLobbyClosed || _lobbyController.GetRoomCode() != roomId)
                 {
                     return;
                 }
@@ -407,6 +426,11 @@ namespace Backgammon.Client.Views.Pages
 
         private async void OnPlay(object sender, RoutedEventArgs routedEventArgs)
         {
+            await StartMatchAsync();
+        }
+
+        internal async Task StartMatchAsync()
+        {
             if (_isStartingMatch || _isLobbyClosed || !buttonPlay.IsEnabled)
             {
                 return;
@@ -417,8 +441,8 @@ namespace Backgammon.Client.Views.Pages
 
             try
             {
-                MatchSession matchSession = await _matchController.StartMatchAsync();
-                if ( _isLobbyClosed || !IsLoaded)
+                MatchSession matchSession = await _startMatch();
+                if (_isLobbyClosed || !_isLobbyLoaded())
                 {
                     return;
                 }
@@ -461,8 +485,8 @@ namespace Backgammon.Client.Views.Pages
 
         private void ShowMatchEntryError(bool isHost)
         {
-            Window owner = Window.GetWindow(this);
-            if (_isLobbyClosed || !IsLoaded || owner == null)
+            Window owner = _findOwner();
+            if (_isLobbyClosed || !_isLobbyLoaded() || owner == null)
             {
                 return;
             }
@@ -473,21 +497,21 @@ namespace Backgammon.Client.Views.Pages
             string message = isHost
                 ? Properties.Resources.Message_MatchStartError
                 : Properties.Resources.Message_MatchJoinError;
-            var alertDialog = new AlertDialog(title, message, AlertType.Error)
-            {
-                Owner = owner
-            };
-
-            alertDialog.ShowDialog();
+            _showAlert(title, message, AlertType.Error, owner);
         }
 
         private async void OnLeaveLobby(object sender, RoutedEventArgs routedEventArgs)
+        {
+            await LeaveLobbyAsync();
+        }
+
+        internal async Task LeaveLobbyAsync()
         {
             IsEnabled = false;
 
             try
             {
-                await _lobbyController.LeaveLobbyAsync();
+                await _leaveLobby();
 
                 _isLobbyClosed = true;
                 _lobbyController.StopListening();
@@ -544,9 +568,9 @@ namespace Backgammon.Client.Views.Pages
             await HandleLobbyClosedAsync(reason);
         }
 
-        private async Task HandleLobbyClosedAsync(LobbyCloseReason reason)
+        internal async Task HandleLobbyClosedAsync(LobbyCloseReason reason)
         {
-            if (_isLobbyClosed || !IsLoaded)
+            if (_isLobbyClosed || !_isLobbyLoaded())
             {
                 return;
             }
@@ -554,7 +578,7 @@ namespace Backgammon.Client.Views.Pages
             _isLobbyClosed = true;
             IsEnabled = false;
 
-            Window owner = Window.GetWindow(this);
+            Window owner = _findOwner();
 
             _lobbyController.StopListening();
 
@@ -586,15 +610,7 @@ namespace Backgammon.Client.Views.Pages
         private void ShowLobbyClosedMessage(LobbyCloseReason reason, Window owner)
         {
             (string title, string message) = GetLobbyClosedMessage(reason);
-            var alertDialog = new AlertDialog(
-                title,
-                message,
-                AlertType.Normal)
-            {
-                Owner = owner
-            };
-
-            alertDialog.ShowDialog();
+            _showAlert(title, message, AlertType.Normal, owner);
         }
 
         internal static (string Title, string Message) GetLobbyClosedMessage(LobbyCloseReason reason)
@@ -618,23 +634,29 @@ namespace Backgammon.Client.Views.Pages
 
         private async void OnKickPlayer(object sender, RoutedEventArgs routedEventArgs)
         {
+            await ConfirmKickGuestAsync();
+        }
+
+        internal async Task ConfirmKickGuestAsync()
+        {
             if (_isKickingGuest || !_matchController.IsLobbyHost())
             {
                 return;
             }
 
-            Window owner = Window.GetWindow(this);
+            if (_confirmKick())
+            {
+                await KickGuestAsync();
+            }
+        }
 
+        private bool ShowKickConfirmation()
+        {
             var confirmation = new ConfirmationDialog(
                 Properties.Resources.Title_LobbyKickConfirmation,
                 Properties.Resources.Message_LobbyKickConfirmation);
 
-            bool confirmed = confirmation.ShowOver(owner);
-
-            if (confirmed)
-            {
-                await KickGuestAsync();
-            }
+            return confirmation.ShowOver(_findOwner());
         }
 
         private async Task KickGuestAsync()
@@ -644,7 +666,7 @@ namespace Backgammon.Client.Views.Pages
 
             try
             {
-                await _lobbyController.KickGuestAsync();
+                await _kickGuest();
             }
             catch (FaultException<LobbyFault>)
             {
@@ -675,13 +697,10 @@ namespace Backgammon.Client.Views.Pages
 
         private void ShowKickError()
         {
-            var dialog = new AlertDialog(
+            _showAlert(
                 Properties.Resources.Title_LobbyKickError,
                 Properties.Resources.Message_LobbyKickError,
-                AlertType.Error);
-
-            dialog.Owner = Window.GetWindow(this);
-            dialog.ShowDialog();
+                AlertType.Error, _findOwner());
         }
 
         private void SetAvatar(Image image, byte[] avatarBytes)
@@ -733,12 +752,17 @@ namespace Backgammon.Client.Views.Pages
 
         private void ShowLeaveLobbyError()
         {
-            var alertDialog = new AlertDialog(
+            _showAlert(
                 Properties.Resources.TextBlock_LeaveLobbyErrorTitle,
                 Properties.Resources.TextBlock_LeaveLobbyErrorMessage,
-                AlertType.Error)
+                AlertType.Error, _findOwner());
+        }
+
+        private static void ShowLobbyAlert(string title, string message, AlertType alertType, Window owner)
+        {
+            var alertDialog = new AlertDialog(title, message, alertType)
             {
-                Owner = Window.GetWindow(this)
+                Owner = owner
             };
 
             alertDialog.ShowDialog();
