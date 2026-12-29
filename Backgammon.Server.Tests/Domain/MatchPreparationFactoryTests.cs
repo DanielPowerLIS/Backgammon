@@ -114,7 +114,7 @@ namespace Backgammon.Server.Tests.Domain
 
             MatchPreparation copy = MatchPreparationFactory.Copy(preparation);
 
-            Assert.IsTrue(copy.ServerTimeUtc > preparation.ServerTimeUtc);
+            Assert.IsGreaterThan(preparation.ServerTimeUtc, copy.ServerTimeUtc);
         }
 
         private static MatchPreparation CreatePreparation()

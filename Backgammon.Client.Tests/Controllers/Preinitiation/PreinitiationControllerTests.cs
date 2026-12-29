@@ -80,15 +80,17 @@ namespace Backgammon.Client.Tests.Controllers.Preinitiation
                 new PreinitiationFault { ErrorCode = ErrorCodes.ServiceUnavailable });
             var controller = CreateController(create: session => throw fault);
 
+            FaultException<PreinitiationFault> actual = null;
             try
             {
                 controller.CreateLobby();
-                throw new InvalidOperationException("The controller should propagate the service fault.");
             }
             catch (FaultException<PreinitiationFault> error)
             {
-                Assert.AreEqual((fault, previous), (error, LobbyContext.GetLobby()));
+                actual = error;
             }
+
+            Assert.AreEqual((fault, previous), (actual, LobbyContext.GetLobby()));
         }
 
         [TestMethod]
@@ -119,15 +121,17 @@ namespace Backgammon.Client.Tests.Controllers.Preinitiation
                 new FaultException<PreinitiationFault>(new PreinitiationFault { ErrorCode = ErrorCodes.LobbyFull });
             var controller = CreateController(join: (session, roomId) => Task.FromException<LobbyData>(submittedError));
 
+            Exception actual = null;
             try
             {
                 await controller.JoinLobbyAsync(RoomCode);
-                throw new InvalidOperationException("The join unexpectedly succeeded.");
             }
             catch (CommunicationException error)
             {
-                Assert.AreEqual((submittedError, previous), ((Exception)error, LobbyContext.GetLobby()));
+                actual = error;
             }
+
+            Assert.AreEqual((submittedError, previous), (actual, LobbyContext.GetLobby()));
         }
 
         [TestMethod]

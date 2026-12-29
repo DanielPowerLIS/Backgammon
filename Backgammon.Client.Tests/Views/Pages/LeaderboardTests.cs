@@ -48,7 +48,7 @@ namespace Backgammon.Client.Tests.Views.Pages
 
             Load(page);
 
-            CollectionAssert.AreEqual(expected, page.listBoxLeaderboard.Items.Cast<PlayerStanding>().ToArray());
+            Assert.AreSequenceEqual(expected, page.listBoxLeaderboard.Items.Cast<PlayerStanding>().ToArray());
         }
 
         [TestMethod]
@@ -145,7 +145,7 @@ namespace Backgammon.Client.Tests.Views.Pages
 
             Load(page);
 
-            CollectionAssert.AreEqual(expected, page.listBoxLeaderboard.Items.Cast<PlayerStanding>().ToArray());
+            Assert.AreSequenceEqual(expected, page.listBoxLeaderboard.Items.Cast<PlayerStanding>().ToArray());
         }
 
         [TestMethod]

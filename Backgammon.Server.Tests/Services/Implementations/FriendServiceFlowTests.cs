@@ -180,7 +180,7 @@ namespace Backgammon.Server.Tests.Services.Implementations
                 var actual = _service.GetFriends(_sessionId)
                     .Select(friend => (friend.AccountId, friend.Username, friend.Status)).ToArray();
 
-                CollectionAssert.AreEqual(new[]
+                Assert.AreSequenceEqual(new[]
                     {
                         (70, "Sofia", FriendStatus.Offline), (71, "Alex", FriendStatus.Available),
                         (73, "Luis", FriendStatus.Busy)

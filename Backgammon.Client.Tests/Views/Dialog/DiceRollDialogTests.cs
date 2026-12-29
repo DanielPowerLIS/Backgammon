@@ -77,7 +77,7 @@ namespace Backgammon.Client.Tests.Views.Dialog
             ClickRollButton();
             ClickRollButton();
 
-            CollectionAssert.AreEqual(new[] { FirstRound }, rounds);
+            Assert.AreSequenceEqual(new[] { FirstRound }, rounds);
         }
 
         [TestMethod]
@@ -121,7 +121,7 @@ namespace Backgammon.Client.Tests.Views.Dialog
 
             ClickRollButton();
 
-            CollectionAssert.AreEqual(new[] { FirstRound + 1 }, rounds);
+            Assert.AreSequenceEqual(new[] { FirstRound + 1 }, rounds);
         }
 
         [TestMethod]

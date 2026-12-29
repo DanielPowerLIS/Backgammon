@@ -22,7 +22,7 @@ namespace Backgammon.Server.Tests.Services.Implementations
 
             PlayerStanding[] standings = service.GetLeaderboard();
 
-            Assert.AreEqual(0, standings.Length);
+            Assert.IsEmpty(standings);
         }
 
         [TestMethod]
@@ -34,7 +34,7 @@ namespace Backgammon.Server.Tests.Services.Implementations
 
             string[] names = service.GetLeaderboard().Select(entry => entry.Username).ToArray();
 
-            CollectionAssert.AreEqual(new[] { "Alex", "Rosa", "Luis" }, names);
+            Assert.AreSequenceEqual(new[] { "Alex", "Rosa", "Luis" }, names);
         }
 
         [TestMethod]
@@ -46,7 +46,7 @@ namespace Backgammon.Server.Tests.Services.Implementations
 
             string[] names = service.GetLeaderboard().Select(entry => entry.Username).ToArray();
 
-            CollectionAssert.AreEqual(new[] { "Luis", "Rosa", "Alex" }, names);
+            Assert.AreSequenceEqual(new[] { "Luis", "Rosa", "Alex" }, names);
         }
 
         [TestMethod]
@@ -102,7 +102,7 @@ namespace Backgammon.Server.Tests.Services.Implementations
 
             int[] wins = service.GetLeaderboard().Select(entry => entry.Wins).ToArray();
 
-            CollectionAssert.AreEqual(new[] { 10, 9 }, wins);
+            Assert.AreSequenceEqual(new[] { 10, 9 }, wins);
         }
 
         [TestMethod]
@@ -112,7 +112,7 @@ namespace Backgammon.Server.Tests.Services.Implementations
 
             var standings = service.GetLeaderboard().Select(entry => (entry.Username, entry.Points, entry.AvatarId)).ToArray();
 
-            CollectionAssert.AreEqual(new[] { ("Alex", 10, 7), ("Rosa", 90, 4) }, standings);
+            Assert.AreSequenceEqual(new[] { ("Alex", 10, 7), ("Rosa", 90, 4) }, standings);
         }
 
         [TestMethod]

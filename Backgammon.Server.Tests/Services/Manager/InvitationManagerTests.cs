@@ -62,7 +62,7 @@ namespace Backgammon.Server.Tests.Services.Manager
 
             InvitationManager.Enqueue(pending);
 
-            CollectionAssert.AreEqual(new[] { active.InvitationId }, _callback.ReceivedIds());
+            Assert.AreSequenceEqual(new[] { active.InvitationId }, _callback.ReceivedIds());
         }
 
         [TestMethod]
@@ -75,7 +75,7 @@ namespace Backgammon.Server.Tests.Services.Manager
 
             InvitationManager.Reject(_recipientId, first.InvitationId);
 
-            CollectionAssert.AreEqual(new[] { first.InvitationId, second.InvitationId }, _callback.ReceivedIds());
+            Assert.AreSequenceEqual(new[] { first.InvitationId, second.InvitationId }, _callback.ReceivedIds());
         }
 
         [TestMethod]
@@ -101,7 +101,7 @@ namespace Backgammon.Server.Tests.Services.Manager
             InvitationManager.Accept(_recipientId, active.InvitationId);
 
             InvitationManager.Enqueue(next);
-            CollectionAssert.AreEqual(new[] { active.InvitationId, next.InvitationId }, _callback.ReceivedIds());
+            Assert.AreSequenceEqual(new[] { active.InvitationId, next.InvitationId }, _callback.ReceivedIds());
         }
 
         [TestMethod]
@@ -133,7 +133,7 @@ namespace Backgammon.Server.Tests.Services.Manager
 
             InvitationManager.Register(_sessionId, _recipientId, replacement);
 
-            CollectionAssert.AreEqual(new[] { active.InvitationId }, replacement.ReceivedIds());
+            Assert.AreSequenceEqual(new[] { active.InvitationId }, replacement.ReceivedIds());
         }
 
         [TestMethod]
@@ -146,7 +146,7 @@ namespace Backgammon.Server.Tests.Services.Manager
             InvitationManager.Unregister(_recipientId, _callback);
 
             InvitationManager.Enqueue(entry);
-            CollectionAssert.AreEqual(new[] { entry.InvitationId }, replacement.ReceivedIds());
+            Assert.AreSequenceEqual(new[] { entry.InvitationId }, replacement.ReceivedIds());
         }
 
         [TestMethod]

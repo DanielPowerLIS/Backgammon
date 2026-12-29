@@ -78,7 +78,7 @@ namespace Backgammon.Client.Tests.Settings.Localization
             {
                 _localization.ApplyLanguage(LanguageOptions.SpanishCultureName);
 
-                CollectionAssert.AreEquivalent(new[] { "Item[]", nameof(LocalizationService.CultureName) }, changes);
+                Assert.AreSequenceEqual(new[] { "Item[]", nameof(LocalizationService.CultureName) }, changes, SequenceOrder.InAnyOrder);
             }
             finally
             {

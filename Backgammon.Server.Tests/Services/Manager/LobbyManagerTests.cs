@@ -46,7 +46,7 @@ namespace Backgammon.Server.Tests.Services.Manager
             LobbyManager.LeaveRoomAsGuest(TestRoom.Guest.Session, TestRoom.RoomId);
 
             LobbySession updated = LobbyManager.FindSavedLobbySession(TestRoom.RoomId);
-            Assert.HasCount(0, updated.ChatMessages);
+            Assert.IsEmpty(updated.ChatMessages);
         }
 
         [TestMethod]
@@ -136,7 +136,7 @@ namespace Backgammon.Server.Tests.Services.Manager
                 actual.Add((guestId, reason));
             }
 
-            CollectionAssert.AreEquivalent(expected, actual);
+            Assert.AreSequenceEqual(expected, actual, SequenceOrder.InAnyOrder);
         }
     }
 }

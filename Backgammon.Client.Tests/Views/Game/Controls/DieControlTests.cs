@@ -39,7 +39,7 @@ namespace Backgammon.Client.Tests.Views.Game.Controls
                 }
             }
 
-            CollectionAssert.AreEqual(expected, positions);
+            Assert.AreSequenceEqual(expected, positions);
         }
 
         [TestMethod]

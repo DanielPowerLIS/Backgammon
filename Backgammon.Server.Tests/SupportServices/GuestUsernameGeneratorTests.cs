@@ -51,7 +51,7 @@ namespace Backgammon.Server.Tests.SupportServices
 
             string username = usernameGenerator.Generate();
 
-            Assert.IsTrue(username.StartsWith("Guest"));
+            Assert.StartsWith("Guest", username);
         }
 
         [TestMethod]

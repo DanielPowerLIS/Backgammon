@@ -2,7 +2,6 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Backgammon.Server.Tests.Services
 {
-    [TestClass]
     public abstract class LobbyTestBase
     {
         private protected LobbyTestRoom TestRoom { get; private set; }

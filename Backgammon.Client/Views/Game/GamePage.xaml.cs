@@ -160,7 +160,7 @@ namespace Backgammon.Client.Views.Game
             }
 
             _isStateLoaded = true;
-            RefreshBoard();
+            await RefreshBoardAsync();
 
             if (_isResultShown)
             {
@@ -278,26 +278,24 @@ namespace Backgammon.Client.Views.Game
 
         private async void OnMatchStateUpdated()
         {
-            if (!Dispatcher.CheckAccess())
+            try
             {
-                var refreshAction = new Action(RefreshBoard);
-
-                try
+                if (Dispatcher.CheckAccess())
                 {
-                    await Dispatcher.InvokeAsync(refreshAction);
+                    await RefreshBoardAsync();
                 }
-                catch (TaskCanceledException)
+                else
                 {
-                    ApplicationLogger.LogInformation("The board display update was canceled on the client.");
+                    await Dispatcher.InvokeAsync(RefreshBoardAsync).Task.Unwrap();
                 }
-
-                return;
             }
-
-            RefreshBoard();
+            catch (TaskCanceledException)
+            {
+                ApplicationLogger.LogInformation("The board display update was canceled on the client.");
+            }
         }
 
-        private void RefreshBoard()
+        private async Task RefreshBoardAsync()
         {
             if (!IsLoaded || !_isStateLoaded || _gameController == null)
             {
@@ -308,7 +306,7 @@ namespace Backgammon.Client.Views.Game
 
             if (RenderMatchState(matchState))
             {
-                ShowMatchResult(matchState);
+                await ShowMatchResultAsync(matchState);
             }
         }
 
@@ -1019,7 +1017,7 @@ namespace Backgammon.Client.Views.Game
             matchClockControlGame.ApplyClock(matchState.Clock, isHost, isLocalTurn);
         }
 
-        private async void ShowMatchResult(MatchState matchState)
+        private async Task ShowMatchResultAsync(MatchState matchState)
         {
             if (matchState.Phase != MatchPhase.Finished || _isResultShown)
             {
@@ -1212,12 +1210,12 @@ namespace Backgammon.Client.Views.Game
         {
             return RecoverConnectionAsync(
                 () => IsLoaded && ReferenceEquals(_gameController, controller),
-                controller.ReconnectAsync, () => RestoreReconnectedGame(controller),
+                controller.ReconnectAsync, () => RestoreReconnectedGameAsync(controller),
                 ShowReconnectionProgress, AskToRetryConnection, DelayReconnectAttempt);
         }
 
         internal async Task RecoverConnectionAsync(Func<bool> isCurrentGame, Func<Task> reconnect,
-            Action restoreGame, Action<bool> showProgress, Func<bool> askToRetry, Func<int, Task> delayAttempt)
+            Func<Task> restoreGame, Action<bool> showProgress, Func<bool> askToRetry, Func<int, Task> delayAttempt)
         {
             if (_isReconnecting || !isCurrentGame())
             {
@@ -1248,7 +1246,7 @@ namespace Backgammon.Client.Views.Game
 
                         _isReconnecting = false;
                         showProgress(false);
-                        restoreGame();
+                        await restoreGame();
                         return;
                     }
                     catch (FaultException<GameMatchFault> exception)
@@ -1301,7 +1299,7 @@ namespace Backgammon.Client.Views.Game
             showProgress(false);
         }
 
-        private void RestoreReconnectedGame(GameController controller)
+        private async Task RestoreReconnectedGameAsync(GameController controller)
         {
             _isStateLoaded = true;
             bool matchIsActive = controller.CurrentState.Phase != MatchPhase.Finished;
@@ -1312,8 +1310,8 @@ namespace Backgammon.Client.Views.Game
             }
 
             boardControlGame.IsEnabled = true;
-            RefreshBoard();
-            if (!IsLoaded)
+            await RefreshBoardAsync();
+            if (!IsLoaded || !ReferenceEquals(_gameController, controller))
             {
                 return;
             }

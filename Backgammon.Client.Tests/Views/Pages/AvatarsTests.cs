@@ -42,7 +42,7 @@ namespace Backgammon.Client.Tests.Views.Pages
             Load(page);
 
             int[] ids = page.listBoxAvatars.Items.Cast<AvatarOption>().Select(option => option.Id).ToArray();
-            CollectionAssert.AreEqual(new[] { AvatarId, AvatarId + 1 }, ids);
+            Assert.AreSequenceEqual(new[] { AvatarId, AvatarId + 1 }, ids);
         }
 
         [TestMethod]
@@ -56,7 +56,7 @@ namespace Backgammon.Client.Tests.Views.Pages
 
             Load(page);
 
-            CollectionAssert.AreEqual(new[] { AvatarId + 1 }, page.AvailableAvatars.Select(item => item.Id).ToArray());
+            Assert.AreSequenceEqual(new[] { AvatarId + 1 }, page.AvailableAvatars.Select(item => item.Id).ToArray());
         }
 
         [TestMethod]
@@ -83,7 +83,7 @@ namespace Backgammon.Client.Tests.Views.Pages
 
             Load(page);
 
-            CollectionAssert.AreEqual(new[] { AvatarId }, page.AvailableAvatars.Select(item => item.Id).ToArray());
+            Assert.AreSequenceEqual(new[] { AvatarId }, page.AvailableAvatars.Select(item => item.Id).ToArray());
         }
 
         [TestMethod]
@@ -100,7 +100,7 @@ namespace Backgammon.Client.Tests.Views.Pages
 
             Load(page);
 
-            Assert.HasCount(0, requestedSessions);
+            Assert.IsEmpty(requestedSessions);
         }
 
         [TestMethod]
@@ -114,7 +114,7 @@ namespace Backgammon.Client.Tests.Views.Pages
 
             Load(page);
 
-            CollectionAssert.AreEqual(new[] { AvatarId }, page.AvailableAvatars.Select(item => item.Id).ToArray());
+            Assert.AreSequenceEqual(new[] { AvatarId }, page.AvailableAvatars.Select(item => item.Id).ToArray());
         }
 
         [TestMethod]

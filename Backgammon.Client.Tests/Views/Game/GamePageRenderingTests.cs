@@ -260,7 +260,7 @@ namespace Backgammon.Client.Tests.Views.Game
 
             int[] highlighted = page.boardControlGame.CanvasBoard.Children.OfType<CheckerControl>()
                 .Where(checker => checker.IsHighlighted).Select(checker => checker.PointNumber).ToArray();
-            CollectionAssert.AreEqual(new[] { expectedPoint }, highlighted);
+            Assert.AreSequenceEqual(new[] { expectedPoint }, highlighted);
         }
 
         [TestMethod]

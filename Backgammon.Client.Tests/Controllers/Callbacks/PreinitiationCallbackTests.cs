@@ -53,7 +53,7 @@ namespace Backgammon.Client.Tests.Controllers.Callbacks
         {
             _callback.OnCloseLobby(wasKicked: false, reason: LobbyCloseReason.PreparationTimedOut);
 
-            CollectionAssert.AreEqual(new[] { LobbyCloseReason.PreparationTimedOut }, _closeReasons);
+            Assert.AreSequenceEqual(new[] { LobbyCloseReason.PreparationTimedOut }, _closeReasons);
         }
 
         [TestMethod]
@@ -61,7 +61,7 @@ namespace Backgammon.Client.Tests.Controllers.Callbacks
         {
             _callback.OnCloseLobby(wasKicked: true, reason: LobbyCloseReason.Unspecified);
 
-            CollectionAssert.AreEqual(new[] { LobbyCloseReason.PlayerKicked }, _closeReasons);
+            Assert.AreSequenceEqual(new[] { LobbyCloseReason.PlayerKicked }, _closeReasons);
         }
 
         [TestMethod]
@@ -69,7 +69,7 @@ namespace Backgammon.Client.Tests.Controllers.Callbacks
         {
             _callback.OnCloseLobby(wasKicked: false, reason: LobbyCloseReason.Unspecified);
 
-            CollectionAssert.AreEqual(new[] { LobbyCloseReason.HostLeft }, _closeReasons);
+            Assert.AreSequenceEqual(new[] { LobbyCloseReason.HostLeft }, _closeReasons);
         }
 
         [TestMethod]
@@ -111,7 +111,7 @@ namespace Backgammon.Client.Tests.Controllers.Callbacks
         {
             _callback.OnCloseLobby(kicked, reason);
 
-            CollectionAssert.AreEqual(new[] { reason }, _closeReasons);
+            Assert.AreSequenceEqual(new[] { reason }, _closeReasons);
         }
 
         [TestMethod]

@@ -28,7 +28,7 @@ namespace Backgammon.Server.Tests.Services.Manager
 
             List<ChatMessage> history = ChatManager.JoinChat(room, TestRoom.Host.Session, callback);
 
-            Assert.HasCount(0, history);
+            Assert.IsEmpty(history);
         }
 
         [TestMethod]
@@ -43,7 +43,7 @@ namespace Backgammon.Server.Tests.Services.Manager
 
             List<ChatMessage> history = ChatManager.JoinChat(room, TestRoom.Guest.Session, callback);
 
-            CollectionAssert.AreEqual(new[] { first, second }, history);
+            Assert.AreSequenceEqual(new[] { first, second }, history);
         }
 
         [TestMethod]
@@ -108,7 +108,7 @@ namespace Backgammon.Server.Tests.Services.Manager
             ChatManager.LeaveChat(room, TestRoom.Guest.Session);
 
             ChatManager.SendMessage(room, TestRoom.Host.Session, "Are you there?");
-            Assert.HasCount(0, callback.Received);
+            Assert.IsEmpty(callback.Received);
         }
 
         [TestMethod]
@@ -122,7 +122,7 @@ namespace Backgammon.Server.Tests.Services.Manager
 
             List<ChatMessage> current = ChatManager.JoinChat(room, host, new ChatRecorder());
 
-            CollectionAssert.AreEqual(new[] { sent }, current);
+            Assert.AreSequenceEqual(new[] { sent }, current);
         }
 
         [TestMethod]

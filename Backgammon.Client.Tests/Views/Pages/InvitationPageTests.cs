@@ -64,7 +64,7 @@ namespace Backgammon.Client.Tests.Views.Pages
 
             WpfViewInput.Click(button);
 
-            CollectionAssert.AreEqual(new[] { ("accept", InvitationId) }, responses);
+            Assert.AreSequenceEqual(new[] { ("accept", InvitationId) }, responses);
         }
 
         [TestMethod]
@@ -76,7 +76,7 @@ namespace Backgammon.Client.Tests.Views.Pages
 
             WpfViewInput.Click(button);
 
-            CollectionAssert.AreEqual(new[] { InvitationId }, rejected);
+            Assert.AreSequenceEqual(new[] { InvitationId }, rejected);
         }
 
         [TestMethod]
@@ -88,7 +88,7 @@ namespace Backgammon.Client.Tests.Views.Pages
 
             LoadPage();
 
-            CollectionAssert.AreEqual(new[] { InvitationId }, expired);
+            Assert.AreSequenceEqual(new[] { InvitationId }, expired);
         }
 
         [TestMethod]
@@ -102,7 +102,7 @@ namespace Backgammon.Client.Tests.Views.Pages
             _invitation.ExpiresAtUtc = DateTime.UtcNow.AddSeconds(-1);
 
             DispatcherWait.Until(() => expired.Count > 0);
-            CollectionAssert.AreEqual(new[] { InvitationId }, expired);
+            Assert.AreSequenceEqual(new[] { InvitationId }, expired);
         }
 
         private Button FindDecisionButton(string label)

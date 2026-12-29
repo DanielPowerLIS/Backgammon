@@ -52,7 +52,7 @@ namespace Backgammon.Server.Tests.Services.Implementations
         {
             PlayerSession session = OpenGuestSession();
 
-            Assert.IsTrue(session.PlayerId < 0);
+            Assert.IsLessThan(0, session.PlayerId);
         }
 
         [TestMethod]
@@ -60,7 +60,7 @@ namespace Backgammon.Server.Tests.Services.Implementations
         {
             PlayerSession session = OpenGuestSession();
 
-            Assert.IsTrue(session.ExpiresAtUtc > DateTime.UtcNow);
+            Assert.IsGreaterThan(DateTime.UtcNow, session.ExpiresAtUtc);
         }
 
         [TestMethod]
