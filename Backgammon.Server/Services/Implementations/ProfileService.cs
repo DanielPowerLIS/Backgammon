@@ -33,9 +33,14 @@ namespace Backgammon.Server.Services.Implementations
             new Log4NetApplicationLogger(typeof(ProfileService));
 
         public ProfileService()
+            : this(new ProfileRepository(), new FriendRepository())
         {
-            _profileRepository = new ProfileRepository();
-            _friendRepository = new FriendRepository();
+        }
+
+        internal ProfileService(IProfileRepository profileRepository, IFriendRepository friendRepository)
+        {
+            _profileRepository = profileRepository;
+            _friendRepository = friendRepository;
             _playerSessionManager = new PlayerSessionManager();
         }
 

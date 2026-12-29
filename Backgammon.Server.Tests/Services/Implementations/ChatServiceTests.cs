@@ -1,10 +1,13 @@
 using System;
+using System.Collections.Generic;
 using System.ServiceModel;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using Backgammon.Server.Services.Contracts;
 using Backgammon.Server.Services.Data.Lobby;
 using Backgammon.Server.Services.Implementations;
+using Backgammon.Server.Services.Manager;
 using Backgammon.Server.SupportServices;
 
 namespace Backgammon.Server.Tests.Services.Implementations
@@ -52,6 +55,101 @@ namespace Backgammon.Server.Tests.Services.Implementations
                 () => service.SendMessage(unknownSessionId, roomId, "Hello!"));
 
             Assert.AreEqual(ErrorCodes.SessionExpired, errorCode);
+        }
+
+        [TestMethod]
+        public void JoinLobbyChat_WithExistingMessages_ReturnsHistoryAndSubscribesPlayer()
+        {
+            TestRoom.JoinGuest();
+            var callback = new ChatRecorder();
+            var service = new ChatService(() => callback);
+            string roomId = TestRoom.RoomId;
+            string hostId = TestRoom.Host.Session.SessionId;
+            service.SendMessage(hostId, roomId, "Earlier.");
+
+            List<ChatMessage> history = service.JoinLobbyChat(TestRoom.Guest.Session.SessionId, roomId);
+            service.SendMessage(hostId, roomId, "Later.");
+
+            Assert.AreEqual(("Earlier.", "Later."), (history[0].Message, callback.LastMessage.Message));
+        }
+
+        [TestMethod]
+        [DataRow("missing-room", ErrorCodes.LobbyUnavailable)]
+        [DataRow("closed-room", ErrorCodes.LobbyUnavailable)]
+        [DataRow("outsider", ErrorCodes.AccessDenied)]
+        [DataRow("expired-session", ErrorCodes.SessionExpired)]
+        public void JoinLobbyChat_InvalidConnection_ReturnsSpecificFault(string failure, string expected)
+        {
+            var callback = new ChatRecorder();
+            var service = new ChatService(() => callback);
+            string sessionId = TestRoom.Host.Session.SessionId;
+            string roomId = TestRoom.RoomId;
+            PrepareInvalidJoin(failure, ref sessionId, ref roomId);
+
+            string code = GetFaultCode(() => service.JoinLobbyChat(sessionId, roomId));
+
+            Assert.AreEqual(expected, code);
+        }
+
+        [TestMethod]
+        public void LeaveLobbyChat_RemovesSubscribedGuestWithoutRemovingLobby()
+        {
+            TestRoom.JoinGuest();
+            var callback = new ChatRecorder();
+            var service = new ChatService(() => callback);
+            service.JoinLobbyChat(TestRoom.Guest.Session.SessionId, TestRoom.RoomId);
+
+            service.LeaveLobbyChat(TestRoom.Guest.Session.SessionId, TestRoom.RoomId);
+            service.SendMessage(TestRoom.Host.Session.SessionId, TestRoom.RoomId, "Are you still there?");
+
+            Assert.IsNull(callback.LastMessage);
+        }
+
+        [TestMethod]
+        public void SendMessage_AfterLobbyCloses_ReturnsLobbyUnavailable()
+        {
+            var service = new ChatService();
+            LobbyManager.LeaveRoomAsHost(TestRoom.Host.Session, TestRoom.RoomId);
+
+            string code = GetFaultCode(
+                () => service.SendMessage(TestRoom.Host.Session.SessionId, TestRoom.RoomId, "Hello."));
+
+            Assert.AreEqual(ErrorCodes.LobbyUnavailable, code);
+        }
+
+        private void PrepareInvalidJoin(string failure, ref string sessionId, ref string roomId)
+        {
+            switch (failure)
+            {
+                case "missing-room":
+                    roomId = string.Empty;
+                    break;
+                case "closed-room":
+                    LobbyManager.LeaveRoomAsHost(TestRoom.Host.Session, roomId);
+                    break;
+                case "outsider":
+                    sessionId = TestRoom.Guest.Session.SessionId;
+                    break;
+                case "expired-session":
+                    sessionId = Guid.NewGuid().ToString();
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(failure));
+            }
+        }
+
+        private sealed class ChatRecorder : IChatCallback
+        {
+            public ChatMessage LastMessage { get; private set; }
+
+            public void OnMessageReceived(ChatMessage message)
+            {
+                LastMessage = message;
+            }
+
+            public void OnLobbyChatClosed()
+            {
+            }
         }
 
         private static string GetFaultCode(Action operation)

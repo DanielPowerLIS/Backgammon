@@ -11,6 +11,7 @@ namespace Backgammon.Server.Tests.Services
     {
         public Func<int, List<Account>> ReadFriends { get; set; }
         public Func<int, List<FriendRequest>> ReadIncoming { get; set; }
+        public Func<int, int, int> ReadFriendProfileId { get; set; }
         public Action<int, int, bool> RespondToRequest { get; set; }
         public Action<int, string, bool> SendRequest { get; set; }
         public Action<int, int> RemoveFriend { get; set; }
@@ -22,7 +23,7 @@ namespace Backgammon.Server.Tests.Services
 
         public Task<int> GetFriendProfileIdAsync(int profileId, int friendAccountId)
         {
-            throw new NotSupportedException();
+            return Task.FromResult(ReadFriendProfileId(profileId, friendAccountId));
         }
 
         public Task<List<FriendRequest>> GetIncomingRequestsAsync(int profileId)

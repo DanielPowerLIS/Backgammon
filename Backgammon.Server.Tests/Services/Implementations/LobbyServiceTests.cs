@@ -12,6 +12,40 @@ namespace Backgammon.Server.Tests.Services.Implementations
     [TestClass]
     public sealed class LobbyServiceTests : LobbyTestBase
     {
+        [TestMethod]
+        public void KickGuest_WhenRoomIsEmpty_ReturnsInvalidRequest()
+        {
+            var service = new LobbyService();
+
+            string code = ServiceFaultCode.Read<LobbyFault>(
+                () => service.KickGuest(TestRoom.Host.Session.SessionId, TestRoom.RoomId), detail => detail.ErrorCode);
+
+            Assert.AreEqual(ErrorCodes.InvalidRequest, code);
+        }
+
+        [TestMethod]
+        public void KickGuest_ClosedRoom_ReturnsLobbyUnavailable()
+        {
+            var service = new LobbyService();
+            service.LeaveLobby(TestRoom.Host.Session.SessionId, TestRoom.RoomId);
+
+            string code = ServiceFaultCode.Read<LobbyFault>(
+                () => service.KickGuest(TestRoom.Host.Session.SessionId, TestRoom.RoomId), detail => detail.ErrorCode);
+
+            Assert.AreEqual(ErrorCodes.LobbyUnavailable, code);
+        }
+
+        [TestMethod]
+        public void LeaveLobby_WhenSessionIsMissing_ReturnsSessionExpired()
+        {
+            var service = new LobbyService();
+
+            string code = ServiceFaultCode.Read<LobbyFault>(
+                () => service.LeaveLobby(null, TestRoom.RoomId), detail => detail.ErrorCode);
+
+            Assert.AreEqual(ErrorCodes.SessionExpired, code);
+        }
+
         private const int EmptyGuestSlot = 0;
 
         [TestMethod]

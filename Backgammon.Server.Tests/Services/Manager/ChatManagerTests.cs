@@ -111,6 +111,44 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.HasCount(0, callback.Received);
         }
 
+        [TestMethod]
+        public void JoinChat_MutatingReturnedHistory_DoesNotRemoveStoredMessages()
+        {
+            LobbySession room = Room;
+            PlayerSession host = TestRoom.Host.Session;
+            ChatMessage sent = ChatManager.SendMessage(room, host, "Keep this message.");
+            List<ChatMessage> history = ChatManager.JoinChat(room, host, new ChatRecorder());
+            history.Clear();
+
+            List<ChatMessage> current = ChatManager.JoinChat(room, host, new ChatRecorder());
+
+            CollectionAssert.AreEqual(new[] { sent }, current);
+        }
+
+        [TestMethod]
+        public void JoinChat_SamePlayerReconnects_ReplacesPreviousCallback()
+        {
+            LobbySession room = Room;
+            PlayerSession host = TestRoom.Host.Session;
+            var first = new ChatRecorder();
+            var second = new ChatRecorder();
+            ChatManager.JoinChat(room, host, first);
+            ChatManager.JoinChat(room, host, second);
+
+            ChatManager.SendMessage(room, host, "Only the new subscription receives this.");
+
+            Assert.AreEqual((0, 1), (first.DeliveryAttempts, second.DeliveryAttempts));
+        }
+
+        [TestMethod]
+        public void JoinChat_PlayerOutsideRoom_RefusesToSubscribeCallback()
+        {
+            LobbySession room = Room;
+            var callback = new ChatRecorder();
+
+            Assert.Throws<UnauthorizedAccessException>(() => ChatManager.JoinChat(room, TestRoom.Guest.Session, callback));
+        }
+
         private sealed class ChatRecorder : IChatCallback
         {
             private readonly bool _failDelivery;

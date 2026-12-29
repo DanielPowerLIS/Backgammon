@@ -20,13 +20,24 @@ namespace Backgammon.Server.Services.Implementations
             new Log4NetApplicationLogger(typeof(ChatService));
 
         private readonly PlayerSessionManager _playerSessionManager = new PlayerSessionManager();
+        private readonly Func<IChatCallback> _getCallback;
+
+        public ChatService()
+            : this(GetCallbackChannel)
+        {
+        }
+
+        internal ChatService(Func<IChatCallback> getCallback)
+        {
+            _getCallback = getCallback;
+        }
 
         public List<ChatMessage> JoinLobbyChat(string sessionId, string roomId)
         {
             try
             {
                 PlayerSession playerSession = GetChatPlayerSession(sessionId);
-                IChatCallback chatCallback = OperationContext.Current.GetCallbackChannel<IChatCallback>();
+                IChatCallback chatCallback = _getCallback();
                 List<ChatMessage> chatMessages = LobbyManager.JoinChat(playerSession, roomId, chatCallback);
 
                 return chatMessages;
@@ -100,6 +111,11 @@ namespace Backgammon.Server.Services.Implementations
 
                 throw CreateChatFault(ErrorCodes.InvalidRequest);
             }
+        }
+
+        private static IChatCallback GetCallbackChannel()
+        {
+            return OperationContext.Current.GetCallbackChannel<IChatCallback>();
         }
 
         private PlayerSession GetChatPlayerSession(string sessionId)

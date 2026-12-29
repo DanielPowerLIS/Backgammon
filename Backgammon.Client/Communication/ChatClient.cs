@@ -5,7 +5,7 @@ using Backgammon.Client.ChatReference;
 
 namespace Backgammon.Client.Communication
 {
-    internal class ChatClient
+    internal class ChatClient : IChatClient
     {
         private const string EndpointConfigurationName = "NetTcpBinding_IChatService";
 

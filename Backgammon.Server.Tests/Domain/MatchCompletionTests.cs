@@ -120,6 +120,26 @@ namespace Backgammon.Server.Tests.Domain
                 MatchCompletion.Complete(match, HostId, MatchEndReason.None));
         }
 
+        [TestMethod]
+        public void Complete_GuestWinsAgainstRegisteredOpponent_DoesNotCreditPoints()
+        {
+            var session = new MatchSession
+            {
+                MatchId = Guid.NewGuid().ToString(),
+                RoomId = "ABC123",
+                HostPlayerId = 42,
+                GuestPlayerId = GuestId
+            };
+            var match = new ActiveMatch(session);
+            match.State.Phase = MatchPhase.WaitingForRoll;
+
+            MatchCompletion.Complete(match, GuestId, MatchEndReason.TimeExpired);
+
+            MatchResult result = match.State.Result;
+            Assert.AreEqual((GuestId, 42, false, false),
+                (result.WinnerPlayerId, result.LoserPlayerId, result.PointsCredited, result.IsSavePending));
+        }
+
         private static ActiveMatch CreateMatch(MatchPhase phase)
         {
             var session = new MatchSession

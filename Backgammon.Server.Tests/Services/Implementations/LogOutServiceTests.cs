@@ -57,5 +57,67 @@ namespace Backgammon.Server.Tests.Services.Implementations
                 _sessions.RemoveSession(secondSession.SessionId);
             }
         }
+
+        [TestMethod]
+        [DataRow(null)]
+        [DataRow("")]
+        [DataRow(" ")]
+        [DataRow("unknown-session")]
+        public void LogOut_NoMatchingSession_KeepsOtherSessionActive(string invalidSession)
+        {
+            var service = new LogOutService();
+
+            service.LogOut(invalidSession);
+
+            Assert.AreEqual(PlayerId, _sessions.GetSession(_sessionId, false).PlayerId);
+        }
+
+        [TestMethod]
+        public void LogOut_SameSessionTwice_RemainsSignedOut()
+        {
+            var service = new LogOutService();
+            service.LogOut(_sessionId);
+
+            service.LogOut(_sessionId);
+
+            Assert.Throws<UnauthorizedAccessException>(() => _sessions.GetSession(_sessionId, false));
+        }
+
+        [TestMethod]
+        public void LogOut_GuestSession_RevokesGuestAccess()
+        {
+            PlayerSession guest = _sessions.CreateGuestSession();
+            var service = new LogOutService();
+
+            service.LogOut(guest.SessionId);
+
+            Assert.Throws<UnauthorizedAccessException>(() => _sessions.GetSession(guest.SessionId, false));
+        }
+
+        [TestMethod]
+        public void LogOut_LastSession_PlayerIsReportedOffline()
+        {
+            var service = new LogOutService();
+
+            service.LogOut(_sessionId);
+
+            Assert.IsFalse(_sessions.IsPlayerOnline(PlayerId));
+        }
+
+        [TestMethod]
+        public void LogOut_OnlyOneOfTwoSessions_PlayerIsStillOnline()
+        {
+            PlayerSession second = _sessions.CreateSession(PlayerId, Username);
+            try
+            {
+                new LogOutService().LogOut(_sessionId);
+
+                Assert.IsTrue(_sessions.IsPlayerOnline(PlayerId));
+            }
+            finally
+            {
+                _sessions.RemoveSession(second.SessionId);
+            }
+        }
     }
 }

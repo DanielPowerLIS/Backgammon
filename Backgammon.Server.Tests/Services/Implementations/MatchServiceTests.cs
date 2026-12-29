@@ -111,6 +111,37 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.PreparationTimedOut, errorCode);
         }
 
+        [TestMethod]
+        public void StartMatch_MissingRoomCode_ReturnsInvalidRequest()
+        {
+            var service = new MatchService();
+
+            string code = GetFaultCode(() => service.StartMatch(TestRoom.Host.Session.SessionId, " "));
+
+            Assert.AreEqual(ErrorCodes.InvalidRequest, code);
+        }
+
+        [TestMethod]
+        public void FindActiveMatch_GuestHasMatch_DoesNotOfferResume()
+        {
+            var service = new MatchService();
+            CreateMatchWithGuest();
+
+            MatchSession found = service.FindActiveMatch(TestRoom.Guest.Session.SessionId);
+
+            Assert.IsNull(found);
+        }
+
+        [TestMethod]
+        public void FindActiveMatch_NoValidSession_ReturnsSessionExpired()
+        {
+            var service = new MatchService();
+
+            string code = GetFaultCode(() => service.FindActiveMatch(null));
+
+            Assert.AreEqual(ErrorCodes.SessionExpired, code);
+        }
+
         private static string GetFaultCode(Action operation)
         {
             try

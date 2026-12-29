@@ -15,13 +15,18 @@ namespace Backgammon.Client.Controllers.PasswordChange
     {
         private static readonly int MinimumPasswordLength = 8;
 
-        private readonly AuthenticationClient _authenticationClient;
+        private readonly Func<string, string, string, Task<AuthenticationVerification>> _requestPasswordChange;
 
         public string VerificationId { get; private set; }
 
         public PasswordChangeController()
+            : this(new AuthenticationClient().RequestPasswordChangeAsync)
         {
-            _authenticationClient = new AuthenticationClient();
+        }
+
+        internal PasswordChangeController(Func<string, string, string, Task<AuthenticationVerification>> requestPasswordChange)
+        {
+            _requestPasswordChange = requestPasswordChange;
             VerificationId = string.Empty;
         }
 
@@ -40,7 +45,7 @@ namespace Backgammon.Client.Controllers.PasswordChange
 
             PlayerSession playerSession = PlayerSessionContext.GetSession();
 
-            AuthenticationVerification verification = await _authenticationClient.RequestPasswordChangeAsync(
+            AuthenticationVerification verification = await _requestPasswordChange(
                 playerSession.SessionId, currentPassword, newPassword);
 
             VerificationId = verification.VerificationId;

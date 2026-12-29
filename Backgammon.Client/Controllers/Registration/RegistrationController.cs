@@ -15,7 +15,7 @@ namespace Backgammon.Client.Controllers.Registration
 {
     internal class RegistrationController
     {
-        private readonly RegistrationClient _registrationClient;
+        private readonly Func<Account, Task<RegistrationVerification>> _registerAccount;
 
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(RegistrationController));
@@ -25,8 +25,13 @@ namespace Backgammon.Client.Controllers.Registration
         public string VerificationId { get; private set; }
 
         public RegistrationController()
+            : this(new RegistrationClient().RegisterAccountAsync)
         {
-            _registrationClient = new RegistrationClient();
+        }
+
+        internal RegistrationController(Func<Account, Task<RegistrationVerification>> registerAccount)
+        {
+            _registerAccount = registerAccount;
             VerificationId = string.Empty;
         }
 
@@ -43,7 +48,7 @@ namespace Backgammon.Client.Controllers.Registration
             }
 
             RegistrationVerification verification =
-                await _registrationClient.RegisterAccountAsync(accountInformation);
+                await _registerAccount(accountInformation);
 
             VerificationId = verification.VerificationId;
 
