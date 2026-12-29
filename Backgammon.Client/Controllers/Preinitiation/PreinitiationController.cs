@@ -1,4 +1,4 @@
-﻿using System.Linq;
+﻿using System;
 using System.ServiceModel;
 using System.Threading.Tasks;
 
@@ -14,18 +14,37 @@ namespace Backgammon.Client.Controllers.Preinitiation
 {
     internal class PreinitiationController
     {
-        private readonly PreinitiationClient _preinitiationClient;
         private readonly PreinitiationCallback _preinitiationCallback;
+        private readonly Func<string, PreinitiationLobby> _createLobby;
+        private readonly Func<string, string, Task<PreinitiationLobby>> _joinLobby;
+        private readonly Action _closeConnection;
 
         private static readonly int RoomCodeLength = 6;
 
         private static readonly string AllowedRoomCodeCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
         public PreinitiationController()
+            : this(new PreinitiationCallback())
         {
-            _preinitiationCallback = new PreinitiationCallback();
-            InstanceContext context = new InstanceContext(_preinitiationCallback);
-            _preinitiationClient = new PreinitiationClient(context);
+        }
+
+        private PreinitiationController(PreinitiationCallback callback)
+            : this(callback, new PreinitiationClient(new InstanceContext(callback)))
+        {
+        }
+
+        private PreinitiationController(PreinitiationCallback callback, PreinitiationClient client)
+            : this(callback, client.CreateLobby, client.JoinLobbyAsync, client.Close)
+        {
+        }
+
+        internal PreinitiationController(PreinitiationCallback callback, Func<string, PreinitiationLobby> createLobby,
+            Func<string, string, Task<PreinitiationLobby>> joinLobby, Action closeConnection)
+        {
+            _preinitiationCallback = callback;
+            _createLobby = createLobby;
+            _joinLobby = joinLobby;
+            _closeConnection = closeConnection;
         }
 
         public PreinitiationCallback Callback
@@ -42,7 +61,7 @@ namespace Backgammon.Client.Controllers.Preinitiation
 
             string sessionId = PlayerSessionContext.GetSession().SessionId;
 
-            PreinitiationLobby newLobby = _preinitiationClient.CreateLobby(sessionId);
+            PreinitiationLobby newLobby = _createLobby(sessionId);
 
             LobbyContext.SaveLobby(newLobby);
 
@@ -62,7 +81,7 @@ namespace Backgammon.Client.Controllers.Preinitiation
 
             string sessionId = PlayerSessionContext.GetSession().SessionId;
 
-            PreinitiationLobby joinedLobby = await _preinitiationClient.JoinLobbyAsync(sessionId, roomId);
+            PreinitiationLobby joinedLobby = await _joinLobby(sessionId, roomId);
 
             LobbyContext.SaveLobby(joinedLobby);
 
@@ -71,7 +90,7 @@ namespace Backgammon.Client.Controllers.Preinitiation
 
         public void CloseConnection()
         {
-            _preinitiationClient.Close();
+            _closeConnection();
         }
 
         private InputValidationResult ValidateRoomCode(string roomId)

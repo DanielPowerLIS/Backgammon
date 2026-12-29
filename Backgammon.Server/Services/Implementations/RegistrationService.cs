@@ -37,6 +37,7 @@ namespace Backgammon.Server.Services.Implementations
 
         private readonly CodeGenerator _codeGenerator;
         private readonly VerificationManager _verificationManager;
+        private readonly Action<string, string> _sendVerificationCode;
 
         private static readonly int VerificationCodeLength = 6;
 
@@ -54,11 +55,18 @@ namespace Backgammon.Server.Services.Implementations
             new Log4NetApplicationLogger(typeof(RegistrationService));
 
         public RegistrationService()
+            : this(new AccountRepository())
         {
-            _accountRepository = new AccountRepository();
+        }
+
+        internal RegistrationService(IAccountRepository accountRepository,
+            Action<string, string> sendVerificationCode = null)
+        {
+            _accountRepository = accountRepository;
             _passwordHashService = new PasswordHashService();
             _codeGenerator = new CodeGenerator();
             _verificationManager = new VerificationManager();
+            _sendVerificationCode = sendVerificationCode ?? SendVerificationCode;
         }
 
         public Verification RegisterAccount(Account accountInformation)
@@ -175,7 +183,7 @@ namespace Backgammon.Server.Services.Implementations
 
             try
             {
-                SendVerificationCode(
+                _sendVerificationCode(
                     currentVerification.RegistrationContext.Email, verificationCode);
 
                 Verification activatedVerification =
@@ -545,7 +553,7 @@ namespace Backgammon.Server.Services.Implementations
 
             try
             {
-                SendVerificationCode(registrationContext.Email, verificationCode);
+                _sendVerificationCode(registrationContext.Email, verificationCode);
                 verificationSent = true;
 
                 return verification;

@@ -35,6 +35,7 @@ namespace Backgammon.Server.Services.Implementations
         private readonly PlayerSessionManager _playerSessionManager;
         private readonly CodeGenerator _codeGenerator;
         private readonly VerificationManager _verificationManager;
+        private readonly Action<string, string> _sendVerificationCode;
 
         private static readonly int VerificationCodeLength = 6;
         private static readonly int MinimumPasswordLength = 8;
@@ -47,12 +48,19 @@ namespace Backgammon.Server.Services.Implementations
             new Log4NetApplicationLogger(typeof(AuthenticationService));
 
         public AuthenticationService()
+            : this(new AccountRepository())
         {
-            _accountRepository = new AccountRepository();
+        }
+
+        internal AuthenticationService(IAccountRepository accountRepository,
+            Action<string, string> sendVerificationCode = null)
+        {
+            _accountRepository = accountRepository;
             _passwordHashService = new PasswordHashService();
             _playerSessionManager = new PlayerSessionManager();
             _codeGenerator = new CodeGenerator();
             _verificationManager = new VerificationManager();
+            _sendVerificationCode = sendVerificationCode ?? SendVerificationCode;
         }
 
         public Verification SignIn(Credentials playerCredentials)
@@ -343,7 +351,7 @@ namespace Backgammon.Server.Services.Implementations
         {
             string code = _codeGenerator.Generate(VerificationCodeLength);
 
-            SendVerificationCode(account.Email, code);
+            _sendVerificationCode(account.Email, code);
 
             Verification verification = _verificationManager.CreateVerification(account.IdAccountPK, code);
 
@@ -548,7 +556,7 @@ namespace Backgammon.Server.Services.Implementations
 
             string verificationCode = _codeGenerator.Generate(VerificationCodeLength);
 
-            SendVerificationCode(playerAccount.Email, verificationCode);
+            _sendVerificationCode(playerAccount.Email, verificationCode);
 
             Verification pendingVerification = _verificationManager.CreatePasswordChangeVerification(
                 verification, verificationCode);
@@ -645,7 +653,7 @@ namespace Backgammon.Server.Services.Implementations
 
             try
             {
-                SendVerificationCode(playerAccount.Email, verificationCode);
+                _sendVerificationCode(playerAccount.Email, verificationCode);
 
                 Verification activatedVerification = _verificationManager.ActivateReplacement(
                     currentVerification.VerificationId, replacementVerification.VerificationId);
