@@ -87,6 +87,12 @@
       <HintPath>..\packages\System.Collections.Immutable.11.0.1\lib\net462\System.Collections.Immutable.dll</HintPath>
     </Reference>
     <Reference Include="System.Configuration" />
+    <Reference Include="MailKit">
+      <HintPath>..\packages\MailKit.5.2.0\lib\net47\MailKit.dll</HintPath>
+    </Reference>
+    <Reference Include="MimeKit.Core">
+      <HintPath>..\packages\MimeKit.Core.5.2.0\lib\net47\MimeKit.Core.dll</HintPath>
+    </Reference>
     <Reference Include="System.Core" />
     <Reference Include="System.Data" />
     <Reference Include="System.Diagnostics.DiagnosticSource, Version=11.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
@@ -149,6 +155,8 @@
     <Compile Include="Services\Implementations\GameServiceTests.cs" />
     <Compile Include="Services\Implementations\GameCommandContractTests.cs" />
     <Compile Include="Services\Implementations\GameServiceFlowTests.cs" />
+    <Compile Include="Services\Implementations\GameServiceTimerFlowTests.cs" />
+    <Compile Include="Services\Implementations\LobbyNotificationFlowTests.cs" />
     <Compile Include="Services\Implementations\GuestAccessServiceTests.cs" />
     <Compile Include="Services\Implementations\InvitationServiceTests.cs" />
     <Compile Include="Services\Implementations\InvitationDeliveryTests.cs" />
@@ -160,6 +168,7 @@
     <Compile Include="Services\Implementations\ProfileRepositoryFlowTests.cs" />
     <Compile Include="Services\Implementations\RegistrationServiceTests.cs" />
     <Compile Include="Services\Implementations\VerificationResendFlowTests.cs" />
+    <Compile Include="Services\Implementations\VerificationDeliveryFlowTests.cs" />
     <Compile Include="Services\Manager\ChatManagerTests.cs" />
     <Compile Include="Services\Manager\InvitationManagerTests.cs" />
     <Compile Include="Services\Manager\LobbyManagerTests.cs" />

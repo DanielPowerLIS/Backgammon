@@ -1,5 +1,4 @@
-﻿
-
+using System;
 using System.ServiceModel;
 using System.Threading.Tasks;
 
@@ -10,72 +9,39 @@ namespace Backgammon.Client.Communication
     internal class MatchClient
     {
         private const string EndpointConfigurationName = "NetTcpBinding_IMatchService";
+        private readonly Func<(IMatchService Service, ICommunicationObject Channel)> _connect;
 
-        public async Task<MatchSession> FindActiveMatchAsync(string sessionId)
+        public MatchClient() : this(Connect)
         {
-            var serviceClient = new MatchServiceClient(EndpointConfigurationName);
-            ICommunicationObject communicationObject = serviceClient;
-
-            try
-            {
-                MatchSession matchSession = await serviceClient.FindActiveMatchAsync(sessionId);
-
-                await ServiceChannelCloser.CloseChannelAsync(communicationObject);
-
-                return matchSession;
-            }
-            finally
-            {
-                if (communicationObject.State != CommunicationState.Closed)
-                {
-                    communicationObject.Abort();
-                }
-            }
         }
 
-        public async Task<MatchSession> StartMatchAsync(string sessionId, string roomId)
-        { 
-            var serviceClient = new MatchServiceClient(EndpointConfigurationName);
-            ICommunicationObject communicationObject = serviceClient;
-
-            try
-            {
-                MatchSession matchSession = await serviceClient.StartMatchAsync(sessionId, roomId);
-
-                await ServiceChannelCloser.CloseChannelAsync(communicationObject);
-
-                return matchSession;
-            }
-            finally
-            { 
-                if (communicationObject.State != CommunicationState.Closed)
-                {
-                    communicationObject.Abort();
-                }
-            }
-        }
-
-        public async Task<MatchSession> JoinMatchAsync(string sessionId, string roomId, string matchId)
+        internal MatchClient(Func<(IMatchService Service, ICommunicationObject Channel)> connect)
         {
-            var serviceClient = new MatchServiceClient(EndpointConfigurationName);
-            ICommunicationObject communicationObject = serviceClient;
-
-            try
-            {
-                MatchSession matchSession = await serviceClient.JoinMatchAsync(sessionId, roomId, matchId);
-
-                await ServiceChannelCloser.CloseChannelAsync(communicationObject);
-
-                return matchSession;
-            }
-            finally
-            {
-                if (communicationObject.State != CommunicationState.Closed)
-                {
-                    communicationObject.Abort();
-                }
-            }
+            _connect = connect;
         }
 
+        public Task<MatchSession> FindActiveMatchAsync(string sessionId)
+        {
+            return ServiceChannelCloser.InvokeAsync(
+                _connect, service => service.FindActiveMatchAsync(sessionId));
+        }
+
+        public Task<MatchSession> StartMatchAsync(string sessionId, string roomId)
+        {
+            return ServiceChannelCloser.InvokeAsync(
+                _connect, service => service.StartMatchAsync(sessionId, roomId));
+        }
+
+        public Task<MatchSession> JoinMatchAsync(string sessionId, string roomId, string matchId)
+        {
+            return ServiceChannelCloser.InvokeAsync(
+                _connect, service => service.JoinMatchAsync(sessionId, roomId, matchId));
+        }
+
+        private static (IMatchService Service, ICommunicationObject Channel) Connect()
+        {
+            var client = new MatchServiceClient(EndpointConfigurationName);
+            return (client, client);
+        }
     }
 }

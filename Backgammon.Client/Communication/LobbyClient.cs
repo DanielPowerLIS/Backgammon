@@ -1,4 +1,5 @@
-﻿using System.ServiceModel;
+using System;
+using System.ServiceModel;
 using System.Threading.Tasks;
 
 using Backgammon.Client.LobbyReference;
@@ -7,50 +8,34 @@ namespace Backgammon.Client.Communication
 {
     internal class LobbyClient
     {
-        private static readonly string EndpointConfigurationName =
-            "NetTcpBinding_ILobbyService";
+        private const string EndpointConfigurationName = "NetTcpBinding_ILobbyService";
+        private readonly Func<(ILobbyService Service, ICommunicationObject Channel)> _connect;
 
-        public async Task LeaveLobbyAsync(string sessionId, string roomId)
+        public LobbyClient() : this(Connect)
         {
-            var serviceClient =
-                new LobbyServiceClient(EndpointConfigurationName);
-
-            ICommunicationObject communicationChannel = serviceClient;
-
-            try
-            {
-                await serviceClient.LeaveLobbyAsync(sessionId, roomId);
-
-                await ServiceChannelCloser.CloseChannelAsync(
-                    communicationChannel);
-            }
-            finally
-            {
-                if (communicationChannel.State != CommunicationState.Closed)
-                {
-                    communicationChannel.Abort();
-                }
-            }
         }
 
-        public async Task KickGuestAsync(string sessionId, string roomId)
+        internal LobbyClient(Func<(ILobbyService Service, ICommunicationObject Channel)> connect)
         {
-            var serviceClient = new LobbyServiceClient(EndpointConfigurationName);
-            ICommunicationObject communicationChannel = serviceClient;
+            _connect = connect;
+        }
 
-            try
-            {
-                await serviceClient.KickGuestAsync(sessionId, roomId);
+        public Task LeaveLobbyAsync(string sessionId, string roomId)
+        {
+            return ServiceChannelCloser.InvokeAsync(
+                _connect, service => service.LeaveLobbyAsync(sessionId, roomId));
+        }
 
-                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
-            }
-            finally
-            {
-                if (communicationChannel.State != CommunicationState.Closed)
-                {
-                    communicationChannel.Abort();
-                }
-            }
+        public Task KickGuestAsync(string sessionId, string roomId)
+        {
+            return ServiceChannelCloser.InvokeAsync(
+                _connect, service => service.KickGuestAsync(sessionId, roomId));
+        }
+
+        private static (ILobbyService Service, ICommunicationObject Channel) Connect()
+        {
+            var client = new LobbyServiceClient(EndpointConfigurationName);
+            return (client, client);
         }
     }
 }

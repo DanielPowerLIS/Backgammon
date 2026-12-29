@@ -8,12 +8,22 @@ namespace Backgammon.Client.Communication
     internal class InvitationClient : IInvitationClient
     {
         private const string EndpointName = "NetTcpBinding_IInvitationService";
-
-        private readonly InvitationServiceClient _serviceClient;
+        private readonly IInvitationService _serviceClient;
+        private readonly ICommunicationObject _channel;
 
         public InvitationClient(InstanceContext callbackContext)
+            : this(new InvitationServiceClient(callbackContext, EndpointName))
         {
-            _serviceClient = new InvitationServiceClient(callbackContext, EndpointName);
+        }
+
+        private InvitationClient(InvitationServiceClient client) : this(client, client)
+        {
+        }
+
+        internal InvitationClient(IInvitationService serviceClient, ICommunicationObject channel)
+        {
+            _serviceClient = serviceClient;
+            _channel = channel;
         }
 
         public async Task RegisterAsync(string sessionId)
@@ -33,9 +43,7 @@ namespace Backgammon.Client.Communication
 
         public async Task<string> AcceptInvitationAsync(string sessionId, string invitationId)
         {
-            string roomId = await _serviceClient.AcceptInvitationAsync(sessionId, invitationId);
-
-            return roomId;
+            return await _serviceClient.AcceptInvitationAsync(sessionId, invitationId);
         }
 
         public async Task RejectInvitationAsync(string sessionId, string invitationId)
@@ -45,20 +53,7 @@ namespace Backgammon.Client.Communication
 
         public void Close()
         {
-            try
-            {
-                if (_serviceClient.State != CommunicationState.Faulted)
-                {
-                    _serviceClient.Close();
-                }
-            }
-            finally
-            {
-                if (_serviceClient.State != CommunicationState.Closed)
-                {
-                    _serviceClient.Abort();
-                }
-            }
+            ServiceChannelCloser.CloseDuplexChannel(_channel);
         }
     }
 }

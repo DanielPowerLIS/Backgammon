@@ -66,7 +66,43 @@ namespace Backgammon.Client.Communication
             }
         }
 
-        private static void AbortIfNeeded(ICommunicationObject channel)
+        public static async Task<TResult> InvokeDuplexAsync<TResult>(
+            ICommunicationObject channel, Func<Task<TResult>> operation)
+        {
+            try
+            {
+                return await operation();
+            }
+            finally
+            {
+                AbortFaultedChannel(channel);
+            }
+        }
+
+        public static void CloseDuplexChannel(ICommunicationObject channel)
+        {
+            try
+            {
+                if (channel.State != CommunicationState.Faulted)
+                {
+                    channel.Close();
+                }
+            }
+            finally
+            {
+                AbortIfNeeded(channel);
+            }
+        }
+
+        public static void AbortFaultedChannel(ICommunicationObject channel)
+        {
+            if (channel.State == CommunicationState.Faulted)
+            {
+                channel.Abort();
+            }
+        }
+
+        public static void AbortIfNeeded(ICommunicationObject channel)
         {
             if (channel.State != CommunicationState.Closed)
             {

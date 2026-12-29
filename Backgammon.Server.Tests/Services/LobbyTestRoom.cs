@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
-
 using Backgammon.Server.Domain;
 using Backgammon.Server.Services.Data.Lobby;
+using Backgammon.Server.Services.Data.Match;
 using Backgammon.Server.Services.Manager;
 
 namespace Backgammon.Server.Tests.Services
@@ -43,16 +42,16 @@ namespace Backgammon.Server.Tests.Services
             LobbyManager.JoinRoom(Guest, RoomId, GuestNotifications);
         }
 
-        public ActiveMatch CreatePreparation(DateTime deadlineUtc)
+        public ActiveMatch CreatePreparation(DateTime deadlineUtc, Func<MatchClockState, MatchClock> createClock = null)
         {
             JoinGuest();
-            MatchManager.CreateMatch(Host.Session.PlayerId, RoomId);
-
-            // Obtain the match that the production manager registered.
-            MethodInfo findMatch = typeof(MatchManager)
-                .GetMethod("FindSavedActiveMatch", BindingFlags.NonPublic | BindingFlags.Static)
-                ?? throw new MissingMethodException(typeof(MatchManager).FullName, "FindSavedActiveMatch");
-            var match = (ActiveMatch)findMatch.Invoke(null, new object[] { RoomId });
+            ActiveMatch match = null;
+            ActiveMatch CreateActiveMatch(MatchSession session)
+            {
+                match = createClock == null ? new ActiveMatch(session) : new ActiveMatch(session, createClock);
+                return match;
+            }
+            MatchManager.CreateMatch(Host.Session.PlayerId, RoomId, CreateActiveMatch);
             match.StopPreparationTimer();
             match.PreparationDeadlineUtc = deadlineUtc;
             return match;

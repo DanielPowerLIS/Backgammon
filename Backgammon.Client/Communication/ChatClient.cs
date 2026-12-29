@@ -8,34 +8,34 @@ namespace Backgammon.Client.Communication
     internal class ChatClient : IChatClient
     {
         private const string EndpointConfigurationName = "NetTcpBinding_IChatService";
-
-        private readonly ChatServiceClient _serviceClient;
+        private readonly IChatService _serviceClient;
+        private readonly ICommunicationObject _channel;
 
         public ChatClient(InstanceContext callbackContext)
+            : this(new ChatServiceClient(callbackContext, EndpointConfigurationName))
         {
-            _serviceClient = new ChatServiceClient(callbackContext, EndpointConfigurationName);
         }
 
-        public bool IsOpen
+        private ChatClient(ChatServiceClient client) : this(client, client)
         {
-            get
-            {
-                bool isOpen = _serviceClient.State == CommunicationState.Opened;
-
-                return isOpen;
-            }
         }
+
+        internal ChatClient(IChatService serviceClient, ICommunicationObject channel)
+        {
+            _serviceClient = serviceClient;
+            _channel = channel;
+        }
+
+        public bool IsOpen => _channel.State == CommunicationState.Opened;
 
         public void Open()
         {
-            _serviceClient.Open();
+            _channel.Open();
         }
 
         public ChatMessage[] JoinLobbyChat(string sessionId, string roomId)
         {
-            ChatMessage[] previousMessages = _serviceClient.JoinLobbyChat(sessionId, roomId);
-
-            return previousMessages;
+            return _serviceClient.JoinLobbyChat(sessionId, roomId);
         }
 
         public async Task SendMessageAsync(string sessionId, string roomId, string message)
@@ -50,18 +50,18 @@ namespace Backgammon.Client.Communication
 
         public void Close()
         {
-            if (_serviceClient.State == CommunicationState.Faulted)
+            if (_channel.State == CommunicationState.Faulted)
             {
-                _serviceClient.Abort();
+                _channel.Abort();
                 return;
             }
 
-            _serviceClient.Close();
+            _channel.Close();
         }
 
         public void Abort()
         {
-            _serviceClient.Abort();
+            _channel.Abort();
         }
     }
 }

@@ -20,6 +20,13 @@ namespace Backgammon.Server.Tests.Services.Manager
 
         private LobbySession Room => LobbyManager.FindSavedLobbySession(TestRoom.RoomId);
 
+        public enum DeliveryFailure
+        {
+            Connection,
+            Timeout,
+            Disposed
+        }
+
         [TestMethod]
         public void JoinChat_NewLobby_ReturnsEmptyHistory()
         {
@@ -83,18 +90,28 @@ namespace Backgammon.Server.Tests.Services.Manager
         }
 
         [TestMethod]
-        public void SendMessage_GuestCallbackFails_RemovesFailedSubscription()
+        [TestCategory("Exception")]
+        [DataRow(false, DeliveryFailure.Connection)]
+        [DataRow(false, DeliveryFailure.Timeout)]
+        [DataRow(false, DeliveryFailure.Disposed)]
+        [DataRow(true, DeliveryFailure.Connection)]
+        [DataRow(true, DeliveryFailure.Timeout)]
+        [DataRow(true, DeliveryFailure.Disposed)]
+        public void SendMessage_CallbackFails_OnlyRemovesFailedSubscription(bool hostFails, DeliveryFailure failure)
         {
             TestRoom.JoinGuest();
             LobbySession room = Room;
             PlayerSession host = TestRoom.Host.Session;
-            var callback = new ChatRecorder(failDelivery: true);
-            ChatManager.JoinChat(room, TestRoom.Guest.Session, callback);
+            PlayerSession guest = TestRoom.Guest.Session;
+            var disconnected = new ChatRecorder(CreateDeliveryError(failure));
+            var connected = new ChatRecorder();
+            ChatManager.JoinChat(room, host, hostFails ? disconnected : connected);
+            ChatManager.JoinChat(room, guest, hostFails ? connected : disconnected);
             ChatManager.SendMessage(room, host, "First message.");
 
             ChatManager.SendMessage(room, host, "Second message.");
 
-            Assert.AreEqual(1, callback.DeliveryAttempts);
+            Assert.AreEqual((1, 2), (disconnected.DeliveryAttempts, connected.Received.Count));
         }
 
         [TestMethod]
@@ -109,6 +126,85 @@ namespace Backgammon.Server.Tests.Services.Manager
 
             ChatManager.SendMessage(room, TestRoom.Host.Session, "Are you there?");
             Assert.IsEmpty(callback.Received);
+        }
+
+        [TestMethod]
+        [TestCategory("Normal")]
+        public void LeaveChat_HostUnsubscribes_GuestStillReceivesMessages()
+        {
+            TestRoom.JoinGuest();
+            LobbySession room = Room;
+            var host = new ChatRecorder();
+            var guest = new ChatRecorder();
+            ChatManager.JoinChat(room, TestRoom.Host.Session, host);
+            ChatManager.JoinChat(room, TestRoom.Guest.Session, guest);
+
+            ChatManager.LeaveChat(room, TestRoom.Host.Session);
+            ChatManager.SendMessage(room, TestRoom.Guest.Session, "Still connected.");
+
+            Assert.AreEqual((0, 1), (host.DeliveryAttempts, guest.DeliveryAttempts));
+        }
+
+        [TestMethod]
+        [TestCategory("Alternate")]
+        public void LeaveChat_PlayerOutsideRoom_DoesNotRemoveHostSubscription()
+        {
+            LobbySession room = Room;
+            var host = new ChatRecorder();
+            ChatManager.JoinChat(room, TestRoom.Host.Session, host);
+
+            ChatManager.LeaveChat(room, TestRoom.Guest.Session);
+            ChatManager.SendMessage(room, TestRoom.Host.Session, "Still here.");
+
+            Assert.AreEqual(1, host.DeliveryAttempts);
+        }
+
+        [TestMethod]
+        [TestCategory("Exception")]
+        [DataRow("lobbySession")]
+        [DataRow("playerSession")]
+        [DataRow("chatCallback")]
+        public void JoinChat_RequiredArgumentMissing_ThrowsForThatArgument(string missing)
+        {
+            LobbySession room = missing == "lobbySession" ? null : Room;
+            PlayerSession player = missing == "playerSession" ? null : TestRoom.Host.Session;
+            IChatCallback callback = missing == "chatCallback" ? null : new ChatRecorder();
+            string parameterName = null;
+
+            try
+            {
+                ChatManager.JoinChat(room, player, callback);
+            }
+            catch (ArgumentNullException error)
+            {
+                parameterName = error.ParamName;
+            }
+
+            Assert.AreEqual(missing, parameterName);
+        }
+
+        [TestMethod]
+        [TestCategory("Exception")]
+        [DataRow(true)]
+        [DataRow(false)]
+        public void SendMessage_MissingRoomOrSender_Throws(bool missingRoom)
+        {
+            LobbySession room = missingRoom ? null : Room;
+            PlayerSession sender = missingRoom ? TestRoom.Host.Session : null;
+
+            Assert.ThrowsExactly<ArgumentNullException>(() => ChatManager.SendMessage(room, sender, "Hello."));
+        }
+
+        [TestMethod]
+        [TestCategory("Exception")]
+        [DataRow(true)]
+        [DataRow(false)]
+        public void LeaveChat_MissingRoomOrPlayer_Throws(bool missingRoom)
+        {
+            LobbySession room = missingRoom ? null : Room;
+            PlayerSession player = missingRoom ? TestRoom.Host.Session : null;
+
+            Assert.ThrowsExactly<ArgumentNullException>(() => ChatManager.LeaveChat(room, player));
         }
 
         [TestMethod]
@@ -149,13 +245,28 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.Throws<UnauthorizedAccessException>(() => ChatManager.JoinChat(room, TestRoom.Guest.Session, callback));
         }
 
+        private static Exception CreateDeliveryError(DeliveryFailure failure)
+        {
+            switch (failure)
+            {
+                case DeliveryFailure.Connection:
+                    return new CommunicationException("Chat connection lost.");
+                case DeliveryFailure.Timeout:
+                    return new TimeoutException("Chat delivery timed out.");
+                case DeliveryFailure.Disposed:
+                    return new ObjectDisposedException("Chat callback");
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(failure));
+            }
+        }
+
         private sealed class ChatRecorder : IChatCallback
         {
-            private readonly bool _failDelivery;
+            private readonly Exception _deliveryError;
 
-            public ChatRecorder(bool failDelivery = false)
+            public ChatRecorder(Exception deliveryError = null)
             {
-                _failDelivery = failDelivery;
+                _deliveryError = deliveryError;
             }
 
             public int DeliveryAttempts { get; private set; }
@@ -166,9 +277,9 @@ namespace Backgammon.Server.Tests.Services.Manager
             {
                 DeliveryAttempts++;
 
-                if (_failDelivery)
+                if (_deliveryError != null)
                 {
-                    throw new CommunicationException("Simulated chat delivery failure.");
+                    throw _deliveryError;
                 }
 
                 Received.Add(message);

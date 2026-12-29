@@ -119,9 +119,19 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Communication\AuthenticationClientTests.cs" />
+    <Compile Include="Communication\LobbyAndSessionClientTests.cs" />
+    <Compile Include="Communication\GameClientTests.cs" />
+    <Compile Include="Communication\PreinitiationClientTests.cs" />
+    <Compile Include="Communication\ChatClientTests.cs" />
+    <Compile Include="Communication\InvitationClientTests.cs" />
+    <Compile Include="Communication\MatchClientTests.cs" />
     <Compile Include="Communication\FriendClientTests.cs" />
     <Compile Include="Communication\ProfileClientTests.cs" />
     <Compile Include="Communication\RegistrationClientTests.cs" />
+    <Compile Include="Communication\RecordedServiceCall.cs" />
+    <Compile Include="Communication\RecordingGameService.cs" />
+    <Compile Include="Communication\RecordingRoomServices.cs" />
+    <Compile Include="Communication\RecordingSessionServices.cs" />
     <Compile Include="Communication\RecordingChannel.cs" />
     <Compile Include="Communication\RecordingService.cs" />
     <Compile Include="Communication\ServiceChannelCloserTests.cs" />
