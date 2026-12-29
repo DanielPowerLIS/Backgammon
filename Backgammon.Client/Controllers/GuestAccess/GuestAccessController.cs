@@ -13,8 +13,13 @@ namespace Backgammon.Client.Controllers.GuestAccess
         private readonly GuestAccessClient _guestAccessClient;
 
         public GuestAccessController()
+            : this(new GuestAccessClient())
         {
-            _guestAccessClient = new GuestAccessClient();
+        }
+
+        internal GuestAccessController(GuestAccessClient guestAccessClient)
+        {
+            _guestAccessClient = guestAccessClient;
         }
 
         public async Task AccessAsGuestAsync()

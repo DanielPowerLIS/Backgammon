@@ -10,8 +10,13 @@ namespace Backgammon.Client.Controllers.Leaderboard
         private readonly LeaderboardClient _leaderboardClient;
 
         public LeaderboardController()
+            : this(new LeaderboardClient())
         {
-            _leaderboardClient = new LeaderboardClient();
+        }
+
+        internal LeaderboardController(LeaderboardClient leaderboardClient)
+        {
+            _leaderboardClient = leaderboardClient;
         }
 
         public Task<PlayerStanding[]> GetLeaderboardAsync()

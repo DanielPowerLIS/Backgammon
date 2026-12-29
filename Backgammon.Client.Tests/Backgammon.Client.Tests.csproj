@@ -136,6 +136,8 @@
     <Compile Include="Communication\RecordingService.cs" />
     <Compile Include="Communication\ServiceChannelCloserTests.cs" />
     <Compile Include="Controllers\Authentication\AuthenticationControllerTests.cs" />
+    <Compile Include="Controllers\Leaderboard\LeaderboardControllerFlowTests.cs" />
+    <Compile Include="Controllers\Session\SessionControllerFlowTests.cs" />
     <Compile Include="Controllers\Callbacks\PreinitiationCallbackTests.cs" />
     <Compile Include="Controllers\Chat\ChatControllerTests.cs" />
     <Compile Include="Controllers\Chat\ChatChannelLifecycleTests.cs" />

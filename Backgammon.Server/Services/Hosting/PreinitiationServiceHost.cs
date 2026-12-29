@@ -1,3 +1,4 @@
+using System;
 using System.ServiceModel;
 
 using Backgammon.Server.Services.Implementations;
@@ -6,11 +7,11 @@ namespace Backgammon.Server.Services.Hosting
 {
     internal class PreinitiationServiceHost
     {
-        private readonly ServiceHost _serviceHost;
+        private readonly ICommunicationObject _serviceHost;
 
-        public PreinitiationServiceHost()
+        public PreinitiationServiceHost(Func<Type, ICommunicationObject> createHost)
         {
-            _serviceHost = new ServiceHost(typeof(PreinitiationService));
+            _serviceHost = createHost(typeof(PreinitiationService));
         }
 
         public void Open()

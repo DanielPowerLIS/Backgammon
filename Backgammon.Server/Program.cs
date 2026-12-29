@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.ServiceModel;
 
 using log4net.Config;
 
@@ -20,7 +21,7 @@ namespace Backgammon.Server
 
             try
             {
-                RunServer();
+                RunServer(CreateServiceHost, WaitForExit);
             }
             catch (Exception serverException)
             {
@@ -32,15 +33,15 @@ namespace Backgammon.Server
             }
         }
 
-        private static void RunServer()
+        internal static void RunServer(Func<Type, ICommunicationObject> createHost, Action waitForExit)
         {
-            var guestAccessServiceHost = new GuestAccessServiceHost();
+            var guestAccessServiceHost = new GuestAccessServiceHost(createHost);
 
             try
             {
                 guestAccessServiceHost.Open();
 
-                RunCoreServices();
+                RunCoreServices(createHost, waitForExit);
             }
             finally
             {
@@ -48,19 +49,19 @@ namespace Backgammon.Server
             }
         }
 
-        private static void RunCoreServices()
+        private static void RunCoreServices(Func<Type, ICommunicationObject> createHost, Action waitForExit)
         {
-            var leaderboardServiceHost = new LeaderboardServiceHost();
-            var authenticationServiceHost = new AuthenticationServiceHost();
-            var logOutServiceHost = new LogOutServiceHost();
-            var profileServiceHost = new ProfileServiceHost();
-            var preinitiationServiceHost = new PreinitiationServiceHost(); 
-            var chatServiceHost = new ChatServiceHost();
-            var lobbyServiceHost = new LobbyServiceHost();
-            var matchServiceHost = new MatchServiceHost();
-            var gameServiceHost = new GameServiceHost();
-            var friendServiceHost = new FriendServiceHost();
-            var invitationServiceHost = new InvitationServiceHost();
+            var leaderboardServiceHost = new LeaderboardServiceHost(createHost);
+            var authenticationServiceHost = new AuthenticationServiceHost(createHost);
+            var logOutServiceHost = new LogOutServiceHost(createHost);
+            var profileServiceHost = new ProfileServiceHost(createHost);
+            var preinitiationServiceHost = new PreinitiationServiceHost(createHost);
+            var chatServiceHost = new ChatServiceHost(createHost);
+            var lobbyServiceHost = new LobbyServiceHost(createHost);
+            var matchServiceHost = new MatchServiceHost(createHost);
+            var gameServiceHost = new GameServiceHost(createHost);
+            var friendServiceHost = new FriendServiceHost(createHost);
+            var invitationServiceHost = new InvitationServiceHost(createHost);
 
             try
             {
@@ -76,7 +77,7 @@ namespace Backgammon.Server
                 friendServiceHost.Open();
                 invitationServiceHost.Open();
 
-                RunRegistrationService();
+                RunRegistrationService(createHost, waitForExit);
             }
             finally
             {
@@ -126,21 +127,31 @@ namespace Backgammon.Server
             XmlConfigurator.Configure(configurationFile);
         }
 
-        private static void RunRegistrationService()
+        private static void RunRegistrationService(Func<Type, ICommunicationObject> createHost, Action waitForExit)
         {
-            var registrationServiceHost = new RegistrationServiceHost();
+            var registrationServiceHost = new RegistrationServiceHost(createHost);
 
             try
             {
                 registrationServiceHost.Open();
 
-                Console.WriteLine("Press ENTER to stop the server.");
-                Console.ReadLine();
+                waitForExit();
             }
             finally
             {
                 registrationServiceHost.Close();
             }
+        }
+
+        private static ICommunicationObject CreateServiceHost(Type serviceType)
+        {
+            return new ServiceHost(serviceType);
+        }
+
+        private static void WaitForExit()
+        {
+            Console.WriteLine("Press ENTER to stop the server.");
+            Console.ReadLine();
         }
     }
 }

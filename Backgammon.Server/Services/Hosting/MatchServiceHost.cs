@@ -1,5 +1,6 @@
 
 
+using System;
 using System.ServiceModel;
 
 using Backgammon.Server.Services.Implementations;
@@ -8,11 +9,11 @@ namespace Backgammon.Server.Services.Hosting
 {
     internal class MatchServiceHost
     {
-        private readonly ServiceHost _serviceHost;
+        private readonly ICommunicationObject _serviceHost;
 
-        public MatchServiceHost()
+        public MatchServiceHost(Func<Type, ICommunicationObject> createHost)
         {
-            _serviceHost = new ServiceHost(typeof(MatchService));
+            _serviceHost = createHost(typeof(MatchService));
         }
 
         public void Open()

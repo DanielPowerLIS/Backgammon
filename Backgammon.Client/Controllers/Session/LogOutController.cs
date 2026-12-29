@@ -10,8 +10,13 @@ namespace Backgammon.Client.Controllers.Session
         private readonly LogOutClient _logOutClient;
 
         public LogOutController()
+            : this(new LogOutClient())
         {
-            _logOutClient = new LogOutClient();
+        }
+
+        internal LogOutController(LogOutClient logOutClient)
+        {
+            _logOutClient = logOutClient;
         }
 
         public async Task LogOutAsync()
