@@ -21,7 +21,7 @@ namespace Backgammon.Client.Tests.Controllers.Game
 
             BoardState board = BoardState.CreateInitial();
 
-            CollectionAssert.AreEqual(expected, GetPlacements(board, CheckerColor.Blue));
+            Assert.AreSequenceEqual(expected, GetPlacements(board, CheckerColor.Blue));
         }
 
         [TestMethod]
@@ -31,7 +31,7 @@ namespace Backgammon.Client.Tests.Controllers.Game
 
             BoardState board = BoardState.CreateInitial();
 
-            CollectionAssert.AreEqual(expected, GetPlacements(board, CheckerColor.Pink));
+            Assert.AreSequenceEqual(expected, GetPlacements(board, CheckerColor.Pink));
         }
 
         [TestMethod]
@@ -52,7 +52,7 @@ namespace Backgammon.Client.Tests.Controllers.Game
                 actual[index] = (point.Number, point.Owner, point.Count);
             }
 
-            CollectionAssert.AreEqual(expected, actual);
+            Assert.AreSequenceEqual(expected, actual);
         }
 
         [TestMethod]
@@ -85,7 +85,7 @@ namespace Backgammon.Client.Tests.Controllers.Game
 
             BoardState board = BoardState.CreateFromMatchBoard(snapshot);
 
-            CollectionAssert.AreEqual(new[] { (occupiedPoint, checkerCount) }, GetPlacements(board, CheckerColor.Pink));
+            Assert.AreSequenceEqual(new[] { (occupiedPoint, checkerCount) }, GetPlacements(board, CheckerColor.Pink));
         }
 
         [TestMethod]

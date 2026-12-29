@@ -25,6 +25,8 @@ namespace Backgammon.Client.Tests.Views.Pages
         private int _leaveCount;
         private (string Title, string Message, AlertType Type)? _alert;
 
+        public TestContext TestContext { get; set; }
+
         [TestInitialize]
         public void LoadResources()
         {
@@ -171,7 +173,7 @@ namespace Backgammon.Client.Tests.Views.Pages
 
             LoadChat();
 
-            CollectionAssert.AreEqual(new[] { "Rosa: Ready?", "Alex: Yes." },
+            Assert.AreSequenceEqual(new[] { "Rosa: Ready?", "Alex: Yes." },
                 _window.listBoxMessages.Items.Cast<string>().ToArray());
         }
 
@@ -212,7 +214,7 @@ namespace Backgammon.Client.Tests.Views.Pages
             CreateChat();
             var message = new ChatMessage { SenderUsername = "Alex", Message = "Hello." };
 
-            Task.Run(() => _window.OnMessageReceived(message)).GetAwaiter().GetResult();
+            Task.Run(() => _window.OnMessageReceived(message), TestContext.CancellationToken).GetAwaiter().GetResult();
             DispatcherWait.Until(() => _window.listBoxMessages.Items.Count != 0);
 
             Assert.AreEqual("Alex: Hello.", _window.listBoxMessages.Items[0]);
@@ -223,7 +225,7 @@ namespace Backgammon.Client.Tests.Views.Pages
         {
             CreateChat();
 
-            Task.Run(_window.OnLobbyChatClosed).GetAwaiter().GetResult();
+            Task.Run(_window.OnLobbyChatClosed, TestContext.CancellationToken).GetAwaiter().GetResult();
             DispatcherWait.Until(() => _leaveCount != 0);
 
             Assert.AreEqual(1, _leaveCount);

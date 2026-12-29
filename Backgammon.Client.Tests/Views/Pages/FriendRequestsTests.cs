@@ -35,7 +35,7 @@ namespace Backgammon.Client.Tests.Views.Pages
 
             Load(page);
 
-            CollectionAssert.AreEqual(expected, page.listViewFriendRequests.Items.Cast<PendingFriendRequest>().ToArray());
+            Assert.AreSequenceEqual(expected, page.listViewFriendRequests.Items.Cast<PendingFriendRequest>().ToArray());
         }
 
         [TestMethod]

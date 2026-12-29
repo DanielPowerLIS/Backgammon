@@ -85,7 +85,7 @@ namespace Backgammon.Server.Tests.Services.Manager
 
             IGameCallback[] callbacks = MatchManager.GetGameCallbacks(_host);
 
-            CollectionAssert.AreEquivalent(new[] { _hostCallback, _guestCallback }, callbacks);
+            Assert.AreSequenceEqual(new[] { _hostCallback, _guestCallback }, callbacks, SequenceOrder.InAnyOrder);
         }
 
         [TestMethod]

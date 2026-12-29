@@ -48,7 +48,7 @@ namespace Backgammon.Client.Tests.Views.Game.Controls
             control.RenderBoard(updatedBoard);
 
             int[] occupiedPoints = GetCheckers(control).Select(checker => checker.PointNumber).ToArray();
-            CollectionAssert.AreEqual(new[] { FirstTopPoint }, occupiedPoints);
+            Assert.AreSequenceEqual(new[] { FirstTopPoint }, occupiedPoints);
         }
 
         [TestMethod]
@@ -64,7 +64,7 @@ namespace Backgammon.Client.Tests.Views.Game.Controls
                 (BlueBarPoint, CheckerColor.Blue), (BlueBarPoint, CheckerColor.Blue), (PinkBarPoint, CheckerColor.Pink)
             };
             var actual = GetCheckers(control).Select(checker => (checker.PointNumber, checker.CheckerColor)).ToArray();
-            CollectionAssert.AreEquivalent(expected, actual);
+            Assert.AreSequenceEqual(expected, actual, SequenceOrder.InAnyOrder);
         }
 
         [TestMethod]
@@ -113,7 +113,7 @@ namespace Backgammon.Client.Tests.Views.Game.Controls
                 .Where(checker => checker.IsHighlighted)
                 .Select(checker => checker.PointNumber)
                 .ToArray();
-            CollectionAssert.AreEqual(new[] { FirstTopPoint, FirstTopPoint }, highlightedPoints);
+            Assert.AreSequenceEqual(new[] { FirstTopPoint, FirstTopPoint }, highlightedPoints);
         }
 
         [TestMethod]
@@ -167,7 +167,7 @@ namespace Backgammon.Client.Tests.Views.Game.Controls
 
             Click(checker);
 
-            CollectionAssert.AreEqual(
+            Assert.AreSequenceEqual(
                 new[] { BlueBarPoint }, selected.Select(selection => selection.PointNumber).ToArray());
         }
 
@@ -185,7 +185,7 @@ namespace Backgammon.Client.Tests.Views.Game.Controls
 
             Click(checker);
 
-            CollectionAssert.AreEqual(
+            Assert.AreSequenceEqual(
                 new[] { FirstTopPoint }, selected.Select(selection => selection.PointNumber).ToArray());
         }
 
@@ -201,7 +201,7 @@ namespace Backgammon.Client.Tests.Views.Game.Controls
             Click(points[0]);
             Click(points[12]);
 
-            CollectionAssert.AreEqual(new[] { FirstBottomPoint },
+            Assert.AreSequenceEqual(new[] { FirstBottomPoint },
                 selected.Select(selection => selection.PointNumber).ToArray());
         }
 

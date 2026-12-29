@@ -97,7 +97,7 @@ namespace Backgammon.Client.Tests.Views.Pages
 
             _page.EnterAsGuestAsync().GetAwaiter().GetResult();
 
-            Assert.AreEqual(true, enabledDuringNavigation);
+            Assert.IsTrue(enabledDuringNavigation);
         }
 
         private void OpenHome(Func<Task> enterAsGuest = null)

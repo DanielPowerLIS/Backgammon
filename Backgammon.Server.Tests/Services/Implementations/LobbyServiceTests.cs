@@ -57,7 +57,7 @@ namespace Backgammon.Server.Tests.Services.Implementations
 
             service.LeaveLobby(TestRoom.Host.Session.SessionId, TestRoom.RoomId);
 
-            CollectionAssert.AreEqual(expected, TestRoom.GuestNotifications.CloseReasons);
+            Assert.AreSequenceEqual(expected, TestRoom.GuestNotifications.CloseReasons);
         }
 
         [TestMethod]
@@ -68,7 +68,7 @@ namespace Backgammon.Server.Tests.Services.Implementations
 
             service.LeaveLobby(TestRoom.Guest.Session.SessionId, TestRoom.RoomId);
 
-            CollectionAssert.AreEqual(new[] { EmptyGuestSlot }, TestRoom.HostNotifications.UpdatedGuestPlayerIds);
+            Assert.AreSequenceEqual(new[] { EmptyGuestSlot }, TestRoom.HostNotifications.UpdatedGuestPlayerIds);
         }
 
         [TestMethod]
@@ -93,7 +93,7 @@ namespace Backgammon.Server.Tests.Services.Implementations
 
             service.KickGuest(TestRoom.Host.Session.SessionId, TestRoom.RoomId);
 
-            CollectionAssert.AreEqual(
+            Assert.AreSequenceEqual(
                 new[] { LobbyCloseReason.PlayerKicked }, TestRoom.GuestNotifications.CloseReasons);
         }
 

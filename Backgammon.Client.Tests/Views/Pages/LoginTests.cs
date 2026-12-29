@@ -38,7 +38,7 @@ namespace Backgammon.Client.Tests.Views.Pages
             WpfViewInput.Click(page.buttonSignIn);
 
             var expected = new[] { (Resources.TextBlock_RequiredFieldsTitle, Resources.TextBlock_RequiredFieldsMessage) };
-            CollectionAssert.AreEqual(expected, notices);
+            Assert.AreSequenceEqual(expected, notices);
         }
 
         [TestMethod]

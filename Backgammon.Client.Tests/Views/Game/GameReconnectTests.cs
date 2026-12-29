@@ -26,6 +26,7 @@ namespace Backgammon.Client.Tests.Views.Game
         private Frame _frame;
         private GamePage _page;
         private Func<Task> _connect;
+        private Task _restore = Task.CompletedTask;
         private bool _active = true;
         private bool _retry;
         private int _attempts;
@@ -69,9 +70,16 @@ namespace Backgammon.Client.Tests.Views.Game
         [TestMethod]
         public void Recover_OnFirstSuccess_RestoresGameAndDismissesProgress()
         {
-            DispatcherWait.Complete(Recover);
+            var pending = new TaskCompletionSource<bool>();
+            _restore = pending.Task;
 
-            Assert.AreEqual((1, 1, 0, "True,False"), (_attempts, _restorations, _prompts, string.Join(",", _progress)));
+            Task recovery = DispatcherWait.StartTask(Recover);
+            bool completedBeforeRestore = recovery.IsCompleted;
+            pending.SetResult(true);
+            Finish(recovery);
+
+            Assert.AreEqual((1, 1, 0, "True,False", false),
+                (_attempts, _restorations, _prompts, string.Join(",", _progress), completedBeforeRestore));
         }
 
         [TestMethod]
@@ -172,9 +180,10 @@ namespace Backgammon.Client.Tests.Views.Game
             return _connect == null ? Task.CompletedTask : _connect();
         }
 
-        private void Restore()
+        private Task Restore()
         {
             _restorations++;
+            return _restore;
         }
 
         private bool AskToRetry()

@@ -41,7 +41,7 @@ namespace Backgammon.Client.Tests.Views.Game.Controls
 
             control.buttonRollDice.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
-            CollectionAssert.AreEqual(new[] { control }, senders);
+            Assert.AreSequenceEqual(new[] { control }, senders);
         }
 
         [TestMethod]
@@ -99,7 +99,7 @@ namespace Backgammon.Client.Tests.Views.Game.Controls
 
             control.buttonRollDice.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
-            Assert.HasCount(0, senders);
+            Assert.IsEmpty(senders);
         }
 
         [TestMethod]

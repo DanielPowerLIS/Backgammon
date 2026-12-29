@@ -239,7 +239,7 @@ namespace Backgammon.Server.Tests.Domain
 
             CheckerMove[] moves = bearingOff.GetAvailableMoves(dice);
 
-            Assert.HasCount(0, moves);
+            Assert.IsEmpty(moves);
         }
 
         [TestMethod]
@@ -258,7 +258,7 @@ namespace Backgammon.Server.Tests.Domain
 
             CheckerMove[] moves = bearingOff.GetAvailableMoves(dice);
 
-            Assert.HasCount(0, moves);
+            Assert.IsEmpty(moves);
         }
 
         [TestMethod]

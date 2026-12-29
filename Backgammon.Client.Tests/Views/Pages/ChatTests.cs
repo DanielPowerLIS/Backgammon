@@ -77,7 +77,7 @@ namespace Backgammon.Client.Tests.Views.Pages
             _window.AddMessage(first);
             _window.AddMessage(second);
 
-            CollectionAssert.AreEqual(new[] { "Rosa: Ready?", "Alex: Yes." },
+            Assert.AreSequenceEqual(new[] { "Rosa: Ready?", "Alex: Yes." },
                 _window.listBoxMessages.Items.Cast<string>().ToArray());
         }
 
@@ -88,7 +88,7 @@ namespace Backgammon.Client.Tests.Views.Pages
 
             _window.AddMessage(null);
 
-            CollectionAssert.AreEqual(new[] { "Rosa: Ready?" }, _window.listBoxMessages.Items.Cast<string>().ToArray());
+            Assert.AreSequenceEqual(new[] { "Rosa: Ready?" }, _window.listBoxMessages.Items.Cast<string>().ToArray());
         }
     }
 }

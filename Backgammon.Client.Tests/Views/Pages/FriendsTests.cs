@@ -113,7 +113,7 @@ namespace Backgammon.Client.Tests.Views.Pages
 
             Load(page);
 
-            CollectionAssert.AreEqual(new[] { expected }, errors);
+            Assert.AreSequenceEqual(new[] { expected }, errors);
         }
 
         [TestMethod]
@@ -127,7 +127,7 @@ namespace Backgammon.Client.Tests.Views.Pages
 
             Load(page);
 
-            CollectionAssert.AreEqual(new[] { Resources.TextBlock_FriendsRetrievalErrorMessage }, errors);
+            Assert.AreSequenceEqual(new[] { Resources.TextBlock_FriendsRetrievalErrorMessage }, errors);
         }
 
         [TestMethod]

@@ -47,7 +47,7 @@ namespace Backgammon.Server.Tests.Services.Manager
                 }
                 PlayerSession read = manager.GetSession(session.SessionId, registerActivity: true);
 
-                Assert.IsTrue(read.ExpiresAtUtc > session.ExpiresAtUtc);
+                Assert.IsGreaterThan(session.ExpiresAtUtc, read.ExpiresAtUtc);
             }
             finally
             {

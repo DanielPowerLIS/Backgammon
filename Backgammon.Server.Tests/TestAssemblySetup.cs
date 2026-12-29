@@ -10,7 +10,7 @@ using Backgammon.Server.SupportServices.Logging;
 namespace Backgammon.Server.Tests
 {
     [TestClass]
-    public class TestAssemblySetup
+    public static class TestAssemblySetup
     {
         private static readonly string LoggingConfigurationFileName =
             "log4net.Tests.config";

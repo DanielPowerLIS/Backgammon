@@ -75,7 +75,7 @@ namespace Backgammon.Client.Tests.Views.Game.Controls
 
             Click(control);
 
-            CollectionAssert.AreEqual(new[] { control }, senders);
+            Assert.AreSequenceEqual(new[] { control }, senders);
         }
 
         private static void Click(UIElement element)
