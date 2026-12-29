@@ -1,5 +1,7 @@
 using System;
 using System.Data.Entity.Core;
+using System.Data.Entity.Infrastructure;
+using System.Data.Entity.Validation;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -7,6 +9,7 @@ using Backgammon.Server.Services.Data.Accounts;
 using Backgammon.Server.Services.Implementations;
 using Backgammon.Server.Services.Manager;
 using Backgammon.Server.SupportServices;
+using Backgammon.Server.SupportServices.Exceptions;
 using Backgammon.Server.SupportServices.Services;
 
 using StoredAccount = Backgammon.Server.Persistence.Data.Account;
@@ -165,6 +168,78 @@ namespace Backgammon.Server.Tests.Services.Implementations
         }
 
         [TestMethod]
+        [TestCategory("Exception")]
+        [DataRow("rosa.example.com")]
+        [DataRow("rosa@example..com")]
+        [DataRow("Rosa <rosa@example.com>")]
+        [DataRow("rosa@[127.0.0.1]")]
+        [DataRow("rosa@example")]
+        public void RegisterAccount_RejectedEmailAddress_DoesNotSendCode(string address)
+        {
+            Account account = ValidAccount();
+            account.Email = address;
+
+            string code = ReadRegistrationFault(() => BeginRegistration(account));
+
+            Assert.AreEqual((ErrorCodes.InvalidInput, (string)null), (code, _deliveredCode));
+        }
+
+        [TestMethod]
+        [TestCategory("Exception")]
+        [DataRow(true)]
+        [DataRow(false)]
+        public void RegisterAccount_AvailabilityLookupFails_DoesNotSendCode(bool emailLookup)
+        {
+            if (emailLookup)
+            {
+                _repository.IsEmailRegistered = FailAvailabilityCheck;
+            }
+            else
+            {
+                _repository.IsUsernameRegistered = FailAvailabilityCheck;
+            }
+
+            string code = ReadRegistrationFault(() => BeginRegistration(ValidAccount()));
+
+            Assert.AreEqual((ErrorCodes.ServiceUnavailable, (string)null), (code, _deliveredCode));
+        }
+
+        [TestMethod]
+        [TestCategory("Alternate")]
+        public void ConfirmRegistration_UsernameTakenAfterVerificationStarted_DoesNotPersistAccount()
+        {
+            SeedVerification();
+            _repository.IsUsernameRegistered = username => true;
+
+            string code = ReadRegistrationFault(() => _service.ConfirmRegistration(_pending.VerificationId, _deliveredCode));
+
+            Assert.AreEqual((ErrorCodes.UsernameAlreadyTaken, (StoredAccount)null), (code, _stored));
+        }
+
+        [TestMethod]
+        [TestCategory("Exception")]
+        [DataRow(WriteFailure.Update)]
+        [DataRow(WriteFailure.Validation)]
+        [DataRow(WriteFailure.AccountCodeUnavailable)]
+        public void ConfirmRegistration_WriteFails_ReportsInfrastructureFailure(WriteFailure failure)
+        {
+            SeedVerification();
+            Exception exception = CreateWriteError(failure);
+            _repository.CreateAccount = account => throw exception;
+
+            string code = ReadRegistrationFault(() => _service.ConfirmRegistration(_pending.VerificationId, _deliveredCode));
+
+            Assert.AreEqual(ErrorCodes.ServiceUnavailable, code);
+        }
+
+        public enum WriteFailure
+        {
+            Update,
+            Validation,
+            AccountCodeUnavailable
+        }
+
+        [TestMethod]
         public void CancelRegistration_PreventsConfirmationFromSavingAccount()
         {
             BeginRegistration(ValidAccount());
@@ -179,6 +254,42 @@ namespace Backgammon.Server.Tests.Services.Implementations
         private void BeginRegistration(Account account)
         {
             _pending = _service.RegisterAccount(account);
+        }
+
+        private void SeedVerification()
+        {
+            Account account = ValidAccount();
+            var context = new RegistrationContext
+            {
+                Email = account.Email,
+                Username = account.Username,
+                Name = account.Name,
+                PaternalSurname = account.PaternalSurname,
+                MaternalSurname = account.MaternalSurname,
+                PasswordHash = "stored-registration-fixture"
+            };
+            _deliveredCode = "AB1234";
+            _pending = _verifications.CreateRegistrationVerification(context, _deliveredCode);
+        }
+
+        private static bool FailAvailabilityCheck(string identifier)
+        {
+            throw new EntityException("Account storage unavailable.");
+        }
+
+        private static Exception CreateWriteError(WriteFailure failure)
+        {
+            switch (failure)
+            {
+                case WriteFailure.Update:
+                    return new DbUpdateException("Could not write account.", new InvalidOperationException());
+                case WriteFailure.Validation:
+                    return new DbEntityValidationException("Registration data was invalid.");
+                case WriteFailure.AccountCodeUnavailable:
+                    return new AccountCodeUnavailableException("No account code could be allocated.");
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(failure));
+            }
         }
 
         private void StoreAccount(StoredAccount account)

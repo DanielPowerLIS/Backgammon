@@ -21,16 +21,18 @@ namespace Backgammon.Server.Services.Implementations
 
         private readonly PlayerSessionManager _playerSessionManager;
         private readonly Func<IGameCallback> _getCallback;
+        private readonly Func<int> _rollOpeningDie;
 
         public GameService()
             : this(GetCallbackChannel)
         {
         }
 
-        internal GameService(Func<IGameCallback> getCallback)
+        internal GameService(Func<IGameCallback> getCallback, Func<int> rollOpeningDie = null)
         {
             _playerSessionManager = new PlayerSessionManager();
             _getCallback = getCallback;
+            _rollOpeningDie = rollOpeningDie ?? Die.Roll;
         }
 
         public MatchState GetMatchState(string sessionId, string roomId, string matchId)
@@ -414,8 +416,11 @@ namespace Backgammon.Server.Services.Implementations
 
         private void OnCountdownElapsed(object timerState)
         {
-            var activeMatch = (ActiveMatch)timerState;
+            HandleCountdownElapsed((ActiveMatch)timerState);
+        }
 
+        internal void HandleCountdownElapsed(ActiveMatch activeMatch)
+        {
             try
             {
                 MatchPreparation preparation = MatchManager.CompleteCountdown(activeMatch);
@@ -452,8 +457,11 @@ namespace Backgammon.Server.Services.Implementations
 
         private void OnTurnTimeElapsed(object timerState)
         {
-            var activeMatch = (ActiveMatch)timerState;
+            HandleTurnTimeElapsed((ActiveMatch)timerState);
+        }
 
+        internal void HandleTurnTimeElapsed(ActiveMatch activeMatch)
+        {
             try
             {
                 ProcessTurnTimeout(activeMatch);
@@ -530,7 +538,7 @@ namespace Backgammon.Server.Services.Implementations
 
             var player = new MatchPlayer(playerSession.PlayerId, playerRoll.RoomId, playerRoll.MatchId);
 
-            MatchPreparation preparation = MatchManager.RollOpeningDie(player, playerRoll.RoundNumber);
+            MatchPreparation preparation = MatchManager.RollOpeningDie(player, playerRoll.RoundNumber, _rollOpeningDie);
 
             MatchManager.StartTurnTimer(player, OnTurnTimeElapsed);
 

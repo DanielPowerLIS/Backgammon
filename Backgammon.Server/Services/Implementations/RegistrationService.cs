@@ -38,6 +38,7 @@ namespace Backgammon.Server.Services.Implementations
         private readonly CodeGenerator _codeGenerator;
         private readonly VerificationManager _verificationManager;
         private readonly Action<string, string> _sendVerificationCode;
+        private readonly Action<string, string, string> _deliverEmail;
 
         private static readonly int VerificationCodeLength = 6;
 
@@ -60,13 +61,15 @@ namespace Backgammon.Server.Services.Implementations
         }
 
         internal RegistrationService(IAccountRepository accountRepository,
-            Action<string, string> sendVerificationCode = null, VerificationManager verificationManager = null)
+            Action<string, string> sendVerificationCode = null, VerificationManager verificationManager = null,
+            Action<string, string, string> deliverEmail = null)
         {
             _accountRepository = accountRepository;
             _passwordHashService = new PasswordHashService();
             _codeGenerator = new CodeGenerator();
             _verificationManager = verificationManager ?? new VerificationManager();
             _sendVerificationCode = sendVerificationCode ?? SendVerificationCode;
+            _deliverEmail = deliverEmail ?? EmailService.SendMessage;
         }
 
         public Verification RegisterAccount(Account accountInformation)
@@ -490,9 +493,7 @@ namespace Backgammon.Server.Services.Implementations
             {
                 string body = string.Format(VerificationEmailBody, code);
 
-                var emailService = new EmailService();
-
-                emailService.Send(recipient, VerificationEmailSubject, body);
+                _deliverEmail(recipient, VerificationEmailSubject, body);
             }
             catch (ConfigurationErrorsException configurationException)
             {

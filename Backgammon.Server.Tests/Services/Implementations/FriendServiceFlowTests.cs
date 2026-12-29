@@ -126,6 +126,12 @@ namespace Backgammon.Server.Tests.Services.Implementations
         [DataRow(false, RepositoryFailure.MissingRecord, ErrorCodes.RequestNotFound)]
         [DataRow(true, RepositoryFailure.UpdateFailed, ErrorCodes.ServiceUnavailable)]
         [DataRow(false, RepositoryFailure.UpdateFailed, ErrorCodes.ServiceUnavailable)]
+        [DataRow(true, RepositoryFailure.InvalidArgument, ErrorCodes.InvalidRequest)]
+        [DataRow(false, RepositoryFailure.InvalidArgument, ErrorCodes.InvalidRequest)]
+        [DataRow(true, RepositoryFailure.ValidationFailed, ErrorCodes.ServiceUnavailable)]
+        [DataRow(false, RepositoryFailure.ValidationFailed, ErrorCodes.ServiceUnavailable)]
+        [DataRow(true, RepositoryFailure.DatabaseUnavailable, ErrorCodes.ServiceUnavailable)]
+        [DataRow(false, RepositoryFailure.DatabaseUnavailable, ErrorCodes.ServiceUnavailable)]
         public void RespondToRequest_WhenOperationFails_ReturnsMatchingFault(
             bool accepted, RepositoryFailure failure, string expected)
         {
@@ -151,6 +157,9 @@ namespace Backgammon.Server.Tests.Services.Implementations
         [TestMethod]
         [DataRow(RepositoryFailure.MissingRecord, ErrorCodes.FriendshipNotFound)]
         [DataRow(RepositoryFailure.InvalidArgument, ErrorCodes.InvalidRequest)]
+        [DataRow(RepositoryFailure.UpdateFailed, ErrorCodes.ServiceUnavailable)]
+        [DataRow(RepositoryFailure.ValidationFailed, ErrorCodes.ServiceUnavailable)]
+        [DataRow(RepositoryFailure.DatabaseUnavailable, ErrorCodes.ServiceUnavailable)]
         public void RemoveFriend_WhenRemovalIsRejected_ReturnsCorrespondingFault(RepositoryFailure failure, string expected)
         {
             Exception error = Failure(failure);
@@ -213,6 +222,17 @@ namespace Backgammon.Server.Tests.Services.Implementations
             _repository.ReadIncoming = id => throw new EntityException("Connections could not be loaded.");
 
             string code = ReadFault(() => _service.GetFriendRequests(_sessionId));
+
+            Assert.AreEqual(ErrorCodes.ServiceUnavailable, code);
+        }
+
+        [TestMethod]
+        [TestCategory("Exception")]
+        public void GetFriends_WhenStorageFails_ReturnsServiceUnavailable()
+        {
+            _repository.ReadFriends = id => throw new EntityException("Friend list could not be loaded.");
+
+            string code = ReadFault(() => _service.GetFriends(_sessionId));
 
             Assert.AreEqual(ErrorCodes.ServiceUnavailable, code);
         }

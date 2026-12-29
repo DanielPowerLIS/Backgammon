@@ -1,4 +1,5 @@
-﻿using System.ServiceModel;
+using System;
+using System.ServiceModel;
 using System.Threading.Tasks;
 
 using Backgammon.Client.GuestAccessReference;
@@ -7,33 +8,27 @@ namespace Backgammon.Client.Communication
 {
     internal class GuestAccessClient
     {
-        private static readonly string EndpointConfigurationName =
-            "NetTcpBinding_IGuestAccessService";
+        private const string EndpointConfigurationName = "NetTcpBinding_IGuestAccessService";
+        private readonly Func<(IGuestAccessService Service, ICommunicationObject Channel)> _connect;
 
-        public async Task<PlayerSession> AccessAsGuestAsync()
+        public GuestAccessClient() : this(Connect)
         {
-            var serviceClient =
-                new GuestAccessServiceClient(EndpointConfigurationName);
+        }
 
-            ICommunicationObject communicationChannel = serviceClient;
+        internal GuestAccessClient(Func<(IGuestAccessService Service, ICommunicationObject Channel)> connect)
+        {
+            _connect = connect;
+        }
 
-            try
-            {
-                PlayerSession guestSession =
-                    await serviceClient.AccessAsGuestAsync();
+        public Task<PlayerSession> AccessAsGuestAsync()
+        {
+            return ServiceChannelCloser.InvokeAsync(_connect, service => service.AccessAsGuestAsync());
+        }
 
-                await ServiceChannelCloser.CloseChannelAsync(
-                    communicationChannel);
-
-                return guestSession;
-            }
-            finally
-            {
-                if (communicationChannel.State != CommunicationState.Closed)
-                {
-                    communicationChannel.Abort();
-                }
-            }
+        private static (IGuestAccessService Service, ICommunicationObject Channel) Connect()
+        {
+            var client = new GuestAccessServiceClient(EndpointConfigurationName);
+            return (client, client);
         }
     }
 }

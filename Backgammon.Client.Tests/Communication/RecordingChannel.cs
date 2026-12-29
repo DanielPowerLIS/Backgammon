@@ -8,6 +8,8 @@ namespace Backgammon.Client.Tests.Communication
     {
         public CommunicationState State { get; set; } = CommunicationState.Opened;
         public Exception CloseError { get; set; }
+        public Exception OpenError { get; set; }
+        public int OpenCalls { get; private set; }
         public int CloseAttempts { get; private set; }
         public int AbortCalls { get; private set; }
 
@@ -41,10 +43,26 @@ namespace Backgammon.Client.Tests.Communication
             State = CommunicationState.Closed;
         }
 
-        public void Close() => throw new NotSupportedException();
-        public void Close(TimeSpan timeout) => throw new NotSupportedException();
-        public void Open() => throw new NotSupportedException();
-        public void Open(TimeSpan timeout) => throw new NotSupportedException();
+        public void Close()
+        {
+            CloseAttempts++;
+            State = CommunicationState.Closing;
+            EndClose(null);
+        }
+
+        public void Close(TimeSpan timeout) => Close();
+
+        public void Open()
+        {
+            OpenCalls++;
+            if (OpenError != null)
+            {
+                throw OpenError;
+            }
+            State = CommunicationState.Opened;
+        }
+
+        public void Open(TimeSpan timeout) => Open();
         public IAsyncResult BeginOpen(AsyncCallback callback, object state) => throw new NotSupportedException();
         public IAsyncResult BeginOpen(TimeSpan timeout, AsyncCallback callback, object state) => throw new NotSupportedException();
         public void EndOpen(IAsyncResult result) => throw new NotSupportedException();

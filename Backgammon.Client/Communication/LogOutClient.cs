@@ -1,4 +1,5 @@
-﻿using System.ServiceModel;
+using System;
+using System.ServiceModel;
 using System.Threading.Tasks;
 
 using Backgammon.Client.LogOutReference;
@@ -7,28 +8,28 @@ namespace Backgammon.Client.Communication
 {
     internal class LogOutClient
     {
-        private static readonly string EndpointConfigurationName =
-            "NetTcpBinding_ILogOutService";
+        private const string EndpointConfigurationName = "NetTcpBinding_ILogOutService";
+        private readonly Func<(ILogOutService Service, ICommunicationObject Channel)> _connect;
 
-        public async Task LogOutAsync(string sessionId)
+        public LogOutClient() : this(Connect)
         {
-            var serviceClient = new LogOutServiceClient(EndpointConfigurationName);
+        }
 
-            ICommunicationObject communicationChannel = serviceClient;
+        internal LogOutClient(Func<(ILogOutService Service, ICommunicationObject Channel)> connect)
+        {
+            _connect = connect;
+        }
 
-            try
-            {
-                await serviceClient.LogOutAsync(sessionId);
+        public Task LogOutAsync(string sessionId)
+        {
+            return ServiceChannelCloser.InvokeAsync(
+                _connect, service => service.LogOutAsync(sessionId));
+        }
 
-                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
-            }
-            finally
-            {
-                if (communicationChannel.State != CommunicationState.Closed)
-                {
-                    communicationChannel.Abort();
-                }
-            }
+        private static (ILogOutService Service, ICommunicationObject Channel) Connect()
+        {
+            var client = new LogOutServiceClient(EndpointConfigurationName);
+            return (client, client);
         }
     }
 }

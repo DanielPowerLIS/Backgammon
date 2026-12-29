@@ -38,6 +38,12 @@ namespace Backgammon.Server.SupportServices.Services
             }
         }
 
+        internal static void SendMessage(string recipient, string subject, string body)
+        {
+            var service = new EmailService();
+            service.Send(recipient, subject, body);
+        }
+
         private MimeMessage CreateMessage(string recipient, string subject, string body)
         {
             var message = new MimeMessage();

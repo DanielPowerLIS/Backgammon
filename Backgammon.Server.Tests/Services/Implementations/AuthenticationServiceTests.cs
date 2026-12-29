@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Data.Entity.Core;
+using System.Data.Entity.Infrastructure;
+using System.Data.Entity.Validation;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -140,6 +142,18 @@ namespace Backgammon.Server.Tests.Services.Implementations
         }
 
         [TestMethod]
+        [TestCategory("Exception")]
+        public void ConfirmVerification_WhenStorageFails_ReturnsServiceUnavailable()
+        {
+            _repository.FindById = id => throw new EntityException("Account storage unavailable.");
+            Verification request = Track(_verifications.CreateVerification(AccountId, SampleCode));
+
+            string code = ReadAuthenticationFault(() => _service.ConfirmVerification(request.VerificationId, SampleCode));
+
+            Assert.AreEqual(ErrorCodes.ServiceUnavailable, code);
+        }
+
+        [TestMethod]
         [DataRow(false, ErrorCodes.InvalidCode)]
         [DataRow(true, ErrorCodes.RequestNotFound)]
         public void ConfirmVerification_WithIncorrectCodeOrCanceledRequest_RejectsSignIn(bool canceled, string expected)
@@ -240,6 +254,58 @@ namespace Backgammon.Server.Tests.Services.Implementations
                 () => _service.ConfirmPasswordChange(session.SessionId, request.VerificationId, _deliveredCode));
 
             Assert.AreEqual(ErrorCodes.InvalidRequest, code);
+        }
+
+        [TestMethod]
+        [TestCategory("Exception")]
+        [DataRow(PasswordWriteFailure.Database, ErrorCodes.ServiceUnavailable)]
+        [DataRow(PasswordWriteFailure.Update, ErrorCodes.ServiceUnavailable)]
+        [DataRow(PasswordWriteFailure.EntityValidation, ErrorCodes.ServiceUnavailable)]
+        [DataRow(PasswordWriteFailure.AccountRemoved, ErrorCodes.InvalidRequest)]
+        public void ConfirmPasswordChange_StorageRejectsChange_ReturnsCorrespondingFault(
+            PasswordWriteFailure reason, string expectedCode)
+        {
+            PlayerSession session = OpenSession();
+            var context = new Verification
+            {
+                AccountId = AccountId,
+                SessionId = session.SessionId,
+                ExpectedPasswordHash = "stored-fixture",
+                NewPasswordHash = "replacement-fixture"
+            };
+            Verification request = Track(_verifications.CreatePasswordChangeVerification(context, SampleCode));
+            Exception error = CreateWriteFailure(reason);
+            _repository.UpdatePassword = (id, expected, replacement) => throw error;
+
+            string code = ReadAuthenticationFault(
+                () => _service.ConfirmPasswordChange(session.SessionId, request.VerificationId, SampleCode));
+
+            Assert.AreEqual(expectedCode, code);
+        }
+
+        public enum PasswordWriteFailure
+        {
+            Database,
+            Update,
+            EntityValidation,
+            AccountRemoved
+        }
+
+        private static Exception CreateWriteFailure(PasswordWriteFailure reason)
+        {
+            switch (reason)
+            {
+                case PasswordWriteFailure.Database:
+                    return new EntityException("Account storage unavailable.");
+                case PasswordWriteFailure.Update:
+                    return new DbUpdateException("Password update failed.");
+                case PasswordWriteFailure.EntityValidation:
+                    return new DbEntityValidationException("Password record was invalid.");
+                case PasswordWriteFailure.AccountRemoved:
+                    return new KeyNotFoundException("Account no longer exists.");
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(reason));
+            }
         }
 
         [TestMethod]

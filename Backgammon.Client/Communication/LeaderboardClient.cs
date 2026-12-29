@@ -1,4 +1,5 @@
-﻿using System.ServiceModel;
+using System;
+using System.ServiceModel;
 using System.Threading.Tasks;
 
 using Backgammon.Client.LeaderboardReference;
@@ -7,29 +8,27 @@ namespace Backgammon.Client.Communication
 {
     internal class LeaderboardClient
     {
-        private static readonly string EndpointConfigurationName =
-            "NetTcpBinding_ILeaderboardService";
+        private const string EndpointConfigurationName = "NetTcpBinding_ILeaderboardService";
+        private readonly Func<(ILeaderboardService Service, ICommunicationObject Channel)> _connect;
 
-        public async Task<PlayerStanding[]> GetLeaderboardAsync()
+        public LeaderboardClient() : this(Connect)
         {
-            var serviceClient = new LeaderboardServiceClient(EndpointConfigurationName);
-            ICommunicationObject communicationChannel = serviceClient;
+        }
 
-            try
-            {
-                PlayerStanding[] leaderboardEntries =
-                    await serviceClient.GetLeaderboardAsync();
+        internal LeaderboardClient(Func<(ILeaderboardService Service, ICommunicationObject Channel)> connect)
+        {
+            _connect = connect;
+        }
 
-                await ServiceChannelCloser.CloseChannelAsync(communicationChannel);
-                return leaderboardEntries;
-            }
-            finally
-            {
-                if (communicationChannel.State != CommunicationState.Closed)
-                {
-                    communicationChannel.Abort();
-                }
-            }
+        public Task<PlayerStanding[]> GetLeaderboardAsync()
+        {
+            return ServiceChannelCloser.InvokeAsync(_connect, service => service.GetLeaderboardAsync());
+        }
+
+        private static (ILeaderboardService Service, ICommunicationObject Channel) Connect()
+        {
+            var client = new LeaderboardServiceClient(EndpointConfigurationName);
+            return (client, client);
         }
     }
 }

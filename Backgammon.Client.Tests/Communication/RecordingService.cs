@@ -8,12 +8,9 @@ using Backgammon.Client.RegistrationReference;
 
 namespace Backgammon.Client.Tests.Communication
 {
-    internal sealed class RecordingService : IAuthenticationService, IFriendService, IProfileService, IRegistrationService
+    internal sealed class RecordingService : RecordedServiceCall, IAuthenticationService, IFriendService,
+        IProfileService, IRegistrationService
     {
-        public object Response { get; set; }
-        public Exception OperationError { get; set; }
-        public object[] Call { get; private set; }
-
         Task<AuthenticationReference.Verification> IAuthenticationService.SignInAsync(AuthenticationReference.Credentials playerCredentials)
         {
             return Respond<AuthenticationReference.Verification>(nameof(IAuthenticationService.SignInAsync), playerCredentials);
@@ -175,16 +172,5 @@ namespace Backgammon.Client.Tests.Communication
 
         void IRegistrationService.CancelRegistrationVerification(string verificationId) => throw new NotSupportedException();
 
-        private Task<T> Respond<T>(params object[] call)
-        {
-            Call = call;
-            return OperationError == null ? Task.FromResult((T)Response) : Task.FromException<T>(OperationError);
-        }
-
-        private Task Respond(params object[] call)
-        {
-            Call = call;
-            return OperationError == null ? Task.CompletedTask : Task.FromException(OperationError);
-        }
     }
 }
