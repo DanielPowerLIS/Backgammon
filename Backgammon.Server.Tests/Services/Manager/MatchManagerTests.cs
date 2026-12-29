@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -12,6 +13,64 @@ namespace Backgammon.Server.Tests.Services.Manager
     [TestClass]
     public sealed class MatchManagerTests : LobbyTestBase
     {
+        [TestMethod]
+        public void FindActiveMatch_ForFinishedMatch_ReturnsNull()
+        {
+            ActiveMatch match = TestRoom.CreatePreparation(DateTime.UtcNow.AddMinutes(1));
+            match.State.Phase = MatchPhase.WaitingForRoll;
+            MatchCompletion.Complete(match, match.Session.HostPlayerId, MatchEndReason.TimeExpired);
+
+            MatchSession result = MatchManager.FindActiveMatch(match.Session.HostPlayerId);
+
+            Assert.IsNull(result);
+        }
+
+        [TestMethod]
+        public void JoinMatch_EditingReturnedSession_DoesNotChangeRegisteredParticipants()
+        {
+            ActiveMatch match = TestRoom.CreatePreparation(DateTime.UtcNow.AddMinutes(1));
+            MatchSession session = match.Session;
+            MatchSession copy = MatchManager.JoinMatch(session.HostPlayerId, session.RoomId, session.MatchId);
+            copy.GuestPlayerId = 0;
+
+            MatchSession read = MatchManager.JoinMatch(session.GuestPlayerId, session.RoomId, session.MatchId);
+
+            Assert.AreEqual(TestRoom.Guest.Session.PlayerId, read.GuestPlayerId);
+        }
+
+        [TestMethod]
+        public void CreateMatch_WhenSamePlayersHaveActiveMatch_ReusesIt()
+        {
+            ActiveMatch match = TestRoom.CreatePreparation(DateTime.UtcNow.AddMinutes(1));
+
+            MatchSession reused = MatchManager.CreateMatch(match.Session.HostPlayerId, match.Session.RoomId);
+
+            Assert.AreEqual(match.Session.MatchId, reused.MatchId);
+        }
+
+        [TestMethod]
+        public void RemoveMatch_ExistingRoom_RemovesRegisteredMatch()
+        {
+            ActiveMatch match = TestRoom.CreatePreparation(DateTime.UtcNow.AddMinutes(1));
+            MatchSession session = match.Session;
+            MatchManager.RemoveMatch(session.RoomId);
+
+            Assert.Throws<KeyNotFoundException>(() => MatchManager.JoinMatch(session.HostPlayerId, session.RoomId, session.MatchId));
+        }
+
+        [TestMethod]
+        public void GetUnavailableMatchErrorCode_OutsideExpiredMatch_ReturnsGeneralMatchUnavailable()
+        {
+            ActiveMatch match = TestRoom.CreatePreparation(DateTime.UtcNow.AddSeconds(-1));
+            MatchSession session = match.Session;
+            int outsiderId = TestRoom.CreatePlayer().Session.PlayerId;
+            LobbyManager.CloseRoomIfPreparationExpired(match);
+
+            string code = MatchManager.GetUnavailableMatchErrorCode(outsiderId, session.RoomId, session.MatchId);
+
+            Assert.AreEqual(ErrorCodes.MatchUnavailable, code);
+        }
+
         [TestMethod]
         public void CancelPreparationIfExpired_BeforeDeadline_ReturnsFalse()
         {

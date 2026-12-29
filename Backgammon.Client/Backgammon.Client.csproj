@@ -70,6 +70,7 @@
     </ApplicationDefinition>
     <Compile Include="Communication\AuthenticationClient.cs" />
     <Compile Include="Communication\ChatClient.cs" />
+    <Compile Include="Communication\IChatClient.cs" />
     <Compile Include="Communication\FriendClient.cs" />
     <Compile Include="Communication\GameClient.cs" />
     <Compile Include="Communication\GuestAccessClient.cs" />

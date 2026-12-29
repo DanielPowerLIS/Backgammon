@@ -20,8 +20,9 @@ namespace Backgammon.Client.Controllers.Chat
             new Log4NetApplicationLogger(typeof(ChatController));
 
         private readonly ChatCallback _chatCallback;
+        private readonly Func<InstanceContext, IChatClient> _createClient;
 
-        private ChatClient _chatClient;
+        private IChatClient _chatClient;
 
         private string _sessionId;
 
@@ -34,8 +35,14 @@ namespace Backgammon.Client.Controllers.Chat
         public event Action LobbyChatClosed;
 
         public ChatController()
+            : this(new ChatCallback(), CreateChatClient)
         {
-            _chatCallback = new ChatCallback();
+        }
+
+        internal ChatController(ChatCallback callback, Func<InstanceContext, IChatClient> createClient)
+        {
+            _chatCallback = callback;
+            _createClient = createClient;
             _chatCallback.MessageReceived += OnMessageReceived;
             _chatCallback.LobbyChatClosed += OnLobbyChatClosed;
         }
@@ -61,7 +68,7 @@ namespace Backgammon.Client.Controllers.Chat
             try
             {
                 var callbackContext = new InstanceContext(_chatCallback);
-                _chatClient = new ChatClient(callbackContext);
+                _chatClient = _createClient(callbackContext);
                 _chatClient.Open();
 
                 previousMessages = _chatClient.JoinLobbyChat(_sessionId, _roomId);
@@ -229,7 +236,7 @@ namespace Backgammon.Client.Controllers.Chat
 
         private void CloseServiceClient()
         {
-            ChatClient chatClient = _chatClient;
+            IChatClient chatClient = _chatClient;
             _chatClient = null;
 
             if (chatClient == null)
@@ -267,6 +274,11 @@ namespace Backgammon.Client.Controllers.Chat
             _chatClient.Abort();
             _chatClient = null;
             _isJoined = false;
+        }
+
+        private static IChatClient CreateChatClient(InstanceContext callbackContext)
+        {
+            return new ChatClient(callbackContext);
         }
     }
 }

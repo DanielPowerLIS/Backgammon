@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 
 using Backgammon.Client.AuthenticationReference;
 using Backgammon.Client.Communication;
@@ -10,11 +11,16 @@ namespace Backgammon.Client.Controllers.Authentication
 {
     internal class AuthenticationController
     {
-        private readonly AuthenticationClient _authenticationClient;
+        private readonly Func<Credentials, Task<AuthenticationVerification>> _signIn;
 
         public AuthenticationController()
+            : this(new AuthenticationClient().SignInAsync)
         {
-            _authenticationClient = new AuthenticationClient();
+        }
+
+        internal AuthenticationController(Func<Credentials, Task<AuthenticationVerification>> signIn)
+        {
+            _signIn = signIn;
         }
 
         public string VerificationId { get; private set; }
@@ -35,7 +41,7 @@ namespace Backgammon.Client.Controllers.Authentication
                 Password = suppliedPassword
             };
 
-            AuthenticationVerification verification = await _authenticationClient.SignInAsync(playerCredentials);
+            AuthenticationVerification verification = await _signIn(playerCredentials);
 
             VerificationId = verification.VerificationId;
 

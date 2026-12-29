@@ -16,6 +16,40 @@ namespace Backgammon.Server.Tests.Services.Manager
     public sealed class LobbyManagerTests : LobbyTestBase
     {
         [TestMethod]
+        public void CancelJoin_WithDifferentPlayerId_PreservesCurrentGuest()
+        {
+            TestRoom.JoinGuest();
+            LobbySession room = LobbyManager.FindSavedLobbySession(TestRoom.RoomId);
+            LobbyPlayer outsider = TestRoom.CreatePlayer();
+
+            LobbyManager.CancelJoin(room, outsider.Session.PlayerId);
+
+            Assert.AreEqual(TestRoom.Guest.Session.PlayerId, room.RoomData.GuestPlayerId);
+        }
+
+        [TestMethod]
+        public void LeaveRoomAsGuest_DuringPreparation_RemovesPendingMatch()
+        {
+            ActiveMatch match = TestRoom.CreatePreparation(DateTime.UtcNow.AddMinutes(1));
+
+            LobbyManager.LeaveRoomAsGuest(TestRoom.Guest.Session, TestRoom.RoomId);
+
+            Assert.IsNull(MatchManager.FindActiveMatch(match.Session.HostPlayerId));
+        }
+
+        [TestMethod]
+        public void LeaveRoomAsGuest_ClearsChatForNextGuest()
+        {
+            TestRoom.JoinGuest();
+            LobbyManager.SendMessage(TestRoom.Guest.Session, TestRoom.RoomId, "Previous conversation.");
+
+            LobbyManager.LeaveRoomAsGuest(TestRoom.Guest.Session, TestRoom.RoomId);
+
+            LobbySession updated = LobbyManager.FindSavedLobbySession(TestRoom.RoomId);
+            Assert.HasCount(0, updated.ChatMessages);
+        }
+
+        [TestMethod]
         public void JoinRoom_AvailableGuestSlot_AssignsGuest()
         {
             int expectedGuestId = TestRoom.Guest.Session.PlayerId;

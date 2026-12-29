@@ -18,6 +18,37 @@ namespace Backgammon.Server.Tests.Services.Implementations
         private readonly FriendService _service = new FriendService();
         private string _sessionId;
 
+        [TestMethod]
+        [DataRow("requests")]
+        [DataRow("accept")]
+        [DataRow("reject")]
+        [DataRow("remove")]
+        public void FriendshipOperations_WithoutActiveSession_ReturnSessionExpired(string operation)
+        {
+            Action request = CreateRequestWithoutSession(operation);
+
+            string code = ServiceFaultCode.Read<FriendFault>(request, detail => detail.ErrorCode);
+
+            Assert.AreEqual(ErrorCodes.SessionExpired, code);
+        }
+
+        private Action CreateRequestWithoutSession(string operation)
+        {
+            switch (operation)
+            {
+                case "requests":
+                    return () => _service.GetFriendRequests(null);
+                case "accept":
+                    return () => _service.AcceptFriendRequest(null, 1);
+                case "reject":
+                    return () => _service.RejectFriendRequest(null, 1);
+                case "remove":
+                    return () => _service.RemoveFriend(null, 1);
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(operation));
+            }
+        }
+
         [TestInitialize]
         public void OpenSession()
         {

@@ -95,6 +95,42 @@ namespace Backgammon.Server.Tests.Services.Implementations
             Assert.AreEqual(ErrorCodes.ServiceUnavailable, code);
         }
 
+        [TestMethod]
+        public void GetLeaderboard_WithTwoDigitWinCount_SortsNumerically()
+        {
+            LeaderboardService service = ServiceWithProfiles(Profile("Rosa", 9, 0), Profile("Alex", 10, 0));
+
+            int[] wins = service.GetLeaderboard().Select(entry => entry.Wins).ToArray();
+
+            CollectionAssert.AreEqual(new[] { 10, 9 }, wins);
+        }
+
+        [TestMethod]
+        public void GetLeaderboard_WhenSorting_KeepsAvatarAndPointsWithCorrectPlayer()
+        {
+            LeaderboardService service = ServiceWithProfiles(Profile("Rosa", 1, 90, 4), Profile("Alex", 2, 10, 7));
+
+            var standings = service.GetLeaderboard().Select(entry => (entry.Username, entry.Points, entry.AvatarId)).ToArray();
+
+            CollectionAssert.AreEqual(new[] { ("Alex", 10, 7), ("Rosa", 90, 4) }, standings);
+        }
+
+        [TestMethod]
+        public void GetLeaderboard_WithMultipleProfiles_ReadsRepositoryOncePerRequest()
+        {
+            int reads = 0;
+            Task<List<Profile>> Read()
+            {
+                reads++;
+                return Task.FromResult(new List<Profile> { Profile("Rosa", 1, 10), Profile("Alex", 2, 20) });
+            }
+            var service = new LeaderboardService(Read);
+
+            PlayerStanding[] standings = service.GetLeaderboard();
+
+            Assert.AreEqual((1, 2), (reads, standings.Length));
+        }
+
         private static Profile Profile(string name, int wins, int points, int avatarId = 1)
         {
             return new Profile { Username = name, Wins = wins, Points = points, IdAvatarFK = avatarId };

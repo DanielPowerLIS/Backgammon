@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 
 using Backgammon.Client.Communication;
 using Backgammon.Client.Controllers.Lobby;
@@ -9,16 +10,32 @@ namespace Backgammon.Client.Controllers.Match
 {
     internal class MatchController
     {
-        private readonly MatchClient _matchClient;
+        private readonly Func<string, Task<MatchSession>> _findActiveMatch;
+        private readonly Func<string, string, Task<MatchSession>> _startMatch;
+        private readonly Func<string, string, string, Task<MatchSession>> _joinMatch;
+
         public MatchController()
+            : this(new MatchClient())
         {
-            _matchClient = new MatchClient();
+        }
+
+        private MatchController(MatchClient client)
+            : this(client.FindActiveMatchAsync, client.StartMatchAsync, client.JoinMatchAsync)
+        {
+        }
+
+        internal MatchController(Func<string, Task<MatchSession>> findActiveMatch,
+            Func<string, string, Task<MatchSession>> startMatch, Func<string, string, string, Task<MatchSession>> joinMatch)
+        {
+            _findActiveMatch = findActiveMatch;
+            _startMatch = startMatch;
+            _joinMatch = joinMatch;
         }
 
         public async Task<MatchSession> FindActiveMatchAsync()
         {
             string sessionId = PlayerSessionContext.GetSession().SessionId;
-            MatchSession matchSession = await _matchClient.FindActiveMatchAsync(sessionId);
+            MatchSession matchSession = await _findActiveMatch(sessionId);
 
             return matchSession;
         }
@@ -28,7 +45,7 @@ namespace Backgammon.Client.Controllers.Match
             string roomId = LobbyContext.GetLobby().RoomId;
 
 
-            MatchSession matchSession = await _matchClient.StartMatchAsync(sessionId, roomId);
+            MatchSession matchSession = await _startMatch(sessionId, roomId);
 
             return matchSession;
         }
@@ -57,7 +74,7 @@ namespace Backgammon.Client.Controllers.Match
         public async Task<MatchSession> JoinMatchAsync(string roomId, string matchId)
         {
             string sessionId = PlayerSessionContext.GetSession().SessionId;
-            MatchSession matchSession = await _matchClient.JoinMatchAsync(sessionId, roomId, matchId);
+            MatchSession matchSession = await _joinMatch(sessionId, roomId, matchId);
 
             return matchSession;
         }

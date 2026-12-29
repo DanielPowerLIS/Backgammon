@@ -12,21 +12,26 @@ namespace Backgammon.Server.Services.Implementations
 {
     public class GuestAccessService : IGuestAccessService
     {
-        private readonly PlayerSessionManager _playerSessionManager;
+        private readonly Func<PlayerSession> _createGuestSession;
 
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(GuestAccessService));
 
         public GuestAccessService()
+            : this(new PlayerSessionManager().CreateGuestSession)
         {
-            _playerSessionManager = new PlayerSessionManager();
+        }
+
+        internal GuestAccessService(Func<PlayerSession> createGuestSession)
+        {
+            _createGuestSession = createGuestSession;
         }
 
         public PlayerSession AccessAsGuest()
         {
             try
             {
-                PlayerSession guestSession = _playerSessionManager.CreateGuestSession();
+                PlayerSession guestSession = _createGuestSession();
 
                 ApplicationLogger.LogInformation("Guest {0} accessed the game.", guestSession.Username);
 

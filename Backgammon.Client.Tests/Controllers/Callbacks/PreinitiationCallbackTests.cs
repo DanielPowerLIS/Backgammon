@@ -104,6 +104,27 @@ namespace Backgammon.Client.Tests.Controllers.Callbacks
             Assert.AreEqual(string.Empty, LobbyContext.ConsumePendingMatchId(RoomId));
         }
 
+        [TestMethod]
+        [DataRow(true, LobbyCloseReason.HostLeft)]
+        [DataRow(false, LobbyCloseReason.PlayerKicked)]
+        public void OnCloseLobby_ExplicitReason_TakesPrecedenceOverLegacyFlag(bool kicked, LobbyCloseReason reason)
+        {
+            _callback.OnCloseLobby(kicked, reason);
+
+            CollectionAssert.AreEqual(new[] { reason }, _closeReasons);
+        }
+
+        [TestMethod]
+        public void OnMatchStarted_NewNotificationForSameRoom_ReplacesPendingMatch()
+        {
+            const string latestMatch = "match-2";
+            _callback.OnMatchStarted(RoomId, MatchId);
+
+            _callback.OnMatchStarted(RoomId, latestMatch);
+
+            Assert.AreEqual(latestMatch, LobbyContext.ConsumePendingMatchId(RoomId));
+        }
+
         private void RecordCloseReason(LobbyCloseReason reason)
         {
             _closeReasons.Add(reason);
