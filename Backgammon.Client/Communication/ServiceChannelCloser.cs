@@ -11,6 +11,37 @@ namespace Backgammon.Client.Communication
         private static readonly IApplicationLogger ApplicationLogger =
             new Log4NetApplicationLogger(typeof(ServiceChannelCloser));
 
+        public static async Task<TResult> InvokeAsync<TService, TResult>(
+            Func<(TService Service, ICommunicationObject Channel)> connect, Func<TService, Task<TResult>> operation)
+        {
+            var (service, channel) = connect();
+            try
+            {
+                TResult result = await operation(service);
+                await CloseChannelAsync(channel);
+                return result;
+            }
+            finally
+            {
+                AbortIfNeeded(channel);
+            }
+        }
+
+        public static async Task InvokeAsync<TService>(
+            Func<(TService Service, ICommunicationObject Channel)> connect, Func<TService, Task> operation)
+        {
+            var (service, channel) = connect();
+            try
+            {
+                await operation(service);
+                await CloseChannelAsync(channel);
+            }
+            finally
+            {
+                AbortIfNeeded(channel);
+            }
+        }
+
         public static async Task CloseChannelAsync(
             ICommunicationObject communicationChannel)
         {
@@ -32,6 +63,14 @@ namespace Backgammon.Client.Communication
                 ApplicationLogger.LogWarning(
                     timeoutException,
                     "Service response received, but channel closure exceeded the time limit.");
+            }
+        }
+
+        private static void AbortIfNeeded(ICommunicationObject channel)
+        {
+            if (channel.State != CommunicationState.Closed)
+            {
+                channel.Abort();
             }
         }
     }

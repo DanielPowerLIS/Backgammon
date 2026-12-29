@@ -118,6 +118,13 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Communication\AuthenticationClientTests.cs" />
+    <Compile Include="Communication\FriendClientTests.cs" />
+    <Compile Include="Communication\ProfileClientTests.cs" />
+    <Compile Include="Communication\RegistrationClientTests.cs" />
+    <Compile Include="Communication\RecordingChannel.cs" />
+    <Compile Include="Communication\RecordingService.cs" />
+    <Compile Include="Communication\ServiceChannelCloserTests.cs" />
     <Compile Include="Controllers\Authentication\AuthenticationControllerTests.cs" />
     <Compile Include="Controllers\Callbacks\PreinitiationCallbackTests.cs" />
     <Compile Include="Controllers\Chat\ChatControllerTests.cs" />

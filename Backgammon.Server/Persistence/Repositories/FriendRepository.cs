@@ -14,6 +14,18 @@ namespace Backgammon.Server.Persistence.Repositories
 {
     internal class FriendRepository : IFriendRepository
     {
+        private readonly Func<IBackgammonDataContext> _openContext;
+
+        public FriendRepository()
+            : this(() => new BackgammonEntities())
+        {
+        }
+
+        internal FriendRepository(Func<IBackgammonDataContext> openContext)
+        {
+            _openContext = openContext;
+        }
+
         public async Task<int> GetFriendProfileIdAsync(int profileId, int friendAccountId)
         {
             if (friendAccountId <= 0)
@@ -23,7 +35,7 @@ namespace Backgammon.Server.Persistence.Repositories
 
             int friendProfileId;
 
-            using (var databaseContext = new BackgammonEntities())
+            using (IBackgammonDataContext databaseContext = _openContext())
             {
                 int ownAccountId = await databaseContext.Accounts
                     .Where(account => account.IdProfileFK == profileId)
@@ -69,7 +81,7 @@ namespace Backgammon.Server.Persistence.Repositories
         {
             List<Account> friendAccounts;
 
-            using (var databaseContext = new BackgammonEntities())
+            using (IBackgammonDataContext databaseContext = _openContext())
             {
                 int accountId = await (from account in databaseContext.Accounts
                     where account.IdProfileFK == profileId
@@ -114,7 +126,7 @@ namespace Backgammon.Server.Persistence.Repositories
         {
             List<FriendRequest> friendRequests = new List<FriendRequest>();
 
-            using (var databaseContext = new BackgammonEntities())
+            using (IBackgammonDataContext databaseContext = _openContext())
             {
                 int accountId = await(
                     from account in databaseContext.Accounts
@@ -144,8 +156,8 @@ namespace Backgammon.Server.Persistence.Repositories
 
         public async Task AcceptFriendRequestAsync(int profileId, int friendRequestId)
         {
-            using (var databaseContext = new BackgammonEntities())
-            using (var transaction = databaseContext.Database.BeginTransaction())
+            using (IBackgammonDataContext databaseContext = _openContext())
+            using (var transaction = databaseContext.BeginTransaction())
             {
                 FriendRequest friendRequest = await FindIncomingRequestAsync(
                     databaseContext, profileId, friendRequestId).ConfigureAwait(false);
@@ -178,7 +190,7 @@ namespace Backgammon.Server.Persistence.Repositories
 
         public async Task RejectFriendRequestAsync(int profileId, int friendRequestId)
         {
-            using (var databaseContext = new BackgammonEntities())
+            using (IBackgammonDataContext databaseContext = _openContext())
             {
                 FriendRequest friendRequest = await FindIncomingRequestAsync(
                     databaseContext, profileId, friendRequestId).ConfigureAwait(false);
@@ -196,7 +208,7 @@ namespace Backgammon.Server.Persistence.Repositories
                 throw new ArgumentOutOfRangeException(nameof(friendAccountId));
             }
 
-            using (var databaseContext = new BackgammonEntities())
+            using (IBackgammonDataContext databaseContext = _openContext())
             {
                 int ownAccountId = await databaseContext.Accounts
                     .Where(account => account.IdProfileFK == profileId)
@@ -229,7 +241,7 @@ namespace Backgammon.Server.Persistence.Repositories
         }
 
         private async Task<FriendRequest> FindIncomingRequestAsync(
-            BackgammonEntities databaseContext, int profileId, int friendRequestId)
+            IBackgammonDataContext databaseContext, int profileId, int friendRequestId)
         {
             if (friendRequestId <= 0)
             {
@@ -254,8 +266,8 @@ namespace Backgammon.Server.Persistence.Repositories
         {
             string value = NormalizeIdentifier(identifier, byEmail);
 
-            using (var databaseContext = new BackgammonEntities())
-            using (var transaction = databaseContext.Database.BeginTransaction(IsolationLevel.Serializable))
+            using (IBackgammonDataContext databaseContext = _openContext())
+            using (var transaction = databaseContext.BeginTransaction(IsolationLevel.Serializable))
             {
                 Account sender = await databaseContext.Accounts
                     .SingleOrDefaultAsync(account => account.IdProfileFK == profileId)
@@ -313,7 +325,7 @@ namespace Backgammon.Server.Persistence.Repositories
         }
 
         private async Task<Account> FindRecipientAsync( 
-            BackgammonEntities databaseContext, string identifier, bool byEmail)
+            IBackgammonDataContext databaseContext, string identifier, bool byEmail)
         {
             IQueryable<Account> accounts = databaseContext.Accounts;
 
@@ -336,7 +348,7 @@ namespace Backgammon.Server.Persistence.Repositories
             return recipient;
         }
 
-        private async Task ValidateRelationshipAsync(BackgammonEntities databaseContext, int senderId, int recipientId)
+        private async Task ValidateRelationshipAsync(IBackgammonDataContext databaseContext, int senderId, int recipientId)
         {
             if (senderId == recipientId)
             {

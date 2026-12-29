@@ -42,6 +42,11 @@ namespace Backgammon.Server.Domain
         public MatchClock Clock { get; }
 
         public ActiveMatch(MatchSession matchSession)
+            : this(matchSession, state => new MatchClock(state))
+        {
+        }
+
+        internal ActiveMatch(MatchSession matchSession, Func<MatchClockState, MatchClock> createClock)
         {
             if (matchSession == null)
             {
@@ -53,7 +58,7 @@ namespace Backgammon.Server.Domain
             Preparation = MatchPreparationFactory.CreateInitial(matchSession);
             TurnHistory = new MatchTurnHistory();
             StartedAtUtc = DateTime.UtcNow;
-            Clock = new MatchClock(State.Clock);
+            Clock = createClock(State.Clock);
             Queue = new Entrance();
         }
 
