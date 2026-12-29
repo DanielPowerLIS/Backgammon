@@ -20,10 +20,17 @@ namespace Backgammon.Server.Services.Implementations
             new Log4NetApplicationLogger(typeof(GameService));
 
         private readonly PlayerSessionManager _playerSessionManager;
+        private readonly Func<IGameCallback> _getCallback;
 
         public GameService()
+            : this(GetCallbackChannel)
+        {
+        }
+
+        internal GameService(Func<IGameCallback> getCallback)
         {
             _playerSessionManager = new PlayerSessionManager();
+            _getCallback = getCallback;
         }
 
         public MatchState GetMatchState(string sessionId, string roomId, string matchId)
@@ -384,7 +391,7 @@ namespace Backgammon.Server.Services.Implementations
 
         private MatchPreparation RegisterReadyPlayer(PlayerSession playerSession, string roomId, string matchId)
         {
-            IGameCallback playerCallback = OperationContext.Current.GetCallbackChannel<IGameCallback>();
+            IGameCallback playerCallback = _getCallback();
 
             var player = new MatchPlayer(playerSession.PlayerId, roomId, matchId);
 
@@ -398,6 +405,11 @@ namespace Backgammon.Server.Services.Implementations
             UpdatePlayers(player, preparation);
 
             return preparation;
+        }
+
+        private static IGameCallback GetCallbackChannel()
+        {
+            return OperationContext.Current.GetCallbackChannel<IGameCallback>();
         }
 
         private void OnCountdownElapsed(object timerState)

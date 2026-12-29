@@ -128,9 +128,14 @@
     <Compile Include="Domain\MatchStateFactoryTests.cs" />
     <Compile Include="Domain\MatchTurnHistoryTests.cs" />
     <Compile Include="Domain\MatchTurnTests.cs" />
+    <Compile Include="Services\AccountRepositoryStub.cs" />
+    <Compile Include="Services\FriendRepositoryStub.cs" />
+    <Compile Include="Services\Implementations\AuthenticationServiceTests.cs" />
     <Compile Include="Services\Implementations\ChatServiceTests.cs" />
     <Compile Include="Services\Implementations\FriendServiceTests.cs" />
+    <Compile Include="Services\Implementations\FriendServiceFlowTests.cs" />
     <Compile Include="Services\Implementations\GameServiceTests.cs" />
+    <Compile Include="Services\Implementations\GameServiceFlowTests.cs" />
     <Compile Include="Services\Implementations\GuestAccessServiceTests.cs" />
     <Compile Include="Services\Implementations\InvitationServiceTests.cs" />
     <Compile Include="Services\Implementations\LeaderboardServiceTests.cs" />
@@ -138,6 +143,7 @@
     <Compile Include="Services\Implementations\MatchServiceTests.cs" />
     <Compile Include="Services\Implementations\PreinitiationServiceTests.cs" />
     <Compile Include="Services\Implementations\ProfileServiceTests.cs" />
+    <Compile Include="Services\Implementations\RegistrationServiceTests.cs" />
     <Compile Include="Services\Manager\ChatManagerTests.cs" />
     <Compile Include="Services\Manager\InvitationManagerTests.cs" />
     <Compile Include="Services\Manager\LobbyManagerTests.cs" />

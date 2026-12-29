@@ -29,8 +29,13 @@ namespace Backgammon.Server.Services.Implementations
          new Log4NetApplicationLogger(typeof(FriendService));
 
         public FriendService()
+            : this(new FriendRepository())
         {
-            _friendRepository = new FriendRepository();
+        }
+
+        internal FriendService(IFriendRepository friendRepository)
+        {
+            _friendRepository = friendRepository;
             _playerSessionManager = new PlayerSessionManager();
         }
         public List<Friend> GetFriends(string sessionId)
