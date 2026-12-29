@@ -1,3 +1,4 @@
+using System;
 using System.ServiceModel;
 
 using Backgammon.Server.Services.Implementations;
@@ -6,11 +7,11 @@ namespace Backgammon.Server.Services.Hosting
 {
     internal class GuestAccessServiceHost
     {
-        private readonly ServiceHost _serviceHost;
+        private readonly ICommunicationObject _serviceHost;
 
-        public GuestAccessServiceHost()
+        public GuestAccessServiceHost(Func<Type, ICommunicationObject> createHost)
         {
-            _serviceHost = new ServiceHost(typeof(GuestAccessService));
+            _serviceHost = createHost(typeof(GuestAccessService));
         }
 
         public void Open()

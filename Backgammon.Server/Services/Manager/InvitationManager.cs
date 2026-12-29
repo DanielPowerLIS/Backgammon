@@ -227,10 +227,15 @@ namespace Backgammon.Server.Services.Manager
 
         private static void CheckExpirations(object state)
         {
-            var notices = new List<InvitationNotice>();
             DateTime currentTimeUtc = DateTime.UtcNow;
+            CloseExpiredInvitations(InvitationInboxes.Values, currentTimeUtc);
+        }
 
-            foreach (InvitationInbox inbox in InvitationInboxes.Values)
+        internal static void CloseExpiredInvitations(IEnumerable<InvitationInbox> inboxes, DateTime currentTimeUtc)
+        {
+            var notices = new List<InvitationNotice>();
+
+            foreach (InvitationInbox inbox in inboxes)
             {
                 lock (inbox.Queue)
                 {

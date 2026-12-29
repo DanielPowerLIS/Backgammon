@@ -78,6 +78,7 @@ namespace Backgammon.Server.Tests.Services.Implementations
         [DataRow("closed-room", ErrorCodes.LobbyUnavailable)]
         [DataRow("outsider", ErrorCodes.AccessDenied)]
         [DataRow("expired-session", ErrorCodes.SessionExpired)]
+        [DataRow("null-room", ErrorCodes.InvalidRequest)]
         public void JoinLobbyChat_InvalidConnection_ReturnsSpecificFault(string failure, string expected)
         {
             var callback = new ChatRecorder();
@@ -103,6 +104,41 @@ namespace Backgammon.Server.Tests.Services.Implementations
             service.SendMessage(TestRoom.Host.Session.SessionId, TestRoom.RoomId, "Are you still there?");
 
             Assert.IsNull(callback.LastMessage);
+        }
+
+        [TestMethod]
+        [TestCategory("Alternate")]
+        public void LeaveLobbyChat_RoomAlreadyClosed_StillAllowsHostToUseChatInNewRoom()
+        {
+            var callback = new ChatRecorder();
+            var service = new ChatService(() => callback);
+            var host = TestRoom.Host;
+            LobbyManager.LeaveRoomAsHost(host.Session, TestRoom.RoomId);
+            service.LeaveLobbyChat(host.Session.SessionId, TestRoom.RoomId);
+            Lobby room = LobbyManager.CreateRoom(host, TestRoom.HostNotifications);
+
+            try
+            {
+                service.JoinLobbyChat(host.Session.SessionId, room.RoomId);
+                service.SendMessage(host.Session.SessionId, room.RoomId, "Chat is available.");
+
+                Assert.AreEqual("Chat is available.", callback.LastMessage?.Message);
+            }
+            finally
+            {
+                LobbyManager.LeaveRoomAsHost(host.Session, room.RoomId);
+            }
+        }
+
+        [TestMethod]
+        [TestCategory("Exception")]
+        public void LeaveLobbyChat_NullRoomIdentifier_ReturnsInvalidRequest()
+        {
+            var service = new ChatService();
+
+            string code = GetFaultCode(() => service.LeaveLobbyChat(TestRoom.Host.Session.SessionId, null));
+
+            Assert.AreEqual(ErrorCodes.InvalidRequest, code);
         }
 
         [TestMethod]
@@ -132,6 +168,9 @@ namespace Backgammon.Server.Tests.Services.Implementations
                     break;
                 case "expired-session":
                     sessionId = Guid.NewGuid().ToString();
+                    break;
+                case "null-room":
+                    roomId = null;
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(failure));

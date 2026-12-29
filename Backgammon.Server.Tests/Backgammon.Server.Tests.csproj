@@ -90,6 +90,10 @@
     <Reference Include="MailKit">
       <HintPath>..\packages\MailKit.5.2.0\lib\net47\MailKit.dll</HintPath>
     </Reference>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.10.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="MimeKit.Core">
       <HintPath>..\packages\MimeKit.Core.5.2.0\lib\net47\MimeKit.Core.dll</HintPath>
     </Reference>
@@ -129,6 +133,8 @@
     <Compile Include="Domain\MatchBoardFactoryTests.cs" />
     <Compile Include="Domain\MatchClockTests.cs" />
     <Compile Include="Domain\MatchClockFlowTests.cs" />
+    <Compile Include="Domain\MatchDiceFlowTests.cs" />
+    <Compile Include="Domain\MatchStateValidationTests.cs" />
     <Compile Include="Domain\MatchCompletionTests.cs" />
     <Compile Include="Domain\MatchResultPersistenceTests.cs" />
     <Compile Include="Domain\MatchMovementTests.cs" />
@@ -137,6 +143,8 @@
     <Compile Include="Domain\MatchTurnHistoryTests.cs" />
     <Compile Include="Domain\MatchTurnTests.cs" />
     <Compile Include="Services\AccountRepositoryStub.cs" />
+    <Compile Include="Services\Hosting\RecordingHost.cs" />
+    <Compile Include="Services\Hosting\ServerHostLifecycleTests.cs" />
     <Compile Include="Persistence\AccountRepositoryTests.cs" />
     <Compile Include="Persistence\FriendRepositoryTests.cs" />
     <Compile Include="Persistence\FriendRepositoryTestData.cs" />
@@ -171,7 +179,9 @@
     <Compile Include="Services\Implementations\VerificationDeliveryFlowTests.cs" />
     <Compile Include="Services\Manager\ChatManagerTests.cs" />
     <Compile Include="Services\Manager\InvitationManagerTests.cs" />
+    <Compile Include="Services\Manager\InvitationExpirationFlowTests.cs" />
     <Compile Include="Services\Manager\LobbyManagerTests.cs" />
+    <Compile Include="Services\Manager\MatchAndLobbyAvailabilityTests.cs" />
     <Compile Include="Services\Implementations\LobbyServiceTests.cs" />
     <Compile Include="Services\Manager\MatchManagerTests.cs" />
     <Compile Include="Services\Manager\MatchPreparationManagerTests.cs" />
@@ -185,6 +195,8 @@
     <Compile Include="Services\Manager\PlayerSessionManagerTests.cs" />
     <Compile Include="Services\Manager\VerificationManagerTests.cs" />
     <Compile Include="SupportServices\GuestUsernameGeneratorTests.cs" />
+    <Compile Include="SupportServices\EmailServiceTests.cs" />
+    <Compile Include="SupportServices\RecordingSmtpClient.cs" />
     <Compile Include="TestAssemblySetup.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

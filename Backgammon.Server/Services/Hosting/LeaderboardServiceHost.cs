@@ -1,3 +1,4 @@
+using System;
 using System.ServiceModel;
 
 using Backgammon.Server.Services.Implementations;
@@ -6,11 +7,11 @@ namespace Backgammon.Server.Services.Hosting
 {
     internal class LeaderboardServiceHost
     {
-        private readonly ServiceHost _serviceHost;
+        private readonly ICommunicationObject _serviceHost;
 
-        public LeaderboardServiceHost()
+        public LeaderboardServiceHost(Func<Type, ICommunicationObject> createHost)
         {
-            _serviceHost = new ServiceHost(typeof(LeaderboardService));
+            _serviceHost = createHost(typeof(LeaderboardService));
         }
 
         public void Open()  

@@ -172,10 +172,50 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.ThrowsExactly<ArgumentNullException>(() => MatchManager.StartTurnTimer(_host, null));
         }
 
+        [TestMethod]
+        [TestCategory("Alternate")]
+        public void ConfirmTurn_TimeExpiresDuringConfirmation_AwardsOpponentAndKeepsPreviousTurn()
+        {
+            StartTurn(hostTurn: true);
+            _match.State.Phase = MatchPhase.MovingCheckers;
+            ExpireAfterNextClockRead();
+
+            MatchState state = MatchManager.ConfirmTurn(_host, _match.State.Version);
+
+            Assert.AreEqual((MatchPhase.Finished, MatchEndReason.TimeExpired, _guest.PlayerId, _host.PlayerId),
+                (state.Phase, state.Result.Reason, state.Result.WinnerPlayerId, state.Turn.CurrentPlayerId));
+        }
+
+        [TestMethod]
+        [TestCategory("Alternate")]
+        public void MoveChecker_TimeExpiresWhileRemovingLastChecker_AwardsOpponentOnTime()
+        {
+            StartTurn(hostTurn: true);
+            _match.State.Phase = MatchPhase.MovingCheckers;
+            _match.State.Board = new MatchBoardState { BlueBorneOff = 14 };
+            _match.State.Board.Points[0].Owner = CheckerColor.Blue;
+            _match.State.Board.Points[0].Count = 1;
+            _match.State.Turn.Dice.FirstDieValue = 1;
+            _match.State.Turn.Dice.FirstDieRemainingUses = 1;
+            var move = new CheckerMove
+            {
+                SourcePointNumber = 1,
+                DestinationPointNumber = MatchBearingOff.BorneOffDestinationPointNumber,
+                FirstDieUses = 1
+            };
+            ExpireAfterNextClockRead();
+
+            MatchState state = MatchManager.MoveChecker(_host, move, _match.State.Version);
+
+            Assert.AreEqual((15, MatchPhase.Finished, MatchEndReason.TimeExpired, _guest.PlayerId),
+                (state.Board.BlueBorneOff, state.Phase, state.Result.Reason, state.Result.WinnerPlayerId));
+        }
+
         private ActiveMatch _match;
         private MatchPlayer _host;
         private MatchPlayer _guest;
         private TimeSpan _now;
+        private readonly Queue<TimeSpan> _clockReads = new Queue<TimeSpan>();
 
         public enum PlayerAction
         {
@@ -207,7 +247,21 @@ namespace Backgammon.Server.Tests.Services.Manager
             return new MatchClock(state, ReadTime);
         }
 
-        private TimeSpan ReadTime() => _now;
+        private TimeSpan ReadTime()
+        {
+            if (_clockReads.Count > 0)
+            {
+                _now = _clockReads.Dequeue();
+            }
+
+            return _now;
+        }
+
+        private void ExpireAfterNextClockRead()
+        {
+            _clockReads.Enqueue(TimeSpan.FromSeconds(11));
+            _clockReads.Enqueue(TimeSpan.FromSeconds(12));
+        }
 
         private void StartTurn(bool hostTurn)
         {

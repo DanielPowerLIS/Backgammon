@@ -14,6 +14,11 @@ namespace Backgammon.Server.Domain
 
         public static void RollDice(MatchState matchState, int playerId, CheckerColor playerColor)
         {
+            RollDice(matchState, playerId, playerColor, Die.Roll);
+        }
+
+        internal static void RollDice(MatchState matchState, int playerId, CheckerColor playerColor, Func<int> rollDie)
+        {
             if (matchState == null)
             {
                 throw new ArgumentNullException(nameof(matchState));
@@ -21,7 +26,7 @@ namespace Backgammon.Server.Domain
 
             ValidateRoll(matchState, playerId);
 
-            MatchDiceState diceState = CreateDice();
+            MatchDiceState diceState = CreateDice(rollDie);
 
             var movement = new MatchMovement(matchState.Board, diceState, playerColor);
             CheckerMove[] availableMoves = movement.GetAvailableMoves();
@@ -154,10 +159,10 @@ namespace Backgammon.Server.Domain
             }
         }
 
-        private static MatchDiceState CreateDice()
+        private static MatchDiceState CreateDice(Func<int> rollDie)
         {
-            int firstDieValue = Die.Roll();
-            int secondDieValue = Die.Roll();
+            int firstDieValue = rollDie();
+            int secondDieValue = rollDie();
             int remainingUses = SingleDieUses;
 
             if (firstDieValue == secondDieValue)

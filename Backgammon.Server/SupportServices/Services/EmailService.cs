@@ -1,4 +1,5 @@
-﻿using System.Configuration;
+﻿using System;
+using System.Configuration;
 
 using MailKit;
 using MailKit.Net.Smtp;
@@ -15,21 +16,28 @@ namespace Backgammon.Server.SupportServices.Services
         private readonly string _address;
         private readonly string _password;
         private readonly string _senderName;
+        private readonly Func<SmtpClient> _createClient;
 
         public EmailService()
+            : this(key => ConfigurationManager.AppSettings[key], () => new SmtpClient())
         {
-            _host = GetSetting("EmailHost");
-            _port = GetPort();
-            _address = GetSetting("EmailAddress");
-            _password = GetSetting("EmailPassword");
-            _senderName = GetSetting("EmailSenderName");
+        }
+
+        internal EmailService(Func<string, string> readSetting, Func<SmtpClient> createClient)
+        {
+            _host = GetSetting(readSetting, "EmailHost");
+            _port = GetPort(readSetting);
+            _address = GetSetting(readSetting, "EmailAddress");
+            _password = GetSetting(readSetting, "EmailPassword");
+            _senderName = GetSetting(readSetting, "EmailSenderName");
+            _createClient = createClient;
         }
 
         public void Send(string recipient, string subject, string body)
         {
             MimeMessage message = CreateMessage(recipient, subject, body);
 
-            using (var client = new SmtpClient())
+            using (SmtpClient client = _createClient())
             {
                 client.Connect(_host, _port, SecureSocketOptions.StartTls);
                 client.Authenticate(_address, _password);
@@ -61,9 +69,9 @@ namespace Backgammon.Server.SupportServices.Services
             return message;
         }
 
-        private string GetSetting(string key)
+        private static string GetSetting(Func<string, string> readSetting, string key)
         {
-            string value = ConfigurationManager.AppSettings[key];
+            string value = readSetting(key);
 
             if (string.IsNullOrWhiteSpace(value))
             {
@@ -73,9 +81,9 @@ namespace Backgammon.Server.SupportServices.Services
             return value;
         }
 
-        private int GetPort()
+        private static int GetPort(Func<string, string> readSetting)
         {
-            string portValue = GetSetting("EmailPort");
+            string portValue = GetSetting(readSetting, "EmailPort");
             bool validPort = int.TryParse(portValue, out int port);
 
             if (!validPort || port <= 0 || port > ushort.MaxValue)
