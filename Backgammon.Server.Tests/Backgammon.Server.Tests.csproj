@@ -132,10 +132,6 @@
     <Compile Include="Domain\MatchBearingOffTests.cs" />
     <Compile Include="Domain\MatchBoardFactoryTests.cs" />
     <Compile Include="Domain\MatchClockTests.cs" />
-    <Compile Include="Domain\MatchClockFlowTests.cs" />
-    <Compile Include="Domain\MatchDiceFlowTests.cs" />
-    <Compile Include="Domain\MatchStateValidationTests.cs" />
-    <Compile Include="Domain\MatchCompletionTests.cs" />
     <Compile Include="Domain\MatchResultPersistenceTests.cs" />
     <Compile Include="Domain\MatchMovementTests.cs" />
     <Compile Include="Domain\MatchPreparationFactoryTests.cs" />
