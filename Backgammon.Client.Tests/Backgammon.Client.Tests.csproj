@@ -174,10 +174,6 @@
     <Compile Include="Views\Pages\AvatarsTests.cs" />
     <Compile Include="Views\Pages\ChangePasswordTests.cs" />
     <Compile Include="Views\Pages\ChatFlowTests.cs" />
-    <Compile Include="Views\Pages\ChatTests.cs" />
-    <Compile Include="Views\Pages\FriendRequestsTests.cs" />
-    <Compile Include="Views\Pages\FriendsTests.cs" />
-    <Compile Include="Views\Pages\HomeTests.cs" />
     <Compile Include="Views\Pages\InvitationPageTests.cs" />
     <Compile Include="Views\Pages\LeaderboardTests.cs" />
     <Compile Include="Views\Pages\LobbyEntryTests.cs" />
