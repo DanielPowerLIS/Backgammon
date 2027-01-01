@@ -162,6 +162,188 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.Throws<KeyNotFoundException>(() => InvitationManager.Enqueue(next));
         }
 
+        [TestMethod]
+        public void Reject_ThreeInvitations_DeliversInArrivalOrder()
+        {
+            InvitationEntry first = CreateEntry();
+            InvitationEntry second = CreateEntry();
+            InvitationEntry third = CreateEntry();
+            InvitationManager.Enqueue(first);
+            InvitationManager.Enqueue(second);
+            InvitationManager.Enqueue(third);
+
+            InvitationManager.Reject(_recipientId, first.InvitationId);
+            InvitationManager.Reject(_recipientId, second.InvitationId);
+
+            Assert.AreSequenceEqual(
+                new[] { first.InvitationId, second.InvitationId, third.InvitationId },
+                _callback.ReceivedIds());
+        }
+
+        [TestMethod]
+        public void Accept_QueuedInvitation_RejectsRequest()
+        {
+            InvitationManager.Enqueue(CreateEntry());
+            InvitationEntry queued = CreateEntry();
+            InvitationManager.Enqueue(queued);
+
+            Assert.Throws<KeyNotFoundException>(() =>
+                InvitationManager.Accept(_recipientId, queued.InvitationId));
+        }
+
+        [TestMethod]
+        public void Reject_QueuedInvitation_RejectsRequest()
+        {
+            InvitationManager.Enqueue(CreateEntry());
+            InvitationEntry queued = CreateEntry();
+            InvitationManager.Enqueue(queued);
+
+            Assert.Throws<KeyNotFoundException>(() =>
+                InvitationManager.Reject(_recipientId, queued.InvitationId));
+        }
+
+        [TestMethod]
+        public void Accept_OtherRecipientInvitation_RejectsRequest()
+        {
+            InvitationEntry entry = CreateEntry();
+            InvitationManager.Enqueue(entry);
+            int otherRecipient = _recipientId + 1000000;
+            string otherSession = Guid.NewGuid().ToString();
+            InvitationManager.Register(otherSession, otherRecipient, new InvitationRecorder());
+
+            try
+            {
+                Assert.Throws<KeyNotFoundException>(() =>
+                    InvitationManager.Accept(otherRecipient, entry.InvitationId));
+            }
+            finally
+            {
+                InvitationManager.Unregister(otherSession);
+            }
+        }
+
+        [TestMethod]
+        public void Accept_ExpiredBeforeTimer_RejectsInvitation()
+        {
+            InvitationEntry entry = CreateEntry();
+            InvitationManager.Enqueue(entry);
+            entry.ExpiresAtUtc = DateTime.UtcNow.AddSeconds(-1);
+
+            bool rejected = false;
+
+            try
+            {
+                InvitationManager.Accept(_recipientId, entry.InvitationId);
+            }
+            catch (TimeoutException)
+            {
+                rejected = true;
+            }
+            catch (KeyNotFoundException)
+            {
+                rejected = true;
+            }
+
+            Assert.IsTrue(rejected);
+        }
+
+        [TestMethod]
+        public void Register_ExpiredActive_DoesNotDeliverToReplacement()
+        {
+            InvitationEntry entry = CreateEntry();
+            InvitationManager.Enqueue(entry);
+            entry.ExpiresAtUtc = DateTime.UtcNow.AddSeconds(-1);
+            var replacement = new InvitationRecorder();
+
+            InvitationManager.Register(_sessionId, _recipientId, replacement);
+
+            Assert.IsEmpty(replacement.Received);
+        }
+
+        [TestMethod]
+        public void Accept_WithTwoQueued_ClearsEntireQueue()
+        {
+            InvitationEntry active = CreateEntry();
+            InvitationManager.Enqueue(active);
+            InvitationManager.Enqueue(CreateEntry());
+            InvitationManager.Enqueue(CreateEntry());
+            InvitationManager.Accept(_recipientId, active.InvitationId);
+            InvitationEntry next = CreateEntry();
+
+            InvitationManager.Enqueue(next);
+
+            Assert.AreSequenceEqual(new[] { active.InvitationId, next.InvitationId },
+                _callback.ReceivedIds());
+        }
+
+        [TestMethod]
+        public void Reject_ExpiredQueuedInvitation_SkipsIt()
+        {
+            InvitationEntry active = CreateEntry();
+            InvitationEntry expired = CreateEntry();
+            InvitationEntry valid = CreateEntry();
+            InvitationManager.Enqueue(active);
+            InvitationManager.Enqueue(expired);
+            InvitationManager.Enqueue(valid);
+            expired.ExpiresAtUtc = DateTime.UtcNow.AddSeconds(-1);
+
+            InvitationManager.Reject(_recipientId, active.InvitationId);
+
+            Assert.AreSequenceEqual(new[] { active.InvitationId, valid.InvitationId },
+                _callback.ReceivedIds());
+        }
+
+        [TestMethod]
+        public void Unregister_OldSession_DoesNotRemoveReplacement()
+        {
+            string replacementSession = Guid.NewGuid().ToString();
+            var replacement = new InvitationRecorder();
+            InvitationManager.Register(replacementSession, _recipientId, replacement);
+            InvitationEntry entry = CreateEntry();
+
+            try
+            {
+                InvitationManager.Unregister(_sessionId);
+                InvitationManager.Enqueue(entry);
+
+                Assert.AreSequenceEqual(new[] { entry.InvitationId }, replacement.ReceivedIds());
+            }
+            finally
+            {
+                InvitationManager.Unregister(replacementSession);
+            }
+        }
+
+        [TestMethod]
+        public void Enqueue_FailedRecipient_DoesNotBlockAnotherRecipient()
+        {
+            var failure = new InvitationRecorder(failDelivery: true);
+            InvitationManager.Register(_sessionId, _recipientId, failure);
+            InvitationManager.Enqueue(CreateEntry());
+            int otherRecipient = _recipientId + 1000000;
+            string otherSession = Guid.NewGuid().ToString();
+            var otherCallback = new InvitationRecorder();
+            InvitationManager.Register(otherSession, otherRecipient, otherCallback);
+            var otherEntry = new InvitationEntry
+            {
+                RoomId = Guid.NewGuid().ToString(),
+                HostPlayerId = HostPlayerId,
+                HostUsername = HostUsername,
+                RecipientPlayerId = otherRecipient
+            };
+
+            try
+            {
+                InvitationManager.Enqueue(otherEntry);
+
+                Assert.AreSequenceEqual(new[] { otherEntry.InvitationId }, otherCallback.ReceivedIds());
+            }
+            finally
+            {
+                InvitationManager.Unregister(otherSession);
+            }
+        }
+
         private InvitationEntry CreateEntry()
         {
             return new InvitationEntry
