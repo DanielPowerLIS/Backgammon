@@ -8,6 +8,11 @@ namespace Backgammon.Server.SupportServices
 
         public string Generate(int codeLength)
         {
+            if (codeLength < 0)
+            {
+                throw new System.ArgumentOutOfRangeException(nameof(codeLength));
+            }
+
             char[] code = new char[codeLength];
             byte[] randomByte = new byte[1];
             int sampleLimit = byte.MaxValue + 1 - (byte.MaxValue + 1) % AllowedCharacters.Length;

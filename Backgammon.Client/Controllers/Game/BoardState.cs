@@ -84,6 +84,8 @@ namespace Backgammon.Client.Controllers.Game
                 PinkBorneOff = matchBoard.PinkBorneOff
             };
 
+            bool[] seenPoints = new bool[TotalPoints];
+
             foreach (MatchPointState sourcePoint in matchBoard.Points)
             {
                 if (sourcePoint == null)
@@ -93,6 +95,12 @@ namespace Backgammon.Client.Controllers.Game
 
                 BoardPoint targetPoint = boardState.GetPoint(sourcePoint.Number);
 
+                if (seenPoints[sourcePoint.Number - 1])
+                {
+                    throw new ArgumentException("The board contains a duplicate point.", nameof(matchBoard));
+                }
+
+                seenPoints[sourcePoint.Number - 1] = true;
                 targetPoint.Owner = sourcePoint.Owner;
                 targetPoint.Count = sourcePoint.Count;
             }

@@ -132,14 +132,17 @@
     <Compile Include="Domain\MatchBearingOffTests.cs" />
     <Compile Include="Domain\MatchBoardFactoryTests.cs" />
     <Compile Include="Domain\MatchClockTests.cs" />
+    <Compile Include="Domain\MatchClockBoundaryTests.cs" />
     <Compile Include="Domain\MatchClockFlowTests.cs" />
     <Compile Include="Domain\MatchDiceFlowTests.cs" />
     <Compile Include="Domain\MatchStateValidationTests.cs" />
     <Compile Include="Domain\MatchCompletionTests.cs" />
     <Compile Include="Domain\MatchResultPersistenceTests.cs" />
     <Compile Include="Domain\MatchMovementTests.cs" />
+    <Compile Include="Domain\MatchMovementBoundaryTests.cs" />
     <Compile Include="Domain\MatchPreparationFactoryTests.cs" />
     <Compile Include="Domain\MatchStateFactoryTests.cs" />
+    <Compile Include="Domain\MatchStateCopyBoundaryTests.cs" />
     <Compile Include="Domain\MatchTurnHistoryTests.cs" />
     <Compile Include="Domain\MatchTurnTests.cs" />
     <Compile Include="Services\AccountRepositoryStub.cs" />
@@ -195,6 +198,9 @@
     <Compile Include="Services\Manager\PlayerSessionManagerTests.cs" />
     <Compile Include="Services\Manager\VerificationManagerTests.cs" />
     <Compile Include="SupportServices\GuestUsernameGeneratorTests.cs" />
+    <Compile Include="SupportServices\HashServiceTests.cs" />
+    <Compile Include="SupportServices\PasswordHashServiceTests.cs" />
+    <Compile Include="SupportServices\CodeGeneratorTests.cs" />
     <Compile Include="SupportServices\EmailServiceTests.cs" />
     <Compile Include="SupportServices\RecordingSmtpClient.cs" />
     <Compile Include="TestAssemblySetup.cs" />

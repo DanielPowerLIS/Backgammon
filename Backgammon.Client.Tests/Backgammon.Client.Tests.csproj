@@ -142,6 +142,7 @@
     <Compile Include="Controllers\Chat\ChatControllerTests.cs" />
     <Compile Include="Controllers\Chat\ChatChannelLifecycleTests.cs" />
     <Compile Include="Controllers\Game\BoardStateTests.cs" />
+    <Compile Include="Controllers\Game\BoardSnapshotBoundaryTests.cs" />
     <Compile Include="Controllers\Game\GameCallbackTests.cs" />
     <Compile Include="Controllers\Game\GameTransportTests.cs" />
     <Compile Include="Controllers\Friends\FriendControllerTests.cs" />

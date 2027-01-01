@@ -90,6 +90,11 @@ namespace Backgammon.Server.SupportServices.Services
             byte[] salt = Convert.FromBase64String(parts[2]);
             byte[] expectedHash = Convert.FromBase64String(parts[3]);
 
+            if (salt.Length < 8 || expectedHash.Length != HashLength)
+            {
+                return false;
+            }
+
             Rfc2898DeriveBytes derivation = new Rfc2898DeriveBytes(password, salt, 
                 int.Parse(parts[1]), HashAlgorithmName.SHA256);
 
