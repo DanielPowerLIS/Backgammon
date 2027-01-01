@@ -136,6 +136,7 @@
     <Compile Include="Domain\MatchDiceFlowTests.cs" />
     <Compile Include="Domain\MatchStateValidationTests.cs" />
     <Compile Include="Domain\MatchCompletionTests.cs" />
+    <Compile Include="Domain\MatchResultPersistenceTests.cs" />
     <Compile Include="Domain\MatchMovementTests.cs" />
     <Compile Include="Domain\MatchPreparationFactoryTests.cs" />
     <Compile Include="Domain\MatchStateFactoryTests.cs" />
@@ -157,6 +158,7 @@
     <Compile Include="Services\ProfileRepositoryStub.cs" />
     <Compile Include="Services\Implementations\AuthenticationServiceTests.cs" />
     <Compile Include="Services\Implementations\ChatServiceTests.cs" />
+    <Compile Include="Services\Implementations\FriendServiceTests.cs" />
     <Compile Include="Services\Implementations\FriendServiceFlowTests.cs" />
     <Compile Include="Services\Implementations\GameServiceTests.cs" />
     <Compile Include="Services\Implementations\GameCommandContractTests.cs" />
@@ -181,6 +183,8 @@
     <Compile Include="Services\Manager\LobbyManagerTests.cs" />
     <Compile Include="Services\Manager\MatchAndLobbyAvailabilityTests.cs" />
     <Compile Include="Services\Implementations\LobbyServiceTests.cs" />
+    <Compile Include="Services\Manager\MatchManagerTests.cs" />
+    <Compile Include="Services\Manager\MatchPreparationManagerTests.cs" />
     <Compile Include="Services\Manager\MatchTurnManagerTests.cs" />
     <Compile Include="Services\Manager\MatchTimeoutFlowTests.cs" />
     <Compile Include="Services\Manager\OpeningRollFlowTests.cs" />
