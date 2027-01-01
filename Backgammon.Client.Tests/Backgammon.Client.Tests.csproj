@@ -148,8 +148,8 @@
     <Compile Include="Controllers\Invitations\InvitationControllerTests.cs" />
     <Compile Include="Controllers\Lobby\LobbyControllerTests.cs" />
     <Compile Include="Controllers\Preinitiation\PreinitiationControllerTests.cs" />
-    <Compile Include="Controllers\Match\MatchControllerTests.cs" />
     <Compile Include="Controllers\Profile\ProfileControllerTests.cs" />
+    <Compile Include="Controllers\Match\MatchControllerTests.cs" />
     <Compile Include="Controllers\PasswordChange\PasswordChangeControllerTests.cs" />
     <Compile Include="Controllers\Registration\RegistrationControllerTests.cs" />
     <Compile Include="Controllers\Verification\VerificationControllerTests.cs" />
@@ -184,6 +184,10 @@
     <Compile Include="Views\Pages\AvatarsTests.cs" />
     <Compile Include="Views\Pages\ChangePasswordTests.cs" />
     <Compile Include="Views\Pages\ChatFlowTests.cs" />
+    <Compile Include="Views\Pages\ChatTests.cs" />
+    <Compile Include="Views\Pages\FriendRequestsTests.cs" />
+    <Compile Include="Views\Pages\FriendsTests.cs" />
+    <Compile Include="Views\Pages\HomeTests.cs" />
     <Compile Include="Views\Pages\InvitationPageTests.cs" />
     <Compile Include="Views\Pages\LeaderboardTests.cs" />
     <Compile Include="Views\Pages\LobbyEntryTests.cs" />
