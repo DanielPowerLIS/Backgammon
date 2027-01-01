@@ -149,8 +149,13 @@
     <Compile Include="Controllers\Lobby\LobbyControllerTests.cs" />
     <Compile Include="Controllers\Preinitiation\PreinitiationControllerTests.cs" />
     <Compile Include="Controllers\Match\MatchControllerTests.cs" />
+    <Compile Include="Controllers\Profile\ProfileControllerTests.cs" />
+    <Compile Include="Controllers\PasswordChange\PasswordChangeControllerTests.cs" />
+    <Compile Include="Controllers\Registration\RegistrationControllerTests.cs" />
+    <Compile Include="Controllers\Verification\VerificationControllerTests.cs" />
     <Compile Include="Controllers\Verification\VerificationRoutingTests.cs" />
     <Compile Include="Log4NetApplicationLoggerTests.cs" />
+    <Compile Include="Settings\Localization\LocalizationServiceTests.cs" />
     <Compile Include="Views\AvatarImageTestData.cs" />
     <Compile Include="Views\DispatcherWait.cs" />
     <Compile Include="Views\MainWindowTests.cs" />
