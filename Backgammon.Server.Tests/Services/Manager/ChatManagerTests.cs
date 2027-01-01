@@ -50,7 +50,8 @@ namespace Backgammon.Server.Tests.Services.Manager
 
             List<ChatMessage> history = ChatManager.JoinChat(room, TestRoom.Guest.Session, callback);
 
-            Assert.AreSequenceEqual(new[] { first, second }, history);
+            Assert.AreSequenceEqual(new[] { first.Message, second.Message },
+                history.Select(message => message.Message));
         }
 
         [TestMethod]
@@ -218,7 +219,8 @@ namespace Backgammon.Server.Tests.Services.Manager
 
             List<ChatMessage> current = ChatManager.JoinChat(room, host, new ChatRecorder());
 
-            Assert.AreSequenceEqual(new[] { sent }, current);
+            Assert.AreSequenceEqual(new[] { sent.Message },
+                current.Select(message => message.Message));
         }
 
         [TestMethod]
@@ -243,6 +245,153 @@ namespace Backgammon.Server.Tests.Services.Manager
             var callback = new ChatRecorder();
 
             Assert.Throws<UnauthorizedAccessException>(() => ChatManager.JoinChat(room, TestRoom.Guest.Session, callback));
+        }
+
+        [TestMethod]
+        public void SendMessage_EditedSessionName_UsesSavedLobbyName()
+        {
+            LobbySession room = Room;
+            var sender = new PlayerSession
+            {
+                PlayerId = TestRoom.Host.Session.PlayerId,
+                Username = "Impersonated"
+            };
+
+            ChatMessage sent = ChatManager.SendMessage(room, sender, "Hello");
+
+            Assert.AreEqual(room.RoomData.HostUsername, sent.SenderUsername);
+        }
+
+        [TestMethod]
+        public void JoinChat_AlternatingSenders_KeepsChronologicalOrder()
+        {
+            TestRoom.JoinGuest();
+            LobbySession room = Room;
+            ChatManager.SendMessage(room, TestRoom.Host.Session, "First");
+            ChatManager.SendMessage(room, TestRoom.Guest.Session, "Second");
+            ChatManager.SendMessage(room, TestRoom.Host.Session, "Third");
+
+            List<ChatMessage> history = ChatManager.JoinChat(
+                room, TestRoom.Guest.Session, new ChatRecorder());
+
+            Assert.AreSequenceEqual(new[] { "First", "Second", "Third" },
+                history.Select(message => message.Message));
+        }
+
+        [TestMethod]
+        public void JoinChat_EditingReturnedMessage_DoesNotChangeStoredHistory()
+        {
+            LobbySession room = Room;
+            ChatManager.SendMessage(room, TestRoom.Host.Session, "Original");
+            List<ChatMessage> firstRead = ChatManager.JoinChat(
+                room, TestRoom.Host.Session, new ChatRecorder());
+            firstRead[0].Message = "Changed";
+
+            List<ChatMessage> secondRead = ChatManager.JoinChat(
+                room, TestRoom.Host.Session, new ChatRecorder());
+
+            Assert.AreEqual("Original", secondRead[0].Message);
+        }
+
+        [TestMethod]
+        public void JoinChat_ReplacingFailedCallback_UsesNewCallback()
+        {
+            LobbySession room = Room;
+            var oldCallback = new ChatRecorder(new CommunicationException("Old connection lost."));
+            var replacement = new ChatRecorder();
+            ChatManager.JoinChat(room, TestRoom.Host.Session, oldCallback);
+            ChatManager.JoinChat(room, TestRoom.Host.Session, replacement);
+
+            ChatManager.SendMessage(room, TestRoom.Host.Session, "New connection");
+
+            Assert.AreEqual((0, 1), (oldCallback.DeliveryAttempts, replacement.DeliveryAttempts));
+        }
+
+        [TestMethod]
+        public void LeaveChat_GuestLeaves_HostStillReceivesMessages()
+        {
+            TestRoom.JoinGuest();
+            LobbySession room = Room;
+            var hostCallback = new ChatRecorder();
+            ChatManager.JoinChat(room, TestRoom.Host.Session, hostCallback);
+            ChatManager.JoinChat(room, TestRoom.Guest.Session, new ChatRecorder());
+            ChatManager.LeaveChat(room, TestRoom.Guest.Session);
+
+            ChatManager.SendMessage(room, TestRoom.Host.Session, "Still connected");
+
+            Assert.AreEqual(1, hostCallback.DeliveryAttempts);
+        }
+
+        [TestMethod]
+        public void KickGuest_PreviousChatMessages_ClearsHistory()
+        {
+            TestRoom.JoinGuest();
+            LobbySession room = Room;
+            ChatManager.SendMessage(room, TestRoom.Guest.Session, "Before kick");
+
+            LobbyManager.KickGuest(TestRoom.Host.Session, TestRoom.RoomId);
+
+            Assert.IsEmpty(room.ChatMessages);
+        }
+
+        [TestMethod]
+        public void JoinChat_ReplacementGuest_DoesNotSeePreviousGuestHistory()
+        {
+            TestRoom.JoinGuest();
+            LobbySession room = Room;
+            ChatManager.SendMessage(room, TestRoom.Guest.Session, "Private to old guest");
+            LobbyManager.KickGuest(TestRoom.Host.Session, TestRoom.RoomId);
+            LobbyPlayer replacement = TestRoom.CreatePlayer();
+            LobbyManager.JoinRoom(replacement, TestRoom.RoomId, new LobbyCloseRecorder());
+
+            List<ChatMessage> history = ChatManager.JoinChat(
+                room, replacement.Session, new ChatRecorder());
+
+            Assert.IsEmpty(history);
+        }
+
+        [TestMethod]
+        public void SendMessage_DeliveryFails_KeepsAcceptedMessageInHistory()
+        {
+            LobbySession room = Room;
+            ChatManager.JoinChat(room, TestRoom.Host.Session,
+                new ChatRecorder(new TimeoutException("Callback unavailable.")));
+
+            ChatManager.SendMessage(room, TestRoom.Host.Session, "Keep this");
+
+            List<ChatMessage> history = ChatManager.JoinChat(
+                room, TestRoom.Host.Session, new ChatRecorder());
+            Assert.AreEqual("Keep this", history.Single().Message);
+        }
+
+        [TestMethod]
+        public void SendMessage_OutsidePlayer_DoesNotStoreMessage()
+        {
+            LobbySession room = Room;
+            LobbyPlayer outsider = TestRoom.CreatePlayer();
+            bool rejected = false;
+
+            try
+            {
+                ChatManager.SendMessage(room, outsider.Session, "Not allowed");
+            }
+            catch (UnauthorizedAccessException)
+            {
+                rejected = true;
+            }
+
+            Assert.AreEqual((true, 0), (rejected, room.ChatMessages.Count));
+        }
+
+        [TestMethod]
+        public void SendMessage_PaddedText_KeepsInteriorSpaces()
+        {
+            LobbySession room = Room;
+
+            ChatMessage sent = ChatManager.SendMessage(
+                room, TestRoom.Host.Session, "  two  words  ");
+
+            Assert.AreEqual("two  words", sent.Message);
         }
 
         private static Exception CreateDeliveryError(DeliveryFailure failure)

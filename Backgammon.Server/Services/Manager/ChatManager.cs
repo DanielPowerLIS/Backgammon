@@ -31,7 +31,17 @@ namespace Backgammon.Server.Services.Manager
             lock (lobbySession.Queue)
             {
                 RegisterChatCallback(lobbySession, playerSession, chatCallback);
-                chatMessages = new List<ChatMessage>(lobbySession.ChatMessages);
+                chatMessages = new List<ChatMessage>();
+
+                foreach (ChatMessage savedMessage in lobbySession.ChatMessages)
+                {
+                    chatMessages.Add(new ChatMessage
+                    {
+                        SenderPlayerId = savedMessage.SenderPlayerId,
+                        SenderUsername = savedMessage.SenderUsername,
+                        Message = savedMessage.Message
+                    });
+                }
             }
 
             return chatMessages;

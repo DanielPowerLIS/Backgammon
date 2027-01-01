@@ -182,5 +182,170 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.Throws<UnauthorizedAccessException>(
                 () => manager.GetSession(session.SessionId, false));
         }
+
+        [TestMethod]
+        public void CreateSession_Token_ContainsThirtyTwoBytes()
+        {
+            var manager = new PlayerSessionManager();
+            PlayerSession session = manager.CreateSession(ProfileId, "Rosa");
+
+            try
+            {
+                byte[] token = Convert.FromBase64String(session.SessionId);
+
+                Assert.AreEqual(32, token.Length);
+            }
+            finally
+            {
+                manager.RemoveSession(session.SessionId);
+            }
+        }
+
+        [TestMethod]
+        public void CreateSession_SameAccount_GeneratesDistinctTokens()
+        {
+            var manager = new PlayerSessionManager();
+            PlayerSession first = manager.CreateSession(ProfileId, "Rosa");
+            PlayerSession second = manager.CreateSession(ProfileId, "Rosa");
+
+            try
+            {
+                Assert.AreNotEqual(first.SessionId, second.SessionId);
+            }
+            finally
+            {
+                manager.RemoveSession(first.SessionId);
+                manager.RemoveSession(second.SessionId);
+            }
+        }
+
+        [TestMethod]
+        public void RemoveSession_OneOfTwo_KeepsOtherAccessible()
+        {
+            var manager = new PlayerSessionManager();
+            PlayerSession first = manager.CreateSession(ProfileId, "Rosa");
+            PlayerSession second = manager.CreateSession(ProfileId, "Rosa");
+
+            try
+            {
+                manager.RemoveSession(first.SessionId);
+
+                Assert.AreEqual(ProfileId, manager.GetSession(second.SessionId, false).PlayerId);
+            }
+            finally
+            {
+                manager.RemoveSession(second.SessionId);
+            }
+        }
+
+        [TestMethod]
+        public void RemoveSession_OneOfTwo_KeepsPlayerOnline()
+        {
+            var manager = new PlayerSessionManager();
+            PlayerSession first = manager.CreateSession(ProfileId, "Rosa");
+            PlayerSession second = manager.CreateSession(ProfileId, "Rosa");
+
+            try
+            {
+                manager.RemoveSession(first.SessionId);
+
+                Assert.IsTrue(manager.IsPlayerOnline(ProfileId));
+            }
+            finally
+            {
+                manager.RemoveSession(second.SessionId);
+            }
+        }
+
+        [TestMethod]
+        public void RemoveSession_LastSession_MarksPlayerOffline()
+        {
+            var manager = new PlayerSessionManager();
+            PlayerSession first = manager.CreateSession(ProfileId, "Rosa");
+            PlayerSession second = manager.CreateSession(ProfileId, "Rosa");
+
+            manager.RemoveSession(first.SessionId);
+            manager.RemoveSession(second.SessionId);
+
+            Assert.IsFalse(manager.IsPlayerOnline(ProfileId));
+        }
+
+        [TestMethod]
+        public void IsPlayerOnline_UnknownPlayer_ReturnsFalse()
+        {
+            var manager = new PlayerSessionManager();
+
+            Assert.IsFalse(manager.IsPlayerOnline(int.MaxValue));
+        }
+
+        [TestMethod]
+        public void CreateGuestSession_PlayerId_IsNegative()
+        {
+            var manager = new PlayerSessionManager();
+            PlayerSession guest = manager.CreateGuestSession();
+
+            try
+            {
+                Assert.IsLessThan(0, guest.PlayerId);
+            }
+            finally
+            {
+                manager.RemoveSession(guest.SessionId);
+            }
+        }
+
+        [TestMethod]
+        public void CreateGuestSession_TwoGuests_HaveDifferentIds()
+        {
+            var manager = new PlayerSessionManager();
+            PlayerSession first = manager.CreateGuestSession();
+            PlayerSession second = manager.CreateGuestSession();
+
+            try
+            {
+                Assert.AreNotEqual(first.PlayerId, second.PlayerId);
+            }
+            finally
+            {
+                manager.RemoveSession(first.SessionId);
+                manager.RemoveSession(second.SessionId);
+            }
+        }
+
+        [TestMethod]
+        public void CreateGuestSession_GuestFlag_IsTrue()
+        {
+            var manager = new PlayerSessionManager();
+            PlayerSession guest = manager.CreateGuestSession();
+
+            try
+            {
+                Assert.IsTrue(manager.GetSession(guest.SessionId, false).IsGuest);
+            }
+            finally
+            {
+                manager.RemoveSession(guest.SessionId);
+            }
+        }
+
+        [TestMethod]
+        public void GetSession_EditingReturnedExpiry_DoesNotChangeStoredExpiry()
+        {
+            var manager = new PlayerSessionManager();
+            PlayerSession session = manager.CreateSession(ProfileId, "Rosa");
+
+            try
+            {
+                PlayerSession copy = manager.GetSession(session.SessionId, false);
+                copy.ExpiresAtUtc = DateTime.MinValue;
+
+                Assert.AreEqual(session.ExpiresAtUtc,
+                    manager.GetSession(session.SessionId, false).ExpiresAtUtc);
+            }
+            finally
+            {
+                manager.RemoveSession(session.SessionId);
+            }
+        }
     }
 }

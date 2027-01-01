@@ -159,5 +159,128 @@ namespace Backgammon.Server.Tests.Services.Manager
             Assert.ThrowsExactly<UnauthorizedAccessException>(
                 () => LobbyManager.LeaveRoomAsGuest(outsider.Session, TestRoom.RoomId));
         }
+
+        [TestMethod]
+        public void Preparation_WaitingBeforeDeadline_KeepsRoomOpen()
+        {
+            ActiveMatch match = TestRoom.CreatePreparation(DateTime.UtcNow.AddSeconds(5));
+
+            LobbyManager.CloseRoomIfPreparationExpired(match);
+
+            Assert.AreEqual(TestRoom.RoomId,
+                LobbyManager.FindSavedLobbySession(TestRoom.RoomId).RoomData.RoomId);
+        }
+
+        [TestMethod]
+        public void Preparation_WaitingPastDeadline_RemovesMatch()
+        {
+            ActiveMatch match = TestRoom.CreatePreparation(DateTime.UtcNow.AddSeconds(-1));
+
+            LobbyManager.CloseRoomIfPreparationExpired(match);
+
+            Assert.IsNull(MatchManager.FindActiveMatch(match.Session.HostPlayerId));
+        }
+
+        [TestMethod]
+        public void Preparation_OpeningRollBeforeDeadline_KeepsRoomOpen()
+        {
+            ActiveMatch match = TestRoom.CreatePreparation(DateTime.UtcNow.AddSeconds(5));
+            match.Preparation.Phase = MatchPhase.OpeningRoll;
+
+            LobbyManager.CloseRoomIfPreparationExpired(match);
+
+            Assert.AreEqual(TestRoom.RoomId,
+                LobbyManager.FindSavedLobbySession(TestRoom.RoomId).RoomData.RoomId);
+        }
+
+        [TestMethod]
+        public void Preparation_OpeningRollPastDeadline_ClosesRoom()
+        {
+            ActiveMatch match = TestRoom.CreatePreparation(DateTime.UtcNow.AddSeconds(-1));
+            match.Preparation.Phase = MatchPhase.OpeningRoll;
+
+            LobbyManager.CloseRoomIfPreparationExpired(match);
+
+            Assert.Throws<KeyNotFoundException>(() =>
+                LobbyManager.FindSavedLobbySession(TestRoom.RoomId));
+        }
+
+        [TestMethod]
+        public void Preparation_TurnAlreadyStarted_ExpiredDeadlineDoesNotCancelMatch()
+        {
+            ActiveMatch match = TestRoom.CreatePreparation(DateTime.UtcNow.AddSeconds(-1));
+            match.Preparation.Phase = MatchPhase.WaitingForRoll;
+            match.State.Phase = MatchPhase.WaitingForRoll;
+
+            LobbyManager.CloseRoomIfPreparationExpired(match);
+
+            Assert.AreEqual(match.Session.MatchId,
+                MatchManager.FindActiveMatch(match.Session.HostPlayerId).MatchId);
+        }
+
+        [TestMethod]
+        public void Preparation_CountdownStarted_ExpiredWaitingTimerDoesNotCloseRoom()
+        {
+            ActiveMatch match = TestRoom.CreatePreparation(DateTime.UtcNow.AddSeconds(-1));
+            match.Preparation.Phase = MatchPhase.StartingCountdown;
+
+            LobbyManager.CloseRoomIfPreparationExpired(match);
+
+            Assert.AreEqual(TestRoom.RoomId,
+                LobbyManager.FindSavedLobbySession(TestRoom.RoomId).RoomData.RoomId);
+        }
+
+        [TestMethod]
+        public void Preparation_ReplacedMatch_ExpiredPreviousTimerKeepsNewMatch()
+        {
+            ActiveMatch oldMatch = TestRoom.CreatePreparation(DateTime.UtcNow.AddSeconds(-1));
+            oldMatch.State.Phase = MatchPhase.Finished;
+            MatchSession replacement = MatchManager.CreateMatch(
+                oldMatch.Session.HostPlayerId, oldMatch.Session.RoomId);
+
+            LobbyManager.CloseRoomIfPreparationExpired(oldMatch);
+
+            Assert.AreEqual(replacement.MatchId,
+                MatchManager.FindActiveMatch(replacement.HostPlayerId).MatchId);
+        }
+
+        [TestMethod]
+        public void Preparation_HostCallbackMissing_GuestStillReceivesClosure()
+        {
+            ActiveMatch match = TestRoom.CreatePreparation(DateTime.UtcNow.AddSeconds(-1));
+            LobbySession room = LobbyManager.FindSavedLobbySession(TestRoom.RoomId);
+            room.HostCallback = null;
+
+            LobbyManager.CloseRoomIfPreparationExpired(match);
+
+            Assert.AreSequenceEqual(
+                new[] { LobbyCloseReason.PreparationTimedOut },
+                TestRoom.GuestNotifications.CloseReasons);
+        }
+
+        [TestMethod]
+        public void Preparation_RepeatedExpiration_SendsOneClosurePerPlayer()
+        {
+            ActiveMatch match = TestRoom.CreatePreparation(DateTime.UtcNow.AddSeconds(-1));
+
+            LobbyManager.CloseRoomIfPreparationExpired(match);
+            LobbyManager.CloseRoomIfPreparationExpired(match);
+
+            Assert.AreEqual((1, 1),
+                (TestRoom.HostNotifications.CloseReasons.Count,
+                    TestRoom.GuestNotifications.CloseReasons.Count));
+        }
+
+        [TestMethod]
+        public void Preparation_CancelledMatch_ReportsTimeoutToParticipant()
+        {
+            ActiveMatch match = TestRoom.CreatePreparation(DateTime.UtcNow.AddSeconds(-1));
+            LobbyManager.CloseRoomIfPreparationExpired(match);
+
+            string errorCode = MatchManager.GetUnavailableMatchErrorCode(
+                match.Session.HostPlayerId, match.Session.RoomId, match.Session.MatchId);
+
+            Assert.AreEqual(ErrorCodes.PreparationTimedOut, errorCode);
+        }
     }
 }
