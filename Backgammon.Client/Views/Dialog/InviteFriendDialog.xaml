@@ -15,15 +15,10 @@
         WindowStartupLocation="CenterOwner">
 
     <Window.Resources>
-        <Style x:Key="InviteButtonStyle" TargetType="Button">
+        <Style x:Key="InviteButtonStyle" TargetType="Button" BasedOn="{StaticResource NeonButtonStyle}">
             <Setter Property="MinWidth" Value="90"/>
             <Setter Property="MinHeight" Value="32"/>
             <Setter Property="Padding" Value="8,4"/>
-            <Setter Property="Background" Value="#080D1A"/>
-            <Setter Property="Foreground" Value="#E795EC"/>
-            <Setter Property="BorderBrush" Value="#00C9F2"/>
-            <Setter Property="BorderThickness" Value="2"/>
-            <Setter Property="Cursor" Value="Hand"/>
         </Style>
     </Window.Resources>
 

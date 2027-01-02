@@ -656,6 +656,7 @@ namespace Backgammon.Client.Views.Pages
                 Properties.Resources.Title_LobbyKickConfirmation,
                 Properties.Resources.Message_LobbyKickConfirmation);
 
+            confirmation.UseDangerStyle();
             return confirmation.ShowOver(_findOwner());
         }
 

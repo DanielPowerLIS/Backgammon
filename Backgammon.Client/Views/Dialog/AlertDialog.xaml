@@ -41,12 +41,10 @@
             Content="{x:Static properties:Resources.Button_Accept}"
             Width="100"
             Height="30"
-            Foreground="#F19CFF"
-            Background="#07111F"
-            BorderBrush="#00d9ff"
+            Style="{StaticResource NeonButtonStyle}"
             HorizontalAlignment="Center"
             Grid.Row="2"
             Click="OnAcceptClick"
-            BorderThickness="2,2,2,2" />
+            BorderThickness="2" />
     </Grid>
 </Window>

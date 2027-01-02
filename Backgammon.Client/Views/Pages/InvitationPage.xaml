@@ -6,16 +6,11 @@
       Background="Transparent">
 
     <Page.Resources>
-        <Style x:Key="InvitationButtonStyle" TargetType="Button">
+        <Style x:Key="InvitationButtonStyle" TargetType="Button" BasedOn="{StaticResource NeonButtonStyle}">
             <Setter Property="MinWidth" Value="115"/>
             <Setter Property="MinHeight" Value="34"/>
             <Setter Property="Padding" Value="10,4"/>
-            <Setter Property="Background" Value="#080D1A"/>
-            <Setter Property="Foreground" Value="#E795EC"/>
-            <Setter Property="BorderBrush" Value="#00C9F2"/>
-            <Setter Property="BorderThickness" Value="2"/>
             <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Cursor" Value="Hand"/>
         </Style>
     </Page.Resources>
 

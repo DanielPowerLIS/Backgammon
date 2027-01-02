@@ -155,6 +155,7 @@ namespace Backgammon.Client.Views.Pages
         private bool ConfirmFriendRemoval(string title, string message)
         {
             var confirmation = new ConfirmationDialog(title, message);
+            confirmation.UseDangerStyle();
             return confirmation.ShowOver(Window.GetWindow(this));
         }
 

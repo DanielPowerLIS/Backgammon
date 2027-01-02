@@ -22,18 +22,7 @@
         <SolidColorBrush x:Key="ControlBackgroundBrush" Color="#080D1A"/>
         <SolidColorBrush x:Key="CyanAccentBrush" Color="#00C9F2"/>
         <SolidColorBrush x:Key="PinkAccentBrush" Color="#E795EC"/>
-        <Style x:Key="MainMenuButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource ControlBackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CyanAccentBrush}"/>
-            <Setter Property="BorderThickness" Value="2"/>
-            <Setter Property="Foreground" Value="{StaticResource PinkAccentBrush}"/>
-            <Setter Property="FontFamily" Value="Segoe UI"/>
-            <Setter Property="FontSize" Value="20"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Width" Value="280"/>
-            <Setter Property="Height"  Value="45"/>
-            <Setter Property="Margin" Value="0,0,0,8"/>
-        </Style>
+
         <Style x:Key="MainMenuNeonButtonStyle" TargetType="Button"
                BasedOn="{StaticResource NeonButtonStyle}">
             <Setter Property="FontSize" Value="20"/>
@@ -105,7 +94,7 @@
                 Grid.Row="2"
                 Content="¡"
                 ToolTip="{x:Static properties:Resources.TextBlock_Rules}"
-                Style="{StaticResource MainMenuButtonStyle}"
+                Style="{StaticResource MainMenuNeonButtonStyle}"
                 Width="45"
                 Height="35"
                 HorizontalAlignment="Right"
