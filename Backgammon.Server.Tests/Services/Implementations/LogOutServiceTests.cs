@@ -40,7 +40,7 @@ namespace Backgammon.Server.Tests.Services.Implementations
         }
 
         [TestMethod]
-        public void LogOut_PlayerHasSecondSession_PreservesSecondSession()
+        public void LogOut_ReplacedSession_PreservesCurrentSession()
         {
             var service = new LogOutService();
             PlayerSession secondSession = _sessions.CreateSession(PlayerId, Username);
@@ -105,7 +105,7 @@ namespace Backgammon.Server.Tests.Services.Implementations
         }
 
         [TestMethod]
-        public void LogOut_OnlyOneOfTwoSessions_PlayerIsStillOnline()
+        public void LogOut_ReplacedSession_PlayerIsStillOnline()
         {
             PlayerSession second = _sessions.CreateSession(PlayerId, Username);
             try

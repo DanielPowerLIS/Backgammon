@@ -1,5 +1,6 @@
 using System;
 using System.Threading;
+using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -220,7 +221,94 @@ namespace Backgammon.Server.Tests.Services.Manager
         }
 
         [TestMethod]
-        public void RemoveSession_OneOfTwo_KeepsOtherAccessible()
+        public void CreateSession_SameAccount_RevokesPreviousSession()
+        {
+            var manager = new PlayerSessionManager();
+            PlayerSession first = manager.CreateSession(ProfileId, "Rosa");
+            PlayerSession second = manager.CreateSession(ProfileId, "Rosa");
+
+            try
+            {
+                Assert.Throws<UnauthorizedAccessException>(
+                    () => manager.GetSession(first.SessionId, false));
+            }
+            finally
+            {
+                manager.RemoveSession(second.SessionId);
+            }
+        }
+
+        [TestMethod]
+        public void CreateSession_DifferentAccount_PreservesFirstSession()
+        {
+            var manager = new PlayerSessionManager();
+            PlayerSession first = manager.CreateSession(ProfileId, "Rosa");
+            PlayerSession second = manager.CreateSession(ProfileId + 1, "Alex");
+
+            try
+            {
+                Assert.AreEqual(ProfileId,
+                    manager.GetSession(first.SessionId, false).PlayerId);
+            }
+            finally
+            {
+                manager.RemoveSession(first.SessionId);
+                manager.RemoveSession(second.SessionId);
+            }
+        }
+
+        [TestMethod]
+        public void CreateSession_ConcurrentSignIns_KeepOneSession()
+        {
+            var manager = new PlayerSessionManager();
+            PlayerSession first;
+            PlayerSession second;
+
+            using (var start = new ManualResetEventSlim(false))
+            {
+                Task<PlayerSession> firstCreation = Task.Run(() =>
+                {
+                    start.Wait();
+                    PlayerSession session = manager.CreateSession(ProfileId, "Rosa");
+                    return session;
+                });
+                Task<PlayerSession> secondCreation = Task.Run(() =>
+                {
+                    start.Wait();
+                    PlayerSession session = manager.CreateSession(ProfileId, "Rosa");
+                    return session;
+                });
+
+                start.Set();
+                first = firstCreation.Result;
+                second = secondCreation.Result;
+            }
+
+            try
+            {
+                int activeCount = 0;
+
+                if (IsSessionActive(manager, first.SessionId))
+                {
+                    activeCount++;
+                }
+
+                if (IsSessionActive(manager, second.SessionId))
+                {
+                    activeCount++;
+                }
+
+                Assert.AreEqual(1, activeCount);
+            }
+            finally
+            {
+                manager.RemoveSession(first.SessionId);
+                manager.RemoveSession(second.SessionId);
+            }
+        }
+
+        [TestMethod]
+        public void RemoveSession_ReplacedSession_KeepsCurrentAccessible()
         {
             var manager = new PlayerSessionManager();
             PlayerSession first = manager.CreateSession(ProfileId, "Rosa");
@@ -239,7 +327,7 @@ namespace Backgammon.Server.Tests.Services.Manager
         }
 
         [TestMethod]
-        public void RemoveSession_OneOfTwo_KeepsPlayerOnline()
+        public void RemoveSession_ReplacedSession_KeepsPlayerOnline()
         {
             var manager = new PlayerSessionManager();
             PlayerSession first = manager.CreateSession(ProfileId, "Rosa");
@@ -258,7 +346,7 @@ namespace Backgammon.Server.Tests.Services.Manager
         }
 
         [TestMethod]
-        public void RemoveSession_LastSession_MarksPlayerOffline()
+        public void RemoveSession_CurrentSession_MarksPlayerOffline()
         {
             var manager = new PlayerSessionManager();
             PlayerSession first = manager.CreateSession(ProfileId, "Rosa");
@@ -345,6 +433,19 @@ namespace Backgammon.Server.Tests.Services.Manager
             finally
             {
                 manager.RemoveSession(session.SessionId);
+            }
+        }
+
+        private static bool IsSessionActive(PlayerSessionManager manager, string sessionId)
+        {
+            try
+            {
+                manager.GetSession(sessionId, false);
+                return true;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return false;
             }
         }
     }
