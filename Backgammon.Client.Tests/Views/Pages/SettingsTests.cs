@@ -22,7 +22,7 @@ namespace Backgammon.Client.Tests.Views.Pages
         [TestMethod]
         [DataRow(false, true)]
         [DataRow(true, false)]
-        public void Loaded_PlayerType_GatesAccountAndPasswordButtons(bool isGuest, bool expectedEnabled)
+        public void Loaded_PlayerType_SetsChangePasswordButtonAvailability(bool isGuest, bool expectedEnabled)
         {
             WpfTestApplication.LoadResources();
             PlayerSessionContext.SaveSession(new PlayerSession { IsGuest = isGuest });
@@ -30,8 +30,7 @@ namespace Backgammon.Client.Tests.Views.Pages
 
             page.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
 
-            Assert.AreEqual((expectedEnabled, expectedEnabled),
-                (page.buttonAccount.IsEnabled, page.buttonChangePassword.IsEnabled));
+            Assert.AreEqual(expectedEnabled, page.buttonChangePassword.IsEnabled);
         }
     }
 }

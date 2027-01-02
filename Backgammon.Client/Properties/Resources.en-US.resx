@@ -407,9 +407,6 @@ c) Move four checkers 6 points each.
   <data name="Button_CreateLobby" xml:space="preserve">
     <value>Create Lobby</value>
   </data>
-  <data name="TextBlock_Button_Account" xml:space="preserve">
-    <value>Account</value>
-  </data>
   <data name="Button_StartGame" xml:space="preserve">
     <value>Start game</value>
   </data>

@@ -4,13 +4,13 @@
   <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
     <!-- Diagram content (shape and connector positions) -->
     <edmx:Diagrams>
-      <Diagram DiagramId="f35935b5a0d4407bbe9a6a0ac0e47c84" Name="Diagram1" ZoomLevel="33">
+      <Diagram DiagramId="f35935b5a0d4407bbe9a6a0ac0e47c84" Name="Diagram1" ZoomLevel="72">
         <EntityTypeShape EntityType="BackgammonModel.Account" Width="1.5" PointX="11.875" PointY="8.75" />
-        <EntityTypeShape EntityType="BackgammonModel.Avatar" Width="1.5" PointX="7.375" PointY="4.375" />
+        <EntityTypeShape EntityType="BackgammonModel.Avatar" Width="1.5" PointX="6.125" PointY="9.875" />
         <EntityTypeShape EntityType="BackgammonModel.FriendRequest" Width="1.5" PointX="14.125" PointY="10.375" />
-        <EntityTypeShape EntityType="BackgammonModel.FriendShip" Width="1.5" PointX="14.125" PointY="16.125" />
+        <EntityTypeShape EntityType="BackgammonModel.FriendShip" Width="1.5" PointX="14.125" PointY="13.75" />
         <EntityTypeShape EntityType="BackgammonModel.Match" Width="1.5" PointX="14.125" PointY="7.25" />
-        <EntityTypeShape EntityType="BackgammonModel.Profile" Width="1.5" PointX="9.5" PointY="7" />
+        <EntityTypeShape EntityType="BackgammonModel.Profile" Width="1.5" PointX="9.5" PointY="7.25" />
         <AssociationConnector Association="BackgammonModel.FK_Account_Profile" />
         <AssociationConnector Association="BackgammonModel.FK_FriendRequest_Account" />
         <AssociationConnector Association="BackgammonModel.FK_FriendRequest_Account1" />

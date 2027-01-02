@@ -37,10 +37,7 @@ namespace Backgammon.Client.Views.Pages
                 return;
             }
 
-            bool accountFeaturesEnabled = !PlayerSessionContext.GetSession().IsGuest;
-
-            buttonAccount.IsEnabled = accountFeaturesEnabled;
-            buttonChangePassword.IsEnabled = accountFeaturesEnabled;
+            buttonChangePassword.IsEnabled = !PlayerSessionContext.GetSession().IsGuest;
         }
     }
 }
