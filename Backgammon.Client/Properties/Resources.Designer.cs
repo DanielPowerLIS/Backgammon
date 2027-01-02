@@ -1049,15 +1049,6 @@ namespace Backgammon.Client.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Cuenta.
-        /// </summary>
-        public static string TextBlock_Button_Account {
-            get {
-                return ResourceManager.GetString("TextBlock_Button_Account", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Añadir amigo.
         /// </summary>
         public static string TextBlock_Button_AddFriend {

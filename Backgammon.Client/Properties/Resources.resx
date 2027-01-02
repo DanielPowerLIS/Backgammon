@@ -407,9 +407,6 @@ c) Mover cuatro fichas 6 casillas cada una.
   <data name="Button_CreateLobby" xml:space="preserve">
     <value>Crear Sala</value>
   </data>
-  <data name="TextBlock_Button_Account" xml:space="preserve">
-    <value>Cuenta</value>
-  </data>
   <data name="Button_StartGame" xml:space="preserve">
     <value>Iniciar juego</value>
   </data>
