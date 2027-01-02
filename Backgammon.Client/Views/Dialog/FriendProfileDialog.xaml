@@ -26,72 +26,10 @@
             x:Key="PinkAccentBrush"
             Color="#E795EC" />
 
-        <Style
-            x:Key="FriendProfileButtonStyle"
-            TargetType="Button">
-
-            <Setter Property="MinHeight" Value="36" />
-            <Setter Property="Padding" Value="12,5" />
-            <Setter Property="Background"
-                    Value="{StaticResource DialogBackgroundBrush}" />
-            <Setter Property="Foreground"
-                    Value="{StaticResource PinkAccentBrush}" />
-            <Setter Property="BorderBrush"
-                    Value="{StaticResource CyanAccentBrush}" />
-            <Setter Property="BorderThickness" Value="2" />
-            <Setter Property="FontFamily" Value="Segoe UI" />
-            <Setter Property="FontSize" Value="15" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Cursor" Value="Hand" />
-
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border
-                            x:Name="BorderButton"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            Padding="{TemplateBinding Padding}"
-                            CornerRadius="7">
-
-                            <ContentPresenter
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center" />
-                        </Border>
-
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter
-                                    TargetName="BorderButton"
-                                    Property="Background"
-                                    Value="#173044" />
-                            </Trigger>
-
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter
-                                    TargetName="BorderButton"
-                                    Property="BorderBrush"
-                                    Value="{StaticResource PinkAccentBrush}" />
-                            </Trigger>
-
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter
-                                    TargetName="BorderButton"
-                                    Property="Background"
-                                    Value="#22465A" />
-                            </Trigger>
-
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter
-                                    TargetName="BorderButton"
-                                    Property="Opacity"
-                                    Value="0.4" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+        <Style x:Key="FriendProfileButtonStyle" TargetType="Button" BasedOn="{StaticResource NeonButtonStyle}">
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="FontSize" Value="15"/>
         </Style>
     </Window.Resources>
 

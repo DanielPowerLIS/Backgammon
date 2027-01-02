@@ -27,6 +27,11 @@ namespace Backgammon.Client.Views.Dialog
             return confirmed;
         }
 
+        public void UseDangerStyle()
+        {
+            buttonConfirm.Style = (Style)FindResource("NeonDangerButtonStyle");
+        }
+
         private void OnConfirmClick(object sender, RoutedEventArgs eventArgs)
         {
             DialogResult = true;

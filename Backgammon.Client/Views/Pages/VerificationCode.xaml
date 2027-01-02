@@ -95,98 +95,13 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style x:Key="VerifyCodeButtonStyle" TargetType="Button">
-            <Setter Property="Height" Value="50" />
-            <Setter Property="Background" Value="{StaticResource NeonButtonBackgroundBrush}" />
-            <Setter Property="Foreground" Value="#04121E" />
-            <Setter Property="BorderBrush" Value="#8CF9FF" />
-            <Setter Property="BorderThickness" Value="2" />
-            <Setter Property="FontFamily" Value="Segoe UI" />
-            <Setter Property="FontSize" Value="20" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="BorderButton"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                Padding="{TemplateBinding Padding}"
-                                CornerRadius="6">
-                            <Border.Effect>
-                                <DropShadowEffect Color="#00DDF3"
-                                                  ShadowDepth="0"
-                                                  BlurRadius="18"
-                                                  Opacity="0.6" />
-                            </Border.Effect>
-                            <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"
-                                              RecognizesAccessKey="True" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="BorderButton" Property="Background"
-                                        Value="{StaticResource NeonButtonHoverBrush}" />
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="BorderButton"
-                                        Property="BorderBrush" Value="White" />
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="BorderButton" Property="Background"
-                                        Value="{StaticResource NeonButtonPressedBrush}" />
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="BorderButton"
-                                        Property="Opacity" Value="0.4" />
-                                <Setter Property="Cursor" Value="Arrow" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+        <Style x:Key="VerifyCodeButtonStyle" TargetType="Button" BasedOn="{StaticResource NeonButtonStyle}">
+            <Setter Property="Height" Value="50"/>
+            <Setter Property="FontSize" Value="20"/>
         </Style>
-        <Style x:Key="ResendButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="#F29AF3" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="5,0" />
-            <Setter Property="FontFamily" Value="Segoe UI" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-                                Padding="{TemplateBinding Padding}">
-                            <TextBlock Text="{TemplateBinding Content}"
-                                       Foreground="{TemplateBinding Foreground}"
-                                       FontFamily="{TemplateBinding FontFamily}"
-                                       FontSize="{TemplateBinding FontSize}"
-                                       FontWeight="{TemplateBinding FontWeight}"
-                                       VerticalAlignment="Center"
-                                       TextDecorations="Underline" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="#FFD2FF" />
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter Property="Foreground" Value="White" />
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter Property="Foreground" Value="#CE69DD" />
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.4" />
-                                <Setter Property="Cursor" Value="Arrow" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+        <Style x:Key="ResendButtonStyle" TargetType="Button" BasedOn="{StaticResource NeonButtonStyle}">
+            <Setter Property="Padding" Value="5,1"/>
+            <Setter Property="FontSize" Value="13"/>
         </Style>
     </Page.Resources>
     <Grid Background="{StaticResource PageBackgroundBrush}">
