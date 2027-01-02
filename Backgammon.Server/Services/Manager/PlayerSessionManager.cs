@@ -21,6 +21,8 @@ namespace Backgammon.Server.Services.Manager
         private static readonly ConcurrentDictionary<string, PlayerSession> ActiveSessions =
             new ConcurrentDictionary<string, PlayerSession>();
 
+        private static readonly object RegisteredSessionQueue = new object();
+
         private static readonly int SessionTokenLength = 32;
 
         private static int _lastGuestPlayerId = 0;
@@ -169,9 +171,45 @@ namespace Backgammon.Server.Services.Manager
                 IsPlaying = false
             };
 
-            SaveSession(playerSession);
+            if (isGuest)
+            {
+                SaveSession(playerSession);
+            }
+            else
+            {
+                SaveRegisteredSession(playerSession);
+            }
 
             return playerSession;
+        }
+
+        private void SaveRegisteredSession(PlayerSession playerSession)
+        {
+            lock (RegisteredSessionQueue)
+            {
+                foreach (PlayerSession previousSession in ActiveSessions.Values)
+                {
+                    if (previousSession.IsGuest ||
+                        previousSession.PlayerId != playerSession.PlayerId)
+                    {
+                        continue;
+                    }
+
+                    lock (previousSession.Queue)
+                    {
+                        bool removed = RemoveSavedSession(previousSession.SessionId);
+
+                        if (removed)
+                        {
+                            ApplicationLogger.LogInformation(
+                                "The previous session for player {0} was replaced.",
+                                playerSession.PlayerId);
+                        }
+                    }
+                }
+
+                SaveSession(playerSession);
+            }
         }
 
         private bool RemoveSavedSession(string sessionId)
